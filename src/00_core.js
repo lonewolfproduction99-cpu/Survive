@@ -156,13 +156,22 @@ SV.Input = {
 };
 SV.tapCount = 0; // lets the play-tests confirm a tap was handled
 
-// ----- Drawing: GDevelop shape painters, so no image ships for the placeholder art -----
+// ----- Drawing: shape painters for effects and the interface; pictures are "Art" sprites -----
 SV.paint = function (scene, layer, x, y, z, draw) {
   const o = scene.createObject('Shape');
   o.setLayer(layer || '');
   o.setPosition(x, y);
   if (z !== undefined) o.setZOrder(z);
   if (draw) draw(o);
+  return o;
+};
+// A picture from the Ninja Adventure pack: one "Art" sprite showing the named animation.
+SV.sprite = function (scene, layer, anim, x, y, z) {
+  const o = scene.createObject('Art');
+  o.setLayer(layer || '');
+  o.setPosition(x, y);
+  if (z !== undefined) o.setZOrder(z);
+  if (anim) o.setAnimationName(anim);
   return o;
 };
 // See-through shapes (the shape painter has no opacity of its own).

@@ -4,8 +4,9 @@ Assemble game/Survive.json, the GDevelop 5 project, from:
   - the JavaScript systems in src/*.js (the external events "Systems", one block per file).
 The external events "MyEvents" (your own events) are kept from the existing project file.
 
-Art is drawn by the code for now (GDevelop shape painters): every shape is a placeholder until real
-sprites arrive (see README.md).
+Art: the sprites in game/assets/art (tools/art/slice_pack.py cuts them from the CC0 Ninja Adventure pack)
+become one sprite object "Art" (one animation per picture) and the tiled objects "Ground" and "Forest".
+Effects (creek water, tracks, night, weather, aiming) are still drawn by code with shape painters.
 
 Run: python3 tools/build_project.py [--force]
 """
@@ -77,6 +78,48 @@ def text_object(name, size=32):
                           "underlined": False, "text": "Text", "font": "", "textAlignment": "left",
                           "verticalTextAlignment": "top", "characterSize": size, "lineHeight": 0,
                           "color": "255;255;255"}})
+    return o
+
+
+ART = os.path.join(GAME, "assets", "art")
+
+
+def art_manifest():
+    p = os.path.join(ART, "manifest.json")
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+def build_resources():
+    """Every picture in game/assets/art (cut from the Ninja Adventure pack by tools/art/slice_pack.py)."""
+    res = []
+    for f in sorted(glob.glob(os.path.join(ART, "*.png"))):
+        n = os.path.basename(f)
+        res.append({"file": "assets/art/" + n, "kind": "image", "metadata": "", "name": n,
+                    "smoothed": False, "userAdded": True})
+    return res
+
+
+def sprite_frame(image, origin):
+    return {"hasCustomCollisionMask": False, "image": image, "points": [],
+            "originPoint": {"name": "origine", "x": origin[0], "y": origin[1]},
+            "centerPoint": {"automatic": True, "name": "centre", "x": 0, "y": 0}, "customCollisionMask": []}
+
+
+def art_object(name):
+    """One sprite object holding every picture as a named animation (the code picks one per instance)."""
+    o = base_obj(name, "Sprite")
+    anims = []
+    for an, a in sorted(art_manifest().items()):
+        anims.append({"name": an, "useMultipleDirections": False, "directions": [
+            {"looping": bool(a["loop"]), "timeBetweenFrames": a["speed"] or 1.0,
+             "sprites": [sprite_frame(f, a["origin"]) for f in a["frames"]]}]})
+    o.update({"adaptCollisionMaskAutomatically": False, "updateIfNotVisible": False, "animations": anims})
+    return o
+
+
+def tiled_object(name, texture):
+    o = base_obj(name, "TiledSpriteObject::TiledSprite")
+    o.update({"texture": texture, "width": 384, "height": 384})
     return o
 
 
@@ -153,7 +196,8 @@ def scene_events(cls, intro):
 
 
 def scene_json(name, events, layers, bg):
-    objects = [shape_object("Shape"), text_object("UiText")]
+    objects = [shape_object("Shape"), text_object("UiText"), art_object("Art"),
+               tiled_object("Ground", "ground_grass.png"), tiled_object("Forest", "ground_forest.png")]
     return {
         "b": bg[2], "v": bg[1], "r": bg[0],
         "disableInputWhenNotFocused": True, "mangledName": name, "name": name,
@@ -202,7 +246,7 @@ def build():
             "extensionProperties": [], "platforms": [{"name": "GDevelop JS platform"}],
             "currentPlatform": "GDevelop JS platform",
         },
-        "resources": {"resources": []},
+        "resources": {"resources": build_resources()},
         "objects": [], "objectsFolderStructure": {"folderName": "__ROOT", "children": []}, "objectsGroups": [],
         "variables": [var(k, GAME_DATA[k]) for k in DATA_TABLES],
         "layouts": [menu, area],

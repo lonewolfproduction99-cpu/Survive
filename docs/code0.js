@@ -5,9 +5,15 @@ gdjs.MenuCode.GDShapeObjects1= [];
 gdjs.MenuCode.GDShapeObjects2= [];
 gdjs.MenuCode.GDUiTextObjects1= [];
 gdjs.MenuCode.GDUiTextObjects2= [];
+gdjs.MenuCode.GDArtObjects1= [];
+gdjs.MenuCode.GDArtObjects2= [];
+gdjs.MenuCode.GDGroundObjects1= [];
+gdjs.MenuCode.GDGroundObjects2= [];
+gdjs.MenuCode.GDForestObjects1= [];
+gdjs.MenuCode.GDForestObjects2= [];
 
 
-gdjs.MenuCode.userFunc0x9b1ca8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa39ab0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -167,13 +173,22 @@ SV.Input = {
 };
 SV.tapCount = 0; // lets the play-tests confirm a tap was handled
 
-// ----- Drawing: GDevelop shape painters, so no image ships for the placeholder art -----
+// ----- Drawing: shape painters for effects and the interface; pictures are "Art" sprites -----
 SV.paint = function (scene, layer, x, y, z, draw) {
   const o = scene.createObject('Shape');
   o.setLayer(layer || '');
   o.setPosition(x, y);
   if (z !== undefined) o.setZOrder(z);
   if (draw) draw(o);
+  return o;
+};
+// A picture from the Ninja Adventure pack: one "Art" sprite showing the named animation.
+SV.sprite = function (scene, layer, anim, x, y, z) {
+  const o = scene.createObject('Art');
+  o.setLayer(layer || '');
+  o.setPosition(x, y);
+  if (z !== undefined) o.setZOrder(z);
+  if (anim) o.setAnimationName(anim);
   return o;
 };
 // See-through shapes (the shape painter has no opacity of its own).
@@ -193,7 +208,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.MenuCode.userFunc0x9b1e38 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa708a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -362,7 +377,7 @@ SV.Run = {
 };
 
 };
-gdjs.MenuCode.userFunc0x9b2020 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x8edc48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -549,7 +564,7 @@ SV.World = {
 };
 
 };
-gdjs.MenuCode.userFunc0x9b21f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa701d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -811,7 +826,7 @@ SV.Animals = {
 };
 
 };
-gdjs.MenuCode.userFunc0x95bb48 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa705c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1003,7 +1018,7 @@ SV.Deer = {
 };
 
 };
-gdjs.MenuCode.userFunc0x95bd20 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa43370 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1117,7 +1132,7 @@ SV.Body = {
 };
 
 };
-gdjs.MenuCode.userFunc0x8c5598 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa70ce0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1257,7 +1272,7 @@ SV.Weather = {
 };
 
 };
-gdjs.MenuCode.userFunc0x95d258 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa70808 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1440,7 +1455,7 @@ SV.UI = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x91b790 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa39230 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1471,33 +1486,40 @@ SV.Menu = class {
     this.screen = screen;
     this.draw();
   }
-  // Placeholder backdrop: a dusk sky and layered pine silhouettes, drawn by code.
+  // Backdrop from the Ninja Adventure pack: forest at the top, a small camp in a clearing, dimmed.
   drawBackdrop() {
     this.ui.clear('bg');
     const W = this.W();
     const H = this.H();
-    const bands = ['38;52;64', '52;70;74', '74;90;84', '104;110;92'];
-    bands.forEach((c, i) => this.ui.rect(0, (i * H) / 8, W, H / 8 + 2, c, 1, 'bg', 1));
-    this.ui.rect(0, H / 2, W, H / 2, '30;40;28', 1, 'bg', 1);
+    const sc = this.scene;
+    const add = (o, z) => {
+      o.setLayer('UI');
+      o.setZOrder(z);
+      this.ui.add(o, 'bg');
+      return o;
+    };
+    const g = add(sc.createObject('Ground'), 1);
+    g.setPosition(0, 0);
+    g.setWidth(W);
+    g.setHeight(H);
+    const f = add(sc.createObject('Forest'), 2);
+    f.setPosition(0, 0);
+    f.setWidth(W);
+    f.setHeight(H * 0.3);
     const R = SV.util.rng(42);
-    const rows = [['46;62;44', 0.42, 0.9], ['36;50;34', 0.5, 1.1], ['26;36;24', 0.6, 1.4]];
-    rows.forEach(([c, yy, s], i) => {
-      this.ui.add(SV.paint(this.scene, 'UI', 0, 0, 2 + i, (o) => {
-        SV.fill(o, c, 1);
-        for (let x = -40; x < W + 40; x += R.range(34, 70) * s) {
-          const h = R.range(110, 220) * s;
-          const by = H * yy + R.range(0, 30);
-          o.drawPathMoveTo(x, by);
-          o.beginFillPath();
-          o.drawPathMoveTo(x - 34 * s, by);
-          o.drawPathLineTo(x, by - h);
-          o.drawPathLineTo(x + 34 * s, by);
-          o.closePath();
-          o.endFillPath();
-        }
-        o.drawRectangle(0, H * yy + 20, W, H);
-      }), 'bg');
-    });
+    for (let x = -20; x < W + 60; x += 64) add(SV.sprite(sc, 'UI', 'tree_pine', x + R.range(-8, 8), H * 0.3 + 40 + R.range(0, 20)), 3);
+    const cx = W / 2;
+    const cy = H * 0.46;
+    add(SV.sprite(sc, 'UI', 'camp_ground', cx, cy), 4).setScale(0.9);
+    add(SV.sprite(sc, 'UI', 'tent', cx - 60, cy - 50), 5).setScale(0.8);
+    add(SV.sprite(sc, 'UI', 'fire_pit', cx + 40, cy + 30), 5).setScale(0.75);
+    add(SV.sprite(sc, 'UI', 'flame', cx + 41, cy + 22), 6).setScale(1.2);
+    add(SV.sprite(sc, 'UI', 'hunter_idle_down', cx - 10, cy + 60), 7);
+    const r = add(SV.sprite(sc, 'UI', 'rabbit_idle', W * 0.82, H * 0.62), 5);
+    r.flipX(true);
+    add(SV.sprite(sc, 'UI', 'deer_idle', W * 0.16, H * 0.68), 5);
+    for (let i = 0; i < 9; i++) add(SV.sprite(sc, 'UI', i % 3 ? 'bush_' + R.int(0, 6) : 'tree_round', R.range(30, W - 30), R.range(H * 0.58, H - 40)), 4);
+    this.ui.rect(0, 0, W, H, '10;14;20', 0.45, 'bg', 8);
   }
   header(title, sub) {
     const W = this.W();
@@ -1529,7 +1551,7 @@ SV.Menu = class {
       y += 140;
     }
     this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
-    this.ui.text('Prototype build · placeholder art drawn by code', 0, H - 70, 22, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });
+    this.ui.text('Prototype build · art: Ninja Adventure pack by Pixel-Boy & AAA (CC0)', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();
@@ -1663,7 +1685,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x951458 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa396d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1756,51 +1778,55 @@ SV.Travel = {
 };
 
 };
-gdjs.MenuCode.userFunc0x951630 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa40148 = function GDJSInlineCode(runtimeScene) {
 "use strict";
-// ===== Survive: the world view (placeholder art drawn by code on the world layer) =====
+// ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
-// Every look here is a placeholder until real top-down sprites arrive. Z order: ground 1, creek 2,
-// camp 3, tracks 5, small things 20, rabbits 40, player 60, trees 80, projectiles 90.
+// Pictures: the CC0 Ninja Adventure pack (Pixel-Boy & AAA), cut by tools/art/slice_pack.py into the "Art"
+// sprite object (one animation per picture) and the tiled "Ground" and "Forest" objects. The rabbit is the
+// pack's hamster and the deer its wild boar until real ones arrive. The creek, tracks, aiming cone, night
+// and weather are still drawn by code (in the pack's colours).
+// Z order: ground 1, creek 2, camp ground 3, tracks 5, flat things 10-30, aim 50, then everything that
+// stands up is sorted by where its feet are (100 + y), shots 5000.
 SV.View = class {
   constructor(scene, area) {
     this.scene = scene;
     this.area = area;
-    this.objs = {}; // area object id -> shape
-    this.rabbits = {}; // rabbit id -> shape
-    this.deer = {}; // deer id -> shape
+    this.objs = {}; // area object id -> sprite
+    this.rabbits = {}; // rabbit id -> sprite
+    this.deer = {}; // deer id -> sprite
     this.trapShapes = [];
+    this.campParts = [];
+    this.campSig = '';
     this.flicker = 0;
-    this.trackTimer = 0;
+  }
+  static yz(y) {
+    return 100 + Math.round(y);
   }
   build() {
     const a = this.area;
-    const map = SV.Run.map();
     const S = a.size;
-    const R = SV.util.rng(a.seed + 17);
-    // Ground with darker and lighter patches.
-    SV.paint(this.scene, '', 0, 0, 1, (o) => {
-      SV.fill(o, map.Ground || '74;104;58', 1);
-      o.drawRectangle(-600, -600, S + 600, S + 600);
-      for (let i = 0; i < 70; i++) {
-        SV.fill(o, R.next() < 0.5 ? map.GroundDark : map.GroundLight, 0.55);
-        o.drawEllipse(R.range(0, S), R.range(0, S), R.range(120, 340), R.range(80, 220));
+    const M = 600;
+    // Grass inside the area, thick forest all round it.
+    const ground = this.scene.createObject('Ground');
+    ground.setPosition(0, 0);
+    ground.setWidth(S);
+    ground.setHeight(S);
+    ground.setZOrder(1);
+    for (const [x, y, w, h] of [[-M, -M, S + 2 * M, M], [-M, S, S + 2 * M, M], [-M, 0, M, S], [S, 0, M, S]]) {
+      const f = this.scene.createObject('Forest');
+      f.setPosition(x, y);
+      f.setWidth(w);
+      f.setHeight(h);
+      f.setZOrder(6); // over the creek where it runs out of the area
+    }
+    // A row of pines just outside the edge so the forest has a soft border (always behind you).
+    for (let t = 20; t < S; t += 64) {
+      for (const [x, y] of [[t, -6], [t + 32, S + 84], [-46, t + 50], [S + 46, t + 18]]) {
+        SV.sprite(this.scene, '', 'tree_pine', x, y, 7);
       }
-      // The edge of the area: thick forest you cannot pass.
-      SV.fill(o, '28;44;26', 1);
-      o.drawRectangle(-600, -600, S + 600, 0);
-      o.drawRectangle(-600, S, S + 600, S + 600);
-      o.drawRectangle(-600, 0, 0, S);
-      o.drawRectangle(S, 0, S + 600, S);
-      SV.fill(o, '40;60;36', 1);
-      for (let t = 0; t < S; t += 60) {
-        o.drawCircle(t, -10, 46);
-        o.drawCircle(t + 30, S + 10, 46);
-        o.drawCircle(-10, t, 46);
-        o.drawCircle(S + 10, t + 30, 46);
-      }
-    });
-    // The creek: a band along its line (round joints), with a lighter middle.
+    }
+    // The creek: a bank, a foam line and the water, in the pack's water colours.
     SV.paint(this.scene, '', 0, 0, 2, (o) => {
       const p = a.creek.pts;
       const band = (w, c, al) => {
@@ -1822,46 +1848,33 @@ SV.View = class {
         }
         o.drawCircle(p[0][0], p[0][1], w / 2);
       };
-      band(a.creek.w + 22, '110;98;70', 1);
-      band(a.creek.w, '58;110;150', 1);
-      band(a.creek.w * 0.45, '92;150;190', 0.8);
+      band(a.creek.w + 24, '150;83;64', 1);
+      band(a.creek.w + 10, '255;255;255', 1);
+      band(a.creek.w, '113;221;238', 1);
+      band(a.creek.w * 0.4, '121;184;206', 0.55);
     });
-    // The camp square: a trodden clearing with a dashed outline.
+    // The camp clearing.
     const half = (SV.B().CampSize || 280) / 2;
-    SV.paint(this.scene, '', a.cx, a.cy, 3, (o) => {
-      SV.fill(o, '120;108;76', 0.55);
-      o.drawFilletRectangle(-half, -half, half, half, 30);
-      SV.fill(o, '230;210;150', 0.85);
-      const dash = 26;
-      for (let t = -half; t < half; t += dash * 2) {
-        const e = Math.min(half, t + dash);
-        o.drawRectangle(t, -half - 3, e, -half + 3);
-        o.drawRectangle(t, half - 3, e, half + 3);
-        o.drawRectangle(-half - 3, t, -half + 3, e);
-        o.drawRectangle(half - 3, t, half + 3, e);
-      }
-    });
+    const cg = SV.sprite(this.scene, '', 'camp_ground', a.cx, a.cy, 3);
+    cg.setScale((half * 2) / 288);
     this.campLabel = this.scene.createObject('UiText');
     this.campLabel.setLayer('');
     this.campLabel.setText('CAMP');
-    this.campLabel.setCharacterSize(26);
-    this.campLabel.setColor('240;226;180');
+    this.campLabel.setCharacterSize(22);
+    this.campLabel.setColor('255;240;200');
     this.campLabel.setZOrder(4);
-    this.campLabel.setPosition(a.cx - this.campLabel.getWidth() / 2, a.cy - half + 10);
-    this.fire = SV.paint(this.scene, '', a.cx, a.cy, 25);
-    this.shelter = SV.paint(this.scene, '', a.cx - 70, a.cy - 70, 24);
+    this.campLabel.setPosition(a.cx - this.campLabel.getWidth() / 2, a.cy + half - 40);
     this.tracks = SV.paint(this.scene, '', 0, 0, 5);
-    this.aim = SV.paint(this.scene, '', 0, 0, 58);
-    this.player = SV.paint(this.scene, '', 0, 0, 60);
-    this.player.setRotationCenter(0, 0);
-    this.shot = SV.paint(this.scene, '', 0, 0, 90);
-    this.shot.setRotationCenter(0, 0);
+    this.aim = SV.paint(this.scene, '', 0, 0, 50);
+    this.player = SV.sprite(this.scene, '', 'hunter_idle_down', 0, 0, 100);
+    this.weapon = SV.sprite(this.scene, '', 'spear', 0, 0, 100);
+    this.weapon.hide();
+    this.shot = SV.sprite(this.scene, '', 'arrow', 0, 0, 5000);
     this.shot.hide();
-    this.rack = SV.paint(this.scene, '', a.cx + 78, a.cy - 6, 26);
+    this.lastP = null;
     for (const ob of a.objs) this.addObj(ob);
     for (const r of a.rabbits) this.addRabbit(r);
     this.rebuildDeer();
-    this.drawPlayer();
     this.drawCamp();
     this.drawTraps();
     // Night: a dark layer with a lit circle around the camp fire.
@@ -1874,8 +1887,7 @@ SV.View = class {
   // ---------- area objects ----------
   addObj(ob) {
     if (this.objs[ob.id]) this.objs[ob.id].deleteFromScene();
-    const z = ob.t === 'tree' ? 80 : ob.t === 'rock' ? 30 : ob.t === 'hill' ? 15 : 20;
-    const o = SV.paint(this.scene, '', ob.x, ob.y, z);
+    const o = SV.sprite(this.scene, '', null, ob.x, ob.y, 20);
     this.objs[ob.id] = o;
     this.drawObj(ob, o);
     return o;
@@ -1885,203 +1897,97 @@ SV.View = class {
     if (o) o.deleteFromScene();
     delete this.objs[ob.id];
   }
+  // Which picture an item uses when it lies on the ground (and in lists later).
+  static icon(id) {
+    const map = {
+      stick: 'icon_stick', stone: 'icon_stone', dry_grass: 'icon_dry_grass', log: 'icon_log', cordage: 'icon_cordage',
+      berries: 'icon_berries', mushroom: 'mushroom', red_mushroom: 'mushroom_red', roasted_mushroom: 'mushroom',
+      raw_rabbit: 'icon_raw_meat', raw_venison: 'icon_raw_meat', cooked_rabbit: 'icon_cooked_meat',
+      cooked_venison: 'icon_cooked_meat', smoked_rabbit: 'icon_dried_meat', venison_jerky: 'icon_dried_meat',
+      charred_meat: 'icon_charred', deer_hide: 'icon_hide', hide_pack: 'icon_pack', bow_stave: 'icon_stave',
+      bow: 'bow', arrow: 'arrow', energy_bar: 'icon_energy_bar', bottle_empty: 'icon_bottle', bottle_raw: 'icon_bottle',
+      bottle_safe: 'icon_bottle', matches: 'icon_matches', spear: 'spear', snare: 'snare', stone_knife: 'icon_knife',
+      stone_axe: 'icon_axe', hunting_knife: 'icon_hunting_knife', hatchet: 'icon_hatchet', plant_guide: 'icon_book',
+      pouch: 'icon_pouch',
+    };
+    return map[id] || 'icon_pouch';
+  }
   drawObj(ob, o) {
     o = o || this.objs[ob.id];
     if (!o) return;
-    o.clear();
     const s = ob.size || 1;
+    let anim = null;
+    let z = 20;
+    let sc = 1;
+    o.setAngle(0);
     switch (ob.t) {
-      case 'tree': {
-        const r = 46 * s;
-        SV.fill(o, '0;0;0', 0.25);
-        o.drawEllipse(10, 14, r * 2.1, r * 1.6);
-        SV.fill(o, '34;68;38', 1);
-        o.drawCircle(0, 0, r);
-        SV.fill(o, '44;86;46', 1);
-        o.drawCircle(-r * 0.25, -r * 0.2, r * 0.7);
-        SV.fill(o, '60;108;56', 1);
-        o.drawCircle(-r * 0.35, -r * 0.35, r * 0.38);
-        if (ob.chops) {
-          SV.fill(o, '210;180;120', 1);
-          o.drawCircle(r * 0.6, r * 0.5, 5);
-        }
+      case 'tree':
+        anim = ob.id % 3 === 0 ? 'tree_round' : 'tree_pine';
+        sc = s;
+        z = SV.View.yz(ob.y);
         break;
-      }
-      case 'hill': {
-        // A rocky hill: wide grassy slopes, a stony top.
-        const r = ob.r || 105;
-        SV.fill(o, '0;0;0', 0.2);
-        o.drawEllipse(14, 18, r * 2.3, r * 1.9);
-        SV.fill(o, '96;116;64', 1);
-        o.drawEllipse(0, 0, r * 2.2, r * 1.8);
-        SV.fill(o, '112;126;74', 1);
-        o.drawEllipse(-6, -8, r * 1.6, r * 1.3);
-        SV.fill(o, '128;124;96', 1);
-        o.drawEllipse(-10, -16, r * 1.0, r * 0.8);
-        SV.fill(o, '150;146;128', 1);
-        o.drawEllipse(-14, -22, r * 0.5, r * 0.4);
-        SV.fill(o, '120;118;104', 1);
-        o.drawCircle(18, -6, 12);
-        o.drawCircle(-36, 4, 9);
+      case 'hill':
+        anim = 'hill';
+        sc = ((ob.r || 105) * 2) / 180;
+        z = SV.View.yz(ob.y + 40);
         break;
-      }
       case 'stump':
-        SV.fill(o, '96;66;40', 1);
-        o.drawCircle(0, 0, 16);
-        SV.fill(o, '170;130;84', 1);
-        o.drawCircle(0, 0, 11);
-        SV.fill(o, '130;96;60', 1);
-        o.drawCircle(0, 0, 5);
+        anim = 'stump';
+        z = SV.View.yz(ob.y + 10);
         break;
-      case 'bush': {
-        SV.fill(o, '0;0;0', 0.2);
-        o.drawEllipse(5, 8, 56, 40);
-        SV.fill(o, '58;110;52', 1);
-        o.drawCircle(-9, 0, 16);
-        o.drawCircle(9, -3, 17);
-        o.drawCircle(0, 9, 15);
-        SV.fill(o, '76;134;62', 1);
-        o.drawCircle(-4, -5, 9);
-        SV.fill(o, '200;40;80', 1);
-        const spots = [[-10, -6], [8, -9], [12, 6], [-4, 10], [2, -1], [-14, 6]];
-        for (let i = 0; i < ob.berries; i++) o.drawCircle(spots[i % 6][0], spots[i % 6][1], 4);
+      case 'bush':
+        anim = 'bush_' + Math.max(0, Math.min(6, ob.berries | 0));
+        z = SV.View.yz(ob.y + 12);
         break;
-      }
       case 'rock':
-        SV.fill(o, '0;0;0', 0.25);
-        o.drawEllipse(6, 8, 60 * s, 42 * s);
-        SV.fill(o, '112;114;108', 1);
-        o.drawCircle(0, 0, 26 * s);
-        SV.fill(o, '138;140;132', 1);
-        o.drawCircle(-6 * s, -7 * s, 16 * s);
+        anim = 'rock';
+        sc = s * 1.1;
+        z = SV.View.yz(ob.y + 14);
         break;
-      case 'stick': {
-        const c = Math.cos(ob.a || 0) * 20;
-        const sn = Math.sin(ob.a || 0) * 20;
-        o.setOutlineColor('120;82;44');
-        o.setOutlineOpacity(255);
-        o.setOutlineSize(6);
-        o.drawLineV2(-c, -sn, c, sn, 6);
-        o.setOutlineSize(0);
+      case 'stick':
+        anim = 'icon_stick';
+        o.setAngle(((ob.a || 0) * 180) / Math.PI);
         break;
-      }
       case 'stone':
-        SV.fill(o, '150;150;146', 1);
-        o.drawEllipse(0, 0, 16, 12);
-        SV.fill(o, '176;176;170', 1);
-        o.drawEllipse(-2, -2, 8, 6);
+        anim = 'icon_stone';
+        sc = 0.7;
         break;
       case 'grass':
-        o.setOutlineColor('214;196;120');
-        o.setOutlineOpacity(255);
-        o.setOutlineSize(3);
-        for (let i = -2; i <= 2; i++) o.drawLineV2(i * 3, 6, i * 6, -10 + Math.abs(i) * 2, 3);
-        o.setOutlineSize(0);
+        anim = 'icon_dry_grass';
+        sc = 0.8;
         break;
       case 'mushroom':
-        SV.fill(o, '230;220;200', 1);
-        o.drawRectangle(-3, 0, 3, 8);
-        SV.fill(o, ob.red ? '200;50;40' : '150;110;72', 1);
-        o.drawEllipse(0, 0, 20, 13);
-        if (ob.red) {
-          SV.fill(o, '255;255;255', 1);
-          o.drawCircle(-4, -1, 2);
-          o.drawCircle(4, 1, 2);
-        }
+        anim = ob.red ? 'mushroom_red' : 'mushroom';
         break;
       case 'burrow':
-        SV.fill(o, '120;92;60', 1);
-        o.drawEllipse(0, 4, 50, 34);
-        SV.fill(o, '30;22;14', 1);
-        o.drawEllipse(0, 0, 26, 18);
+        anim = 'burrow';
+        sc = 0.8;
+        z = 10;
         break;
       case 'item':
-        this.drawItemIcon(o, ob.item);
+        anim = SV.View.icon(ob.item);
         break;
-      case 'carcass': {
-        o.setRotationCenter(0, 0);
-        o.setAngle(((ob.a || 0) * 180) / Math.PI + 90);
-        const c = (SV.data.animals.deer || {}).Color || '150;104;64';
-        SV.fill(o, '0;0;0', 0.25);
-        o.drawEllipse(4, 6, 76, 40);
-        SV.fill(o, c, 1);
-        o.drawEllipse(0, 0, 70, 34);
-        o.drawEllipse(38, 10, 22, 12);
-        o.setOutlineColor(SV.mix(c, '0;0;0', 0.35));
-        o.setOutlineOpacity(255);
-        o.setOutlineSize(5);
-        o.drawLineV2(-16, 14, -26, 34, 5);
-        o.drawLineV2(10, 14, 4, 36, 5);
-        o.setOutlineSize(0);
-        SV.fill(o, '140;30;30', 0.9);
-        o.drawCircle(-4, -4, 7);
+      case 'carcass':
+        anim = 'carcass';
+        sc = 1.2;
+        z = 15;
         break;
-      }
       default:
         break;
     }
+    if (!anim) {
+      o.hide();
+      return;
+    }
+    o.setAnimationName(anim);
+    o.setScale(sc);
+    o.setZOrder(z);
   }
-  // A small picture for a dropped item.
-  drawItemIcon(o, id) {
-    const it = SV.item(id);
-    if (id === 'spear') {
-      o.setOutlineColor('170;120;70');
-      o.setOutlineOpacity(255);
-      o.setOutlineSize(5);
-      o.drawLineV2(-30, 10, 30, -10, 5);
-      o.setOutlineSize(0);
-      SV.fill(o, '150;150;146', 1);
-      o.drawCircle(30, -10, 5);
-      return;
-    }
-    if (id === 'arrow') {
-      o.setOutlineColor('190;160;110');
-      o.setOutlineOpacity(255);
-      o.setOutlineSize(3);
-      o.drawLineV2(-20, 6, 20, -6, 3);
-      o.setOutlineSize(0);
-      SV.fill(o, '150;150;146', 1);
-      o.drawCircle(20, -6, 3.5);
-      SV.fill(o, '230;230;220', 1);
-      o.drawEllipse(-19, 6, 8, 5);
-      return;
-    }
-    if (id === 'bow') {
-      o.setOutlineColor('150;100;56');
-      o.setOutlineOpacity(255);
-      o.setOutlineSize(5);
-      o.setFillOpacity(0);
-      o.drawArc(0, 10, 26, 200, 340, false);
-      o.setOutlineSize(0);
-      return;
-    }
-    if (id === 'raw_rabbit') {
-      SV.fill(o, '176;150;118', 1);
-      o.drawEllipse(0, 0, 30, 18);
-      o.drawCircle(15, -2, 7);
-      SV.fill(o, '160;40;40', 1);
-      o.drawCircle(-2, 2, 4);
-      return;
-    }
-    SV.fill(o, it.Color || '200;200;200', 1);
-    o.drawCircle(0, 0, 10);
-  }
-  // ---------- rabbits ----------
+  // ---------- rabbits (the pack's hamster for now) ----------
   addRabbit(r) {
-    const o = SV.paint(this.scene, '', r.x, r.y, 40, (s) => {
-      const c = (SV.data.animals.rabbit || {}).Color || '176;150;118';
-      SV.fill(s, '0;0;0', 0.22);
-      s.drawEllipse(2, 5, 32, 18);
-      SV.fill(s, c, 1);
-      s.drawEllipse(0, 0, 30, 18);
-      s.drawCircle(13, 0, 8);
-      SV.fill(s, SV.mix(c, '255;255;255', 0.3), 1);
-      s.drawEllipse(18, -6, 10, 4);
-      s.drawEllipse(18, 6, 10, 4);
-      SV.fill(s, '250;250;250', 1);
-      s.drawCircle(-15, 0, 4);
-    });
-    o.setRotationCenter(0, 0);
+    const o = SV.sprite(this.scene, '', 'rabbit_idle', r.x, r.y, SV.View.yz(r.y));
+    o.lx = r.x;
+    o.ly = r.y;
     this.rabbits[r.id] = o;
     if (r.state === 'hidden') o.hide();
   }
@@ -2096,58 +2002,36 @@ SV.View = class {
     if (o) o.deleteFromScene();
     delete this.rabbits[r.id];
   }
+  // Side-on animals: run or stand, and face the way they are heading (the pictures face right).
+  static moveAnimal(o, x, y, angle, run, idle) {
+    const moved = Math.hypot(x - o.lx, y - o.ly) > 0.3;
+    const want = moved ? run : idle;
+    if (o.getAnimationName() !== want) o.setAnimationName(want);
+    if (Math.abs(Math.cos(angle)) > 0.2) o.flipX(Math.cos(angle) < 0);
+    o.setPosition(x, y);
+    o.setZOrder(SV.View.yz(y + 18));
+    o.lx = x;
+    o.ly = y;
+  }
   updateRabbits() {
     for (const r of this.area.rabbits) {
       const o = this.rabbits[r.id];
       if (!o) continue;
-      o.setPosition(r.x, r.y);
-      o.setAngle((r.angle * 180) / Math.PI);
+      SV.View.moveAnimal(o, r.x, r.y, r.angle, 'rabbit_run', 'rabbit_idle');
     }
   }
-  // ---------- deer ----------
+  // ---------- deer (the pack's wild boar for now) ----------
   rebuildDeer() {
     for (const o of Object.values(this.deer)) o.deleteFromScene();
     this.deer = {};
     for (const d of this.area.deer || []) this.addDeer(d);
   }
   addDeer(d) {
-    const o = SV.paint(this.scene, '', d.x, d.y, 42);
-    o.setRotationCenter(0, 0);
+    const o = SV.sprite(this.scene, '', 'deer_idle', d.x, d.y, SV.View.yz(d.y));
+    o.lx = d.x;
+    o.ly = d.y;
+    o.setScale(1.15);
     this.deer[d.id] = o;
-    this.drawDeer(d, o);
-  }
-  drawDeer(d, o) {
-    o.clear();
-    o.state = d.state;
-    o.hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);
-    const c = (SV.data.animals.deer || {}).Color || '150;104;64';
-    SV.fill(o, '0;0;0', 0.22);
-    o.drawEllipse(4, 7, 70, 34);
-    if (d.state === 'bedded') {
-      // Curled up on the ground.
-      SV.fill(o, c, 1);
-      o.drawEllipse(0, 0, 50, 36);
-      o.drawCircle(18, -12, 10);
-    } else {
-      SV.fill(o, c, 1);
-      o.drawEllipse(0, 0, 64, 28); // body
-      const head = d.state === 'alert' ? 40 : 34;
-      o.setOutlineColor(c);
-      o.setOutlineOpacity(255);
-      o.setOutlineSize(9);
-      o.drawLineV2(22, 0, head, 0, 9); // neck
-      o.setOutlineSize(0);
-      o.drawEllipse(head + 6, 0, 20, 12); // head
-      SV.fill(o, SV.mix(c, '0;0;0', 0.3), 1);
-      o.drawEllipse(head, -8, 9, 5); // ears
-      o.drawEllipse(head, 8, 9, 5);
-      SV.fill(o, '245;240;230', 1);
-      o.drawEllipse(-30, 0, 10, 12); // white tail
-    }
-    if (o.hurt) {
-      SV.fill(o, '150;20;20', 1);
-      o.drawCircle(-6, -6, 5);
-    }
   }
   removeDeer(d) {
     const o = this.deer[d.id];
@@ -2159,9 +2043,12 @@ SV.View = class {
       const o = this.deer[d.id];
       if (!o) continue;
       const hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);
-      if (o.state !== d.state || o.hurt !== hurt) this.drawDeer(d, o);
-      o.setPosition(d.x, d.y);
-      o.setAngle((d.angle * 180) / Math.PI);
+      if (d.state === 'bedded') {
+        if (o.getAnimationName() !== 'deer_bedded') o.setAnimationName('deer_bedded');
+        o.setPosition(d.x, d.y);
+        o.setZOrder(SV.View.yz(d.y + 18));
+      } else SV.View.moveAnimal(o, d.x, d.y, d.angle, 'deer_run', 'deer_idle');
+      o.setColor(hurt ? '255;170;170' : '255;255;255');
     }
   }
   // ---------- a spear or arrow in flight ----------
@@ -2171,29 +2058,7 @@ SV.View = class {
       v.hide();
       return;
     }
-    if (v.kind !== s.kind) {
-      v.kind = s.kind;
-      v.clear();
-      if (s.kind === 'arrow') {
-        v.setOutlineColor('200;170;120');
-        v.setOutlineOpacity(255);
-        v.setOutlineSize(3);
-        v.drawLineV2(-22, 0, 20, 0, 3);
-        v.setOutlineSize(0);
-        SV.fill(v, '150;150;146', 1);
-        v.drawCircle(21, 0, 3.5);
-        SV.fill(v, '240;240;230', 1);
-        v.drawEllipse(-20, 0, 10, 6);
-      } else {
-        v.setOutlineColor('170;120;70');
-        v.setOutlineOpacity(255);
-        v.setOutlineSize(5);
-        v.drawLineV2(-34, 0, 30, 0, 5);
-        v.setOutlineSize(0);
-        SV.fill(v, '160;160;150', 1);
-        v.drawCircle(32, 0, 5);
-      }
-    }
+    if (v.getAnimationName() !== s.kind) v.setAnimationName(s.kind === 'arrow' ? 'arrow' : 'spear');
     v.hide(false);
     v.setPosition(s.x, s.y);
     v.setAngle((s.angle * 180) / Math.PI);
@@ -2248,151 +2113,79 @@ SV.View = class {
     for (const s of this.trapShapes) s.deleteFromScene();
     this.trapShapes = [];
     for (const t of this.area.traps) {
-      this.trapShapes.push(SV.paint(this.scene, '', t.x, t.y, 22, (o) => {
-        o.setOutlineColor('70;50;30');
-        o.setOutlineOpacity(255);
-        o.setOutlineSize(4);
-        o.drawLineV2(-14, -14, -8, -2, 4);
-        o.setOutlineColor('220;200;150');
-        o.setOutlineSize(2);
-        o.setFillOpacity(0);
-        if (t.state === 'set') o.drawCircle(0, 0, 12);
-        else o.drawLineV2(-10, 0, 10, 2, 2);
-        o.setOutlineSize(0);
-        if (t.state === 'caught') {
-          SV.fill(o, '176;150;118', 1);
-          o.drawEllipse(0, 4, 28, 16);
-          o.drawCircle(12, 2, 7);
-        }
-      }));
+      const o = SV.sprite(this.scene, '', 'snare', t.x, t.y, 22);
+      if (t.state === 'sprung') o.setOpacity(130);
+      this.trapShapes.push(o);
+      if (t.state === 'caught') this.trapShapes.push(SV.sprite(this.scene, '', 'rabbit_idle', t.x + 4, t.y - 4, 23));
     }
   }
-  // ---------- camp: fire and shelter ----------
+  // ---------- camp: fire, food on the stones, rack and shelter (rebuilt only when something changes) ----------
   drawCamp() {
     const a = this.area;
-    const f = this.fire;
-    f.clear();
+    const info = (sl) => (SV.game && SV.game.cookInfo ? SV.game.cookInfo(sl).state : 'raw');
+    const cook = (a.fire.cook || []).map((sl) => sl.id + ':' + info(sl));
+    const smoke = SV.B().SmokeHours || 4;
+    const rack = a.rack ? a.rack.items.map((sl) => sl.id + ':' + (sl.t >= smoke)) : null;
+    const sig = JSON.stringify([a.fire.built, a.fire.lit, a.fire.fuel > 0, cook, rack, a.shelter]);
+    if (sig === this.campSig) return;
+    this.campSig = sig;
+    for (const o of this.campParts) o.deleteFromScene();
+    this.campParts = [];
+    const put = (anim, x, y, z, sc) => {
+      const o = SV.sprite(this.scene, '', anim, x, y, z);
+      if (sc) o.setScale(sc);
+      this.campParts.push(o);
+      return o;
+    };
     if (a.fire.built) {
-      SV.fill(f, '100;100;96', 1);
-      for (let i = 0; i < 9; i++) {
-        const an = (i / 9) * Math.PI * 2;
-        f.drawCircle(Math.cos(an) * 26, Math.sin(an) * 26, 7);
-      }
-      SV.fill(f, '40;30;20', 1);
-      f.drawCircle(0, 0, 19);
-      f.setOutlineColor('110;72;40');
-      f.setOutlineOpacity(255);
-      f.setOutlineSize(6);
-      f.drawLineV2(-14, -8, 14, 8, 6);
-      f.drawLineV2(-14, 8, 14, -8, 6);
-      f.setOutlineSize(0);
+      put(a.fire.lit || a.fire.fuel > 0 ? 'fire_pit' : 'fire_ash', a.cx, a.cy, 25, 0.75);
+      if (a.fire.lit) put('flame', a.cx + 1, a.cy - 8, SV.View.yz(a.cy + 6), 1.2);
       // Food on the stones round the fire.
       (a.fire.cook || []).forEach((sl, i) => {
-        const an = -Math.PI / 2 + (i - ((a.fire.cook.length - 1) / 2)) * 0.75;
+        const an = -Math.PI / 2 + (i - (a.fire.cook.length - 1) / 2) * 0.75;
+        const st = info(sl);
         const it = SV.item(sl.id);
-        const st = SV.game && SV.game.cookInfo ? SV.game.cookInfo(sl).state : 'raw';
-        SV.fill(f, st === 'burnt' ? '30;24;20' : st === 'done' ? SV.item(it.Cooks || it.Boils || sl.id).Color || '150;90;50' : it.Color || '200;100;100', 1);
-        f.drawEllipse(Math.cos(an) * 40, Math.sin(an) * 40, 18, 12);
+        const id = st === 'burnt' ? 'charred_meat' : st === 'done' ? it.Cooks || it.Boils || sl.id : sl.id;
+        put(SV.View.icon(id), a.cx + Math.cos(an) * 44, a.cy + Math.sin(an) * 44, 27, 0.8);
       });
-      if (a.fire.lit) {
-        const k = 0.85 + 0.15 * Math.sin(this.flicker * 9) + 0.08 * Math.sin(this.flicker * 23);
-        SV.fill(f, '240;110;40', 0.9);
-        f.drawCircle(0, 0, 15 * k);
-        SV.fill(f, '255;190;80', 0.95);
-        f.drawCircle(1, -2, 9 * k);
-        SV.fill(f, '255;240;180', 1);
-        f.drawCircle(1, -3, 4 * k);
-      }
     }
-    const r = this.rack;
-    r.clear();
     if (a.rack) {
-      r.setOutlineColor('110;76;44');
-      r.setOutlineOpacity(255);
-      r.setOutlineSize(5);
-      r.drawLineV2(-6, -30, -6, 30, 5);
-      r.drawLineV2(34, -30, 34, 30, 5);
-      r.drawLineV2(-10, -24, 38, -24, 4);
-      r.drawLineV2(-10, 24, 38, 24, 4);
-      r.setOutlineSize(0);
+      const rx = a.cx + 92;
+      const ry = a.cy - 6;
+      put('rack', rx, ry, SV.View.yz(ry + 10), 0.8);
       a.rack.items.forEach((sl, i) => {
-        const done = sl.t >= (SV.B().SmokeHours || 4);
-        SV.fill(r, done ? SV.item(SV.item(sl.id).Smokes).Color || '100;50;34' : SV.item(sl.id).Color || '170;60;60', 1);
-        r.drawEllipse(i % 2 ? 22 : 6, i < 2 ? -12 : 12, 12, 16);
+        const done = sl.t >= smoke;
+        put(SV.View.icon(done ? SV.item(sl.id).Smokes : sl.id), rx - 24 + i * 16, ry - 6, SV.View.yz(ry + 11), 0.6);
       });
     }
-    const s = this.shelter;
-    s.clear();
-    if (a.shelter) {
-      SV.fill(s, '0;0;0', 0.25);
-      s.drawRectangle(-46, -26, 62, 46);
-      SV.fill(s, '104;76;46', 1);
-      s.drawRectangle(-50, -32, 56, 38);
-      SV.fill(s, '130;96;58', 1);
-      for (let x = -46; x < 54; x += 14) s.drawRectangle(x, -30, x + 8, 36);
-      SV.fill(s, '70;110;56', 1);
-      s.drawRectangle(-50, -32, 56, -20);
-    }
+    if (a.shelter) put('tent', a.cx - 70, a.cy - 70, SV.View.yz(a.cy - 40), 0.8);
   }
-  // ---------- player ----------
+  // ---------- player (the pack's hunter) ----------
   // weapon: null, 'spear' or 'bow'; draw: 0..1 how far the bow string is pulled
-  drawPlayer(weapon, draw) {
-    const o = this.player;
-    o.clear();
-    draw = draw || 0;
-    SV.fill(o, '0;0;0', 0.25);
-    o.drawEllipse(3, 6, 44, 34);
-    SV.fill(o, '58;80;120', 1); // jacket
-    o.drawEllipse(0, 0, 40, 30);
-    SV.fill(o, '72;98;142', 1);
-    if (weapon === 'bow') {
-      o.drawCircle(22, -4, 7); // bow hand forward
-      o.drawCircle(14 - draw * 14, 8, 7); // string hand pulls back
-    } else {
-      o.drawCircle(12, -13, 7); // hands
-      o.drawCircle(12, 13, 7);
-    }
-    SV.fill(o, '220;184;150', 1);
-    o.drawCircle(3, 0, 11); // head
-    SV.fill(o, '90;60;40', 1);
-    o.drawCircle(0, 0, 8); // hair
-    if (weapon === 'spear') {
-      o.setOutlineColor('170;120;70');
-      o.setOutlineOpacity(255);
-      o.setOutlineSize(4);
-      o.drawLineV2(-18, 14, 46, 14, 4);
-      o.setOutlineSize(0);
-      SV.fill(o, '160;160;150', 1);
-      o.drawCircle(46, 14, 4);
-    } else if (weapon === 'bow') {
-      o.setOutlineColor('150;100;56');
-      o.setOutlineOpacity(255);
-      o.setOutlineSize(4);
-      o.setFillOpacity(0);
-      o.drawArc(0, -4, 26, -62, 62, false);
-      // The string, pulled back with the draw.
-      const ex = Math.cos((62 * Math.PI) / 180) * 26;
-      const ey = Math.sin((62 * Math.PI) / 180) * 26;
-      const sx = ex - draw * 20;
-      o.setOutlineColor('230;220;190');
-      o.setOutlineSize(2);
-      o.drawLineV2(ex, -4 - ey, sx, -4, 2);
-      o.drawLineV2(sx, -4, ex, -4 + ey, 2);
-      if (draw > 0) {
-        o.setOutlineColor('200;170;120');
-        o.setOutlineSize(3);
-        o.drawLineV2(sx, -4, sx + 40, -4, 3);
-      }
-      o.setOutlineSize(0);
-    }
-    this.playerWeapon = weapon || null;
-    this.playerDraw = draw;
-  }
   placePlayer(p, weapon, draw) {
-    const d = Math.round((draw || 0) * 8) / 8;
-    if ((weapon || null) !== this.playerWeapon || d !== this.playerDraw) this.drawPlayer(weapon, d);
-    this.player.setPosition(p.x, p.y);
-    this.player.setAngle((p.facing * 180) / Math.PI);
+    const o = this.player;
+    const c = Math.cos(p.facing);
+    const s = Math.sin(p.facing);
+    const dir = Math.abs(c) > Math.abs(s) ? (c > 0 ? 'right' : 'left') : s > 0 ? 'down' : 'up';
+    const moved = this.lastP && Math.hypot(p.x - this.lastP.x, p.y - this.lastP.y) > 0.4;
+    this.lastP = { x: p.x, y: p.y };
+    const anim = draw > 0 ? 'hunter_attack_' + dir : (moved ? 'hunter_walk_' : 'hunter_idle_') + dir;
+    if (o.getAnimationName() !== anim) o.setAnimationName(anim);
+    o.setPosition(p.x, p.y);
+    const z = SV.View.yz(p.y + 22);
+    o.setZOrder(z);
+    const w = this.weapon;
+    if (!weapon) {
+      w.hide();
+      return;
+    }
+    w.hide(false);
+    if (w.getAnimationName() !== weapon) w.setAnimationName(weapon);
+    // Held in front, pointing where you face; the bow pulls back a little with the draw.
+    const reach = weapon === 'bow' ? 22 - (draw || 0) * 6 : 14;
+    w.setPosition(p.x + c * reach, p.y + s * reach + 6);
+    w.setAngle((p.facing * 180) / Math.PI);
+    w.setZOrder(dir === 'up' ? z - 1 : z + 1);
   }
   // Aiming cone from the player: narrow = accurate.
   drawAim(p, angle, cone, range) {
@@ -2414,14 +2207,15 @@ SV.View = class {
     SV.fill(o, '255;250;230', 0.6);
     o.drawCircle(p.x + Math.cos(angle) * range, p.y + Math.sin(angle) * range, 6);
   }
-  // ---------- trees go see-through over the player ----------
+  // ---------- trees go see-through when you walk behind them ----------
   fadeTrees(px, py) {
     for (const ob of this.area.objs) {
       if (ob.t !== 'tree') continue;
       const o = this.objs[ob.id];
       if (!o) continue;
-      const near = SV.util.dist(px, py, ob.x, ob.y) < 46 * (ob.size || 1) + 10;
-      SV.alpha(o, near ? 0.45 : 1);
+      const s = ob.size || 1;
+      const near = Math.abs(px - ob.x) < 46 * s && py < ob.y + 4 && py > ob.y - 90 * s;
+      o.setOpacity(near ? 120 : 255);
     }
   }
   // ---------- night: darkness with a lit circle around a burning fire ----------
@@ -2508,12 +2302,12 @@ SV.View = class {
   }
   tick(dt) {
     this.flicker += dt;
-    if (this.area.fire.lit) this.drawCamp();
+    this.drawCamp();
   }
 };
 
 };
-gdjs.MenuCode.userFunc0x92d3a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa43510 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2714,7 +2508,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x9226c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa49148 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2979,7 +2773,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.MenuCode.userFunc0x922848 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa6bd00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3153,7 +2947,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.MenuCode.userFunc0x91b5c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa38ac0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3618,7 +3412,7 @@ SV.Panels = {
 };
 
 };
-gdjs.MenuCode.userFunc0x9555a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa70098 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4209,7 +4003,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking);
 
 };
-gdjs.MenuCode.userFunc0x978320 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xa6cf80 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -4221,7 +4015,7 @@ gdjs.MenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MenuCode.userFunc0x9b1ca8(runtimeScene);
+gdjs.MenuCode.userFunc0xa39ab0(runtimeScene);
 
 }
 
@@ -4229,7 +4023,7 @@ gdjs.MenuCode.userFunc0x9b1ca8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x9b1e38(runtimeScene);
+gdjs.MenuCode.userFunc0xa708a8(runtimeScene);
 
 }
 
@@ -4237,7 +4031,7 @@ gdjs.MenuCode.userFunc0x9b1e38(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x9b2020(runtimeScene);
+gdjs.MenuCode.userFunc0x8edc48(runtimeScene);
 
 }
 
@@ -4245,7 +4039,7 @@ gdjs.MenuCode.userFunc0x9b2020(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x9b21f8(runtimeScene);
+gdjs.MenuCode.userFunc0xa701d0(runtimeScene);
 
 }
 
@@ -4253,7 +4047,7 @@ gdjs.MenuCode.userFunc0x9b21f8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x95bb48(runtimeScene);
+gdjs.MenuCode.userFunc0xa705c8(runtimeScene);
 
 }
 
@@ -4261,7 +4055,7 @@ gdjs.MenuCode.userFunc0x95bb48(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x95bd20(runtimeScene);
+gdjs.MenuCode.userFunc0xa43370(runtimeScene);
 
 }
 
@@ -4269,7 +4063,7 @@ gdjs.MenuCode.userFunc0x95bd20(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x8c5598(runtimeScene);
+gdjs.MenuCode.userFunc0xa70ce0(runtimeScene);
 
 }
 
@@ -4277,7 +4071,7 @@ gdjs.MenuCode.userFunc0x8c5598(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x95d258(runtimeScene);
+gdjs.MenuCode.userFunc0xa70808(runtimeScene);
 
 }
 
@@ -4285,7 +4079,7 @@ gdjs.MenuCode.userFunc0x95d258(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x91b790(runtimeScene);
+gdjs.MenuCode.userFunc0xa39230(runtimeScene);
 
 }
 
@@ -4293,7 +4087,7 @@ gdjs.MenuCode.userFunc0x91b790(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x951458(runtimeScene);
+gdjs.MenuCode.userFunc0xa396d8(runtimeScene);
 
 }
 
@@ -4301,7 +4095,7 @@ gdjs.MenuCode.userFunc0x951458(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x951630(runtimeScene);
+gdjs.MenuCode.userFunc0xa40148(runtimeScene);
 
 }
 
@@ -4309,7 +4103,7 @@ gdjs.MenuCode.userFunc0x951630(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x92d3a0(runtimeScene);
+gdjs.MenuCode.userFunc0xa43510(runtimeScene);
 
 }
 
@@ -4317,7 +4111,7 @@ gdjs.MenuCode.userFunc0x92d3a0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x9226c0(runtimeScene);
+gdjs.MenuCode.userFunc0xa49148(runtimeScene);
 
 }
 
@@ -4325,7 +4119,7 @@ gdjs.MenuCode.userFunc0x9226c0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x922848(runtimeScene);
+gdjs.MenuCode.userFunc0xa6bd00(runtimeScene);
 
 }
 
@@ -4333,7 +4127,7 @@ gdjs.MenuCode.userFunc0x922848(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x91b5c0(runtimeScene);
+gdjs.MenuCode.userFunc0xa38ac0(runtimeScene);
 
 }
 
@@ -4341,7 +4135,7 @@ gdjs.MenuCode.userFunc0x91b5c0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x9555a0(runtimeScene);
+gdjs.MenuCode.userFunc0xa70098(runtimeScene);
 
 }
 
@@ -4349,12 +4143,12 @@ gdjs.MenuCode.userFunc0x9555a0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x978320(runtimeScene);
+gdjs.MenuCode.userFunc0xa6cf80(runtimeScene);
 
 }
 
 
-};gdjs.MenuCode.userFunc0x9b1760 = function GDJSInlineCode(runtimeScene) {
+};gdjs.MenuCode.userFunc0xa39810 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -4380,7 +4174,7 @@ gdjs.MenuCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.MenuCode.userFunc0x9b1760(runtimeScene);
+gdjs.MenuCode.userFunc0xa39810(runtimeScene);
 
 }
 
@@ -4394,12 +4188,24 @@ gdjs.MenuCode.GDShapeObjects1.length = 0;
 gdjs.MenuCode.GDShapeObjects2.length = 0;
 gdjs.MenuCode.GDUiTextObjects1.length = 0;
 gdjs.MenuCode.GDUiTextObjects2.length = 0;
+gdjs.MenuCode.GDArtObjects1.length = 0;
+gdjs.MenuCode.GDArtObjects2.length = 0;
+gdjs.MenuCode.GDGroundObjects1.length = 0;
+gdjs.MenuCode.GDGroundObjects2.length = 0;
+gdjs.MenuCode.GDForestObjects1.length = 0;
+gdjs.MenuCode.GDForestObjects2.length = 0;
 
 gdjs.MenuCode.eventsList1(runtimeScene);
 gdjs.MenuCode.GDShapeObjects1.length = 0;
 gdjs.MenuCode.GDShapeObjects2.length = 0;
 gdjs.MenuCode.GDUiTextObjects1.length = 0;
 gdjs.MenuCode.GDUiTextObjects2.length = 0;
+gdjs.MenuCode.GDArtObjects1.length = 0;
+gdjs.MenuCode.GDArtObjects2.length = 0;
+gdjs.MenuCode.GDGroundObjects1.length = 0;
+gdjs.MenuCode.GDGroundObjects2.length = 0;
+gdjs.MenuCode.GDForestObjects1.length = 0;
+gdjs.MenuCode.GDForestObjects2.length = 0;
 
 
 return;

@@ -7,8 +7,10 @@ trails, stalk deer with a bow, rub sticks for fire, and pull food off the fire b
 
 The design document is the owner's "Wilderness survival game: design" doc on claude.ai.
 
-**Status: first prototype.** All art is placeholder, drawn by code (no image files yet). It is
-labelled as a prototype on the title screen.
+**Status: first prototype**, labelled as one on the title screen. The art is the free **Ninja Adventure**
+pack by Pixel-Boy and AAA (CC0, no generative AI; see CREDITS.md). Until real ones are found, its hamster
+stands in for the rabbit and its wild boar for the deer. The creek, tracks, aiming, night, weather and the
+interface are drawn by code.
 
 ## What is in the prototype
 
@@ -80,7 +82,7 @@ labelled as a prototype on the title screen.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

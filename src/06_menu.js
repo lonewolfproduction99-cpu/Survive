@@ -27,33 +27,40 @@ SV.Menu = class {
     this.screen = screen;
     this.draw();
   }
-  // Placeholder backdrop: a dusk sky and layered pine silhouettes, drawn by code.
+  // Backdrop from the Ninja Adventure pack: forest at the top, a small camp in a clearing, dimmed.
   drawBackdrop() {
     this.ui.clear('bg');
     const W = this.W();
     const H = this.H();
-    const bands = ['38;52;64', '52;70;74', '74;90;84', '104;110;92'];
-    bands.forEach((c, i) => this.ui.rect(0, (i * H) / 8, W, H / 8 + 2, c, 1, 'bg', 1));
-    this.ui.rect(0, H / 2, W, H / 2, '30;40;28', 1, 'bg', 1);
+    const sc = this.scene;
+    const add = (o, z) => {
+      o.setLayer('UI');
+      o.setZOrder(z);
+      this.ui.add(o, 'bg');
+      return o;
+    };
+    const g = add(sc.createObject('Ground'), 1);
+    g.setPosition(0, 0);
+    g.setWidth(W);
+    g.setHeight(H);
+    const f = add(sc.createObject('Forest'), 2);
+    f.setPosition(0, 0);
+    f.setWidth(W);
+    f.setHeight(H * 0.3);
     const R = SV.util.rng(42);
-    const rows = [['46;62;44', 0.42, 0.9], ['36;50;34', 0.5, 1.1], ['26;36;24', 0.6, 1.4]];
-    rows.forEach(([c, yy, s], i) => {
-      this.ui.add(SV.paint(this.scene, 'UI', 0, 0, 2 + i, (o) => {
-        SV.fill(o, c, 1);
-        for (let x = -40; x < W + 40; x += R.range(34, 70) * s) {
-          const h = R.range(110, 220) * s;
-          const by = H * yy + R.range(0, 30);
-          o.drawPathMoveTo(x, by);
-          o.beginFillPath();
-          o.drawPathMoveTo(x - 34 * s, by);
-          o.drawPathLineTo(x, by - h);
-          o.drawPathLineTo(x + 34 * s, by);
-          o.closePath();
-          o.endFillPath();
-        }
-        o.drawRectangle(0, H * yy + 20, W, H);
-      }), 'bg');
-    });
+    for (let x = -20; x < W + 60; x += 64) add(SV.sprite(sc, 'UI', 'tree_pine', x + R.range(-8, 8), H * 0.3 + 40 + R.range(0, 20)), 3);
+    const cx = W / 2;
+    const cy = H * 0.46;
+    add(SV.sprite(sc, 'UI', 'camp_ground', cx, cy), 4).setScale(0.9);
+    add(SV.sprite(sc, 'UI', 'tent', cx - 60, cy - 50), 5).setScale(0.8);
+    add(SV.sprite(sc, 'UI', 'fire_pit', cx + 40, cy + 30), 5).setScale(0.75);
+    add(SV.sprite(sc, 'UI', 'flame', cx + 41, cy + 22), 6).setScale(1.2);
+    add(SV.sprite(sc, 'UI', 'hunter_idle_down', cx - 10, cy + 60), 7);
+    const r = add(SV.sprite(sc, 'UI', 'rabbit_idle', W * 0.82, H * 0.62), 5);
+    r.flipX(true);
+    add(SV.sprite(sc, 'UI', 'deer_idle', W * 0.16, H * 0.68), 5);
+    for (let i = 0; i < 9; i++) add(SV.sprite(sc, 'UI', i % 3 ? 'bush_' + R.int(0, 6) : 'tree_round', R.range(30, W - 30), R.range(H * 0.58, H - 40)), 4);
+    this.ui.rect(0, 0, W, H, '10;14;20', 0.45, 'bg', 8);
   }
   header(title, sub) {
     const W = this.W();
@@ -85,7 +92,7 @@ SV.Menu = class {
       y += 140;
     }
     this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
-    this.ui.text('Prototype build · placeholder art drawn by code', 0, H - 70, 22, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });
+    this.ui.text('Prototype build · art: Ninja Adventure pack by Pixel-Boy & AAA (CC0)', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();

@@ -12,7 +12,16 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Each `src/*.js` runs as its own function: every file starts with `const SV = (gdjs.Survive = gdjs.Survive || {});`.
 - Scenes: `Menu` (`SV.Menu`, src/06) and `Area` (`SV.Area`, src/11 plus the mixins `SV.Panels`, `SV.Hunt`
   and `SV.Cooking` from src/10_*; a mixin file must sort before `11_area.js`). Each scene
-  has only two objects, `Shape` (shape painter) and `UiText`. All art is drawn by code and is placeholder.
+  has the objects `Shape` (shape painter), `UiText`, `Art` (one sprite object; every picture is an animation,
+  made with `SV.sprite(scene, layer, anim, x, y, z)`), and the tiled `Ground` and `Forest`.
+- Art: the CC0 Ninja Adventure pack. `python3 tools/art/slice_pack.py` cuts the sheets kept in
+  `art/third_party/ninja_adventure/` into `game/assets/art/*.png` plus `manifest.json` (frames, origin, frame
+  time), pre-scaled with nearest-neighbour (world x3, item icons x2); build_project turns the manifest into
+  `Art`'s animations. Re-run the slicer, then build, after changing it. Record sources in
+  `art/asset_sources.json` and `CREDITS.md`. Stand-ins: hamster = rabbit, wild boar = deer (both face right;
+  `View.moveAnimal` flips them). Trees' origin is the trunk foot. Things that stand up sort by their feet
+  (`View.yz(y) = 100 + y`); flat things use 10-30. The camp is rebuilt only when `drawCamp`'s signature changes.
+  Item pictures: `SV.View.icon(itemId)`.
   Shape painter antialiasing must stay "none" (its FXAA filter per object cost 4x the frame rate).
   Shape painters have no opacity: use `SV.alpha(o, a)`.
 - `SV.run` is the single source of truth (setup, clock, skills XP, bag, player stats, the current area as
@@ -50,7 +59,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.
