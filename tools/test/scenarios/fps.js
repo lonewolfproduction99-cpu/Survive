@@ -14,6 +14,12 @@ module.exports = async (t) => {
   await evalG(() => { gdjs.Survive.run.hour = 22; });
   await sleep(500);
   await fps('night');
+  await evalG(() => { const run = gdjs.Survive.run; run.hour = 13; run.weather = { kind: 'storm', until: gdjs.Survive.now() + 5, next: 'rain', warned: true }; });
+  await sleep(500);
+  await fps('storm');
+  await evalG(() => { const run = gdjs.Survive.run; run.weather = { kind: 'fog', until: gdjs.Survive.now() + 5, next: 'clear', warned: true }; });
+  await sleep(500);
+  await fps('fog');
   const counts = await evalG(() => ({ objects: gdjs.Survive.game.scene.getAdhocListOfAllInstances().length, objs: gdjs.Survive.game.area.objs.length }));
   console.log(JSON.stringify(counts));
 };

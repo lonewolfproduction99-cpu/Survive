@@ -163,9 +163,20 @@ SV.Hud = class {
     const felt = Math.round(SV.Body.feltTemp(this.g.area, p.x, p.y));
     const a = this.g.area;
     const byFire = a.fire.lit && SV.util.dist(p.x, p.y, a.cx, a.cy) < (SV.B().FireRadius || 230);
-    const note = felt > air ? (byFire ? ' · fire' : ' · shelter') : felt < air ? ' · wet' : '';
-    this.weather.setText((SV.Run.isNight() ? 'Night ' : '') + air + '°C' + note);
-    this.weather.setX(this.W() / 2 - this.weather.getWidth() / 2);
+    const wet = Math.round(p.wet || 0);
+    const note = wet >= 15 ? ' · wet ' + wet + '%' : felt > air ? (byFire ? ' · fire' : ' · shelter') : '';
+    const kind = SV.Weather.kind();
+    const sky = kind === 'clear' ? (SV.Run.isNight() ? 'Night ' : '') : SV.Weather.name() + ' ';
+    const wt = this.weather;
+    wt.setText(sky + air + '°C' + note);
+    wt.setColor(wet >= 60 ? SV.C.water : SV.Weather.raining() ? '200;220;240' : SV.C.text);
+    // Shrink to fit between the clock and the weight.
+    const room = this.W() - 2 * Math.max(this.clock.getWidth(), this.weight.getWidth()) - 70;
+    let size = 28;
+    wt.setCharacterSize(size);
+    while (size > 18 && wt.getWidth() > room) wt.setCharacterSize(--size);
+    wt.setX(this.W() / 2 - wt.getWidth() / 2);
+    wt.setY(12 + (28 - size) / 2);
     const w = SV.Run.weight();
     const lim = SV.Run.carryLimit();
     this.weight.setText(SV.util.kg(w) + ' / ' + lim + ' kg');

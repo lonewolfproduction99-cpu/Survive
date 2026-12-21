@@ -211,6 +211,35 @@
            "Notice": {"sneak": 210, "walk": 390, "run": 580}, "NoticePerHuntLevel": 3, "CalmSeconds": 2.5,
            "Hp": 2, "Radius": 26, "Drop": "raw_venison", "DropQty": 3, "Hide": "deer_hide", "Color": "150;104;64", "HuntXp": 70, "ButcherXp": 15}
  },
+ "Weather": {
+  "Start": "clear",
+  "Kinds": {
+   "clear":  {"Name": "Clear",  "Temp": 1,  "Rain": 0, "Hours": [4, 9], "Next": {"clear": 2, "cloudy": 4, "fog": 1}},
+   "cloudy": {"Name": "Cloudy", "Temp": -1, "Rain": 0, "Hours": [2, 5], "Next": {"clear": 3, "rain": 4, "fog": 1}},
+   "rain":   {"Name": "Rain",   "Temp": -4, "Rain": 1, "Hours": [2, 5], "Next": {"cloudy": 4, "rain": 1, "storm": 2}},
+   "storm":  {"Name": "Storm",  "Temp": -6, "Rain": 2, "Hours": [1, 3], "Next": {"rain": 3, "cloudy": 2}},
+   "fog":    {"Name": "Fog",    "Temp": -2, "Rain": 0, "Hours": [2, 4], "Next": {"clear": 3, "cloudy": 2}, "Fog": true}
+  },
+  "Warn": {"rain": "Dark clouds are building. Rain is coming.", "storm": "The wind picks up. A storm is coming!", "fog": "Mist is rising from the ground."},
+  "Begins": {"rain": "It starts to rain.", "storm": "Thunder! The storm breaks.", "fog": "Fog rolls in.", "clear": "The sky clears.", "cloudy": "Clouds cover the sky."},
+  "WarnHours": 1,
+  "WetPerHourRain": 55,
+  "WetPerHourWading": 400,
+  "DryPerHour": 12,
+  "DryFirePerHour": 70,
+  "WetChill": 9,
+  "TreeCover": 0.35,
+  "FireRainBurn": 1.5,
+  "FireStormBurn": 2.5,
+  "StormOutPerHour": 0.6,
+  "MatchFailRain": 0.5,
+  "PlowRain": 0.7,
+  "TrackFadeRain": 3,
+  "Notice": {"rain": 0.8, "storm": 0.65, "fog": 0.7},
+  "RabbitHideRain": 0.75,
+  "CatchRainHours": 0.33,
+  "TravelWet": 80
+ },
  "Travel": {
   "Toward": ["A faint trail with old boot prints", "You hear an engine far away", "A rusty trail marker on a pine", "The valley opens towards distant power lines"],
   "Side": ["Thick berry bushes along a stream", "A rocky slope with good stone", "A quiet meadow full of rabbit runs", "Dense pines and plenty of firewood"],

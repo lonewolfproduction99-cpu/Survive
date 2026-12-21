@@ -36,7 +36,8 @@ SV.Travel = {
     const h = opt.hours / steps;
     for (let i = 0; i < steps; i++) {
       SV.Run.advance(h);
-      const w = SV.Body.tick(h, { kcal: 100 * h * (over ? 1.6 : 1), water: 1.5 * h, energy: 3 * h }, SV.Run.airTemp());
+      SV.Weather.wetTick(h, null, run.player);
+      const w = SV.Body.tick(h, { kcal: 100 * h * (over ? 1.6 : 1), water: 1.5 * h, energy: 3 * h }, SV.Run.airTemp() - SV.Weather.chill(run.player));
       for (const m of w) if (!msgs.includes(m)) msgs.push(m);
       if (SV.Body.dead()) break;
     }
@@ -48,6 +49,7 @@ SV.Travel = {
     run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
     run.player.x = run.area.cx;
     run.player.y = run.area.cy + 40;
+    if (run.player.wet > 50) msgs.push('You arrive soaked. Dry off by a fire.');
     if (run.remaining <= 0) {
       run.over = 'rescued';
       msgs.push('You step out of the trees onto a gravel road. A truck slows down...');

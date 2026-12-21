@@ -78,7 +78,7 @@ SV.Panels = {
     items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
     items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
     const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
-    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : 'Until morning', disabled: !canSleep,
+    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
     items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.run.remaining + ' areas to the road', onTap: () => this.openTravel(), color: '60;80;100' });
@@ -111,6 +111,12 @@ SV.Panels = {
   lightFire() {
     if (SV.Run.count('matches')) {
       SV.Run.remove('matches');
+      if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
+        this.ui.toast('The match fizzles out in the rain. A lean-to would keep it dry.', SV.C.bad);
+        if (this.panel === 'cook') this.openCook();
+        else this.openCamp();
+        return;
+      }
       this.fireLit(true);
       return;
     }
@@ -142,7 +148,7 @@ SV.Panels = {
     this.work(6);
     this.xp('building', (SV.data.camp.Shelter || {}).Xp || 40);
     this.view.drawCamp();
-    this.ui.toast('Your lean-to keeps off the wind (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
+    this.ui.toast('Your lean-to keeps off the wind and rain (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
     this.openCamp();
   },
   // ---------- fire plow: rub fast enough to make an ember ----------
@@ -150,7 +156,7 @@ SV.Panels = {
     const B = SV.B();
     const box = this.openPanel('fireplow', 'Fire plow', 700);
     this.plow = { heat: 0, time: B.FirePlowSeconds || 12, box };
-    this.ui.text('Tap Rub! as fast as you can. Keep the heat up until the ember glows.', box.x, box.y, 26, SV.C.text, 'panel', 110,
+    this.ui.text('Tap Rub! as fast as you can. Keep the heat up until the ember glows.' + (SV.Weather.wetFire(this.area) ? ' The rain makes it harder.' : ''), box.x, box.y, 26, SV.C.text, 'panel', 110,
       { w: box.w, wrap: true });
     this.ui.rect(box.x, box.y + 110, box.w, 50, '0;0;0', 0.6, 'panel', 105, 10);
     this.plowFill = SV.paint(this.scene, 'UI', box.x + 4, box.y + 114, 106, (o) => {
@@ -167,7 +173,8 @@ SV.Panels = {
   rub() {
     const B = SV.B();
     if (!this.plow) return;
-    this.plow.heat += (B.FirePlowHeatPerTap || 7) + SV.Run.level('firecraft') * (B.FirePlowHeatPerLevel || 0.35);
+    this.plow.heat += ((B.FirePlowHeatPerTap || 7) + SV.Run.level('firecraft') * (B.FirePlowHeatPerLevel || 0.35)) *
+      (SV.Weather.wetFire(this.area) ? SV.Weather.W().PlowRain || 0.7 : 1);
     this.work(0.25);
   },
   updatePlow(dt) {

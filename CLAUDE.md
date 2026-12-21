@@ -33,12 +33,17 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Cooking (src/10_cooking): `area.fire.cook = [{id, t}]` (t = hours on a lit fire), items with `CookHours`
   (`Boils` never burn); window = `CookWindowBase + level * CookWindowPerLevel`. `area.rack = {items}`
   smokes `Smokes` items over `SmokeHours`. `cookTick(hours)` runs every frame and in `passTime`.
+- Weather (src/04_weather, data `Weather`): `run.weather = {kind, until, next, warned}` advances inside
+  `SV.Run.advance` (so sleep, travel and crafting move it too); messages queue in `SV.Weather.pending`, the
+  Area drains them to toasts. `player.wet` 0-100 (`wetTick` in the Area update, `passTime` and travel);
+  `chill()` comes off `Body.feltTemp`. Fire fuel goes through `Area.burnFire` (rain multiplier, storms).
+  Drawn by `View.drawSky` on the Night layer (screen space).
 - Recipes may have `Tool` (an item flag), `Hours` (time passes) and `Perk` (a profession perk that skips the level).
 
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|ironman|fps>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|ironman|fps>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

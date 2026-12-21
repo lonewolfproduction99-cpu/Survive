@@ -106,6 +106,10 @@ SV.View = class {
     this.drawTraps();
     // Night: a dark layer with a lit circle around the camp fire.
     this.night = SV.paint(this.scene, 'Night', 0, 0, 1);
+    // Weather over everything in the world: cloud shade, rain streaks, fog, lightning.
+    this.sky = SV.paint(this.scene, 'Night', 0, 0, 2);
+    this.drops = [];
+    this.flash = 0;
   }
   // ---------- area objects ----------
   addObj(ob) {
@@ -669,6 +673,59 @@ SV.View = class {
     } else {
       SV.fill(o, '8;10;30', alpha);
       o.drawRectangle(0, 0, W, H);
+    }
+  }
+  // ---------- weather (screen space on the Night layer) ----------
+  drawSky(dt, camX, camY, W, H, p) {
+    const o = this.sky;
+    o.clear();
+    const kind = SV.Weather.kind();
+    const rain = SV.Weather.rain();
+    const shade = { cloudy: 0.1, rain: 0.2, storm: 0.3, fog: 0.05 }[kind] || 0;
+    if (shade) {
+      SV.fill(o, '40;50;62', shade);
+      o.drawRectangle(0, 0, W, H);
+    }
+    if (SV.Weather.fog()) {
+      // Thick around the edges, thinner close to you.
+      const px = p.x - camX + W / 2;
+      const py = p.y - camY + H / 2;
+      const R = 300;
+      const rings = 5;
+      for (let i = 0; i < rings; i++) {
+        SV.fill(o, '196;202;208', 0.62 * ((i + 1) / (rings + 1)));
+        o.drawTorus(px, py, R * (0.4 + (0.6 * i) / rings), R * (0.4 + (0.6 * (i + 1)) / rings), 0, 360);
+      }
+      SV.fill(o, '196;202;208', 0.62);
+      o.drawTorus(px, py, R, Math.hypot(W, H) * 2, 0, 360);
+    }
+    const want = rain >= 2 ? 160 : rain ? 80 : 0;
+    while (this.drops.length < want) this.drops.push({ x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });
+    if (this.drops.length > want) this.drops.length = want;
+    if (want) {
+      const wind = rain >= 2 ? 0.35 : 0.12;
+      o.setOutlineColor('200;214;234');
+      o.setOutlineOpacity(rain >= 2 ? 150 : 120);
+      o.setOutlineSize(2);
+      for (const d of this.drops) {
+        d.y += d.v * dt;
+        d.x += d.v * wind * dt;
+        if (d.y > H || d.x > W + 40) {
+          d.y = -d.l - Math.random() * 60;
+          d.x = Math.random() * (W + 200) - 200;
+        }
+        o.drawLineV2(d.x, d.y, d.x + wind * d.l, d.y + d.l, 2);
+      }
+      o.setOutlineSize(0);
+      SV.fill(o, '220;232;244', 0.35);
+      for (let i = 0; i < (rain >= 2 ? 10 : 5); i++) o.drawCircle(Math.random() * W, 160 + Math.random() * (H - 160), 3);
+    }
+    // Lightning in a storm.
+    if (rain >= 2 && Math.random() < dt * 0.07) this.flash = 1;
+    if (this.flash > 0) {
+      SV.fill(o, '235;240;255', 0.5 * this.flash);
+      o.drawRectangle(0, 0, W, H);
+      this.flash = Math.max(0, this.flash - dt * 4);
     }
   }
   tick(dt) {

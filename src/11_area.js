@@ -54,6 +54,7 @@ SV.Area = class {
       tracks: this.area && this.area.tracks.length,
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
+      weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
       weapon: this.currentWeapon && this.currentWeapon(), aim: this.aim && { w: this.aim.w, t: this.aim.t, draw: this.draw() }, shot: !!this.shot, over: run && run.over, areaNo: run && run.areaNo,
       skills: run && Object.fromEntries(SV.data.skills.map((s) => [s.Id, SV.Run.level(s.Id)])),
     };
@@ -84,19 +85,15 @@ SV.Area = class {
     let fireOut = false;
     for (let i = 0; i < steps; i++) {
       SV.Run.advance(h);
-      if (a.fire.lit) {
-        a.fire.fuel -= h;
-        if (a.fire.fuel <= 0) {
-          a.fire.fuel = 0;
-          a.fire.lit = false;
-          fireOut = true;
-        }
-      }
+      const out = this.burnFire(h);
+      if (out) fireOut = out;
+      SV.Weather.wetTick(h, a, p);
+      this.rainWash(h);
       for (const m of SV.Body.tick(h, act, SV.Body.feltTemp(a, p.x, p.y))) if (!msgs.includes(m)) msgs.push(m);
       for (const [m, c] of this.cookTick(h)) this.ui.toast(m, c);
       if (SV.Body.dead()) break;
     }
-    if (fireOut) msgs.push('Your fire burned out.');
+    if (fireOut) msgs.push(fireOut === 'storm' ? 'The storm put out your fire.' : 'Your fire burned out.');
     for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
     return msgs;
   }
@@ -300,6 +297,39 @@ SV.Area = class {
     SV.World.remove(this.area, o);
     this.view.removeObj(o);
   }
+  // ---------- weather ----------
+  // Fuel burns (faster in rain); returns 'out', 'storm' or false.
+  burnFire(hours) {
+    const f = this.area.fire;
+    if (!f.lit) return false;
+    f.fuel -= hours * SV.Weather.fireBurnMul(this.area);
+    if (f.fuel <= 0 || SV.Weather.stormPutsOut(this.area, hours)) {
+      const storm = f.fuel > 0;
+      f.fuel = Math.max(0, f.fuel);
+      f.lit = false;
+      return storm ? 'storm' : 'out';
+    }
+    return false;
+  }
+  // Rain washes tracks and blood away faster.
+  rainWash(hours) {
+    const r = SV.Weather.rain();
+    if (!r) return;
+    const shift = hours * ((SV.Weather.W().TrackFadeRain || 3) - 1) * r;
+    for (const k of this.area.tracks) k.t -= shift;
+    for (const b of this.area.blood || []) b.t -= shift;
+  }
+  // Every empty bottle fills with clean rainwater (takes a while, standing in the rain).
+  catchRain() {
+    const n = SV.Run.count('bottle_empty');
+    if (!n || !SV.Weather.raining()) return;
+    const msgs = this.passTime(SV.Weather.W().CatchRainHours || 0.33);
+    SV.Run.remove('bottle_empty', n);
+    SV.Run.add('bottle_safe', n);
+    this.ui.toast((n > 1 ? n + ' bottles' : 'Your bottle') + ' filled with clean rainwater.', SV.C.water);
+    for (const m of msgs) this.ui.toast(m, SV.C.bad);
+    if (SV.Body.dead()) this.die();
+  }
   dropItem(id, x, y) {
     const ob = { id: this.area.nextId++, t: 'item', item: id, x: Math.round(x), y: Math.round(y), r: 12 };
     this.area.objs.push(ob);
@@ -460,17 +490,16 @@ SV.Area = class {
     if (!paused) {
       const hours = SV.Run.hoursFor(dt);
       SV.Run.advance(hours);
-      if (a.fire.lit) {
-        a.fire.fuel -= hours;
-        if (a.fire.fuel <= 0) {
-          a.fire.fuel = 0;
-          a.fire.lit = false;
-          this.view.drawCamp();
-          this.ui.toast('Your fire has gone out.', SV.C.bad);
-          if (this.panel === 'camp') this.openCamp();
-        }
+      const out = this.burnFire(hours);
+      if (out) {
+        this.view.drawCamp();
+        this.ui.toast(out === 'storm' ? 'The storm put out your fire!' : 'Your fire has gone out.', SV.C.bad);
+        if (this.panel === 'camp') this.openCamp();
+        else if (this.panel === 'cook') this.openCook();
       }
       const p = run.player;
+      SV.Weather.wetTick(hours, a, p);
+      this.rainWash(hours);
       for (const m of SV.Body.tick(hours, act, SV.Body.feltTemp(a, p.x, p.y))) this.ui.toast(m, SV.C.bad);
       const events = {
         hide: (r) => this.view.showRabbit(r, false),
@@ -524,6 +553,8 @@ SV.Area = class {
         SV.Run.add('bottle_raw');
         this.ui.toast('Bottle filled with lake water. Boil it at the fire to be safe.', SV.C.water);
       });
+    } else if (!this.panel && SV.Weather.raining() && SV.Run.count('bottle_empty')) {
+      this.hud.setSecond('Catch rain', () => this.catchRain());
     } else {
       this.hud.setSecond(null);
     }
@@ -542,6 +573,8 @@ SV.Area = class {
       this.view.drawTracks(p.x, p.y);
     }
     this.view.drawNight(this.camX, this.camY, this.ui.W(), this.ui.H());
+    this.view.drawSky(dt, this.camX, this.camY, this.ui.W(), this.ui.H(), p);
+    for (const [m, c] of SV.Weather.drain()) this.ui.toast(m, c);
     this.hud.update();
     this.ui.updateToasts(dt);
   }

@@ -42,7 +42,7 @@ SV.Deer = {
   noticeRange(mode) {
     const D = this.def();
     const base = (D.Notice || {})[mode] || 390;
-    return Math.max(120, base - SV.Run.level('hunting') * (D.NoticePerHuntLevel || 3));
+    return Math.max(100, base - SV.Run.level('hunting') * (D.NoticePerHuntLevel || 3)) * SV.Weather.noticeMul();
   },
   // Real-time update. events: {flee(d), bed(d), blood()}
   update(area, dt, player, mode, events) {

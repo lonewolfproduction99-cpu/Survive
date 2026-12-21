@@ -3,13 +3,14 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 // tick() moves the stats on by some in-game hours. The Area scene calls it every frame with the
 // hours that passed and what the player is doing; sleeping, resting and travel call it in steps.
 SV.Body = {
-  // How warm it feels here (°C): air, plus a lit fire close by, plus the shelter when in camp.
+  // How warm it feels here (°C): air, plus a lit fire close by, plus the shelter when in camp, minus
+  // wet clothes (rain, wading: see SV.Weather).
   feltTemp(area, x, y) {
     const B = SV.B();
     let t = SV.Run.airTemp();
     if (area && area.fire.lit && SV.util.dist(x, y, area.cx, area.cy) < (B.FireRadius || 230)) t += B.FireWarmth || 14;
     if (area && area.shelter && SV.World.inCamp(area, x, y)) t += B.ShelterWarmth || 7;
-    if (area && SV.World.inWater(area, x, y)) t -= 6;
+    t -= SV.Weather.chill(SV.run.player);
     return t;
   },
   // act: {kcal, water, energy} extra costs already summed for this step; temp: felt temperature

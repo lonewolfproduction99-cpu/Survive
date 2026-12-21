@@ -42,7 +42,14 @@ labelled as a prototype on the title screen.
 - **Tracks and snares:** rabbits leave tracks that fade; Hunters and Tracking see them from further.
   A snare catches rabbits that run over it, so it works on a busy trail; overnight, catches follow the
   fresh tracks under the snare.
-- **Body:** calories, water, body heat (air temperature, fire, shelter, wading), energy, health,
+- **Weather:** clear, cloudy, rain, storm and fog, changing every few hours (it follows you between
+  areas). The sky warns an hour before rain, a storm or fog. Rain soaks you (less under a tree, not under
+  the lean-to); wet clothes take up to 9°C off how warm you feel and dry slowly, fast by a fire. Wading
+  soaks you too. Rain burns the fire faster, makes matches fizzle and the fire plow harder without the
+  lean-to, and a storm can put out an unsheltered fire. Catch clean rainwater in empty bottles. Rain
+  washes tracks away; rabbits stay in their burrows; rain and fog hide you from animals. Fog closes in
+  around you; storms flash with lightning.
+- **Body:** calories, water, body heat (air temperature, weather, fire, shelter, wet clothes), energy, health,
   sickness (creek water, raw meat, red-cap mushrooms).
 - **Skills:** 13 skills, levels 1-50 from experience (Foraging, Woodcutting, Firecraft, Building,
   Toolmaking, Tracking, Hunting, Trapping, Cooking, Navigation train now).
@@ -64,7 +71,7 @@ labelled as a prototype on the title screen.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|ironman|fps>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|ironman|fps>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

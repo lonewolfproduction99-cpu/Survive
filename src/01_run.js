@@ -23,7 +23,7 @@ SV.Run = {
       areaNo: 0,
       skills: {},
       inv: {},
-      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0 },
+      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0, wet: 0 },
       area: null,
       stats: { caught: 0, speared: 0, trapped: 0, crafted: 0, eaten: 0 },
       over: null, // 'dead' or 'rescued'
@@ -114,6 +114,7 @@ SV.Run = {
       r.hour -= 24;
       r.day += 1;
     }
+    if (SV.Weather) SV.Weather.advance(hours);
   },
   isNight() {
     const B = SV.B();
@@ -133,7 +134,7 @@ SV.Run = {
   airTemp() {
     const m = this.map();
     const d = this.darkness();
-    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0);
+    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0) + (SV.Weather ? SV.Weather.tempOffset() : 0);
   },
 
   // ----- Saving -----

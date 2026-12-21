@@ -63,7 +63,7 @@ SV.Animals = {
   noticeRange(mode) {
     const d = this.def();
     const base = (d.Notice || {})[mode] || 230;
-    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5));
+    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5)) * SV.Weather.noticeMul();
   },
   // Real-time update while the player is in the area. events: callbacks for the scene.
   update(area, dt, player, mode, events) {
@@ -97,7 +97,9 @@ SV.Animals = {
           if (dd < 6) {
             r.wait = 1.5 + Math.random() * 4;
             const b = this.burrow(area, r);
-            if (SV.util.dist(r.x, r.y, b.x, b.y) < 30 && Math.random() < 0.3) {
+            // Rabbits stay in their burrows more when it rains.
+            const hide = SV.Weather.raining() ? SV.Weather.W().RabbitHideRain || 0.75 : 0.3;
+            if (SV.util.dist(r.x, r.y, b.x, b.y) < 30 && Math.random() < hide) {
               r.state = 'hidden';
               r.hiddenUntil = now + 0.5 + Math.random();
               events.hide(r);

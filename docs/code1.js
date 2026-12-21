@@ -7,7 +7,7 @@ gdjs.AreaCode.GDUiTextObjects1= [];
 gdjs.AreaCode.GDUiTextObjects2= [];
 
 
-gdjs.AreaCode.userFunc0x925408 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9310a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -30,6 +30,7 @@ SV.loadData = function (scene) {
     camp: read('Camp', {}),
     animals: read('Animals', {}),
     travel: read('Travel', {}),
+    weather: read('Weather', {}),
   };
   return SV.data;
 };
@@ -192,7 +193,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0x9255b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x94c948 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -219,7 +220,7 @@ SV.Run = {
       areaNo: 0,
       skills: {},
       inv: {},
-      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0 },
+      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0, wet: 0 },
       area: null,
       stats: { caught: 0, speared: 0, trapped: 0, crafted: 0, eaten: 0 },
       over: null, // 'dead' or 'rescued'
@@ -310,6 +311,7 @@ SV.Run = {
       r.hour -= 24;
       r.day += 1;
     }
+    if (SV.Weather) SV.Weather.advance(hours);
   },
   isNight() {
     const B = SV.B();
@@ -329,7 +331,7 @@ SV.Run = {
   airTemp() {
     const m = this.map();
     const d = this.darkness();
-    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0);
+    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0) + (SV.Weather ? SV.Weather.tempOffset() : 0);
   },
 
   // ----- Saving -----
@@ -353,7 +355,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0x925818 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x930ec8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -538,7 +540,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0x973a90 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x950e28 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -605,7 +607,7 @@ SV.Animals = {
   noticeRange(mode) {
     const d = this.def();
     const base = (d.Notice || {})[mode] || 230;
-    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5));
+    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5)) * SV.Weather.noticeMul();
   },
   // Real-time update while the player is in the area. events: callbacks for the scene.
   update(area, dt, player, mode, events) {
@@ -639,7 +641,9 @@ SV.Animals = {
           if (dd < 6) {
             r.wait = 1.5 + Math.random() * 4;
             const b = this.burrow(area, r);
-            if (SV.util.dist(r.x, r.y, b.x, b.y) < 30 && Math.random() < 0.3) {
+            // Rabbits stay in their burrows more when it rains.
+            const hide = SV.Weather.raining() ? SV.Weather.W().RabbitHideRain || 0.75 : 0.3;
+            if (SV.util.dist(r.x, r.y, b.x, b.y) < 30 && Math.random() < hide) {
               r.state = 'hidden';
               r.hiddenUntil = now + 0.5 + Math.random();
               events.hide(r);
@@ -798,7 +802,7 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0x947a30 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x930cf0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -844,7 +848,7 @@ SV.Deer = {
   noticeRange(mode) {
     const D = this.def();
     const base = (D.Notice || {})[mode] || 390;
-    return Math.max(120, base - SV.Run.level('hunting') * (D.NoticePerHuntLevel || 3));
+    return Math.max(100, base - SV.Run.level('hunting') * (D.NoticePerHuntLevel || 3)) * SV.Weather.noticeMul();
   },
   // Real-time update. events: {flee(d), bed(d), blood()}
   update(area, dt, player, mode, events) {
@@ -990,20 +994,21 @@ SV.Deer = {
 };
 
 };
-gdjs.AreaCode.userFunc0x956d50 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x930b18 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
 // tick() moves the stats on by some in-game hours. The Area scene calls it every frame with the
 // hours that passed and what the player is doing; sleeping, resting and travel call it in steps.
 SV.Body = {
-  // How warm it feels here (°C): air, plus a lit fire close by, plus the shelter when in camp.
+  // How warm it feels here (°C): air, plus a lit fire close by, plus the shelter when in camp, minus
+  // wet clothes (rain, wading: see SV.Weather).
   feltTemp(area, x, y) {
     const B = SV.B();
     let t = SV.Run.airTemp();
     if (area && area.fire.lit && SV.util.dist(x, y, area.cx, area.cy) < (B.FireRadius || 230)) t += B.FireWarmth || 14;
     if (area && area.shelter && SV.World.inCamp(area, x, y)) t += B.ShelterWarmth || 7;
-    if (area && SV.World.inWater(area, x, y)) t -= 6;
+    t -= SV.Weather.chill(SV.run.player);
     return t;
   },
   // act: {kcal, water, energy} extra costs already summed for this step; temp: felt temperature
@@ -1103,7 +1108,144 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0x925790 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x958890 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// The weather belongs to the run (it follows you between areas) and changes every few hours along
+// the chain in Weather.Kinds[].Next. The next kind is chosen in advance, so the sky can warn you an
+// hour before rain, a storm or fog. Rain soaks you unless you are under the lean-to (in camp) or a
+// tree; wet clothes chill you (Weather.WetChill °C when soaked) and dry slowly, fast by a fire.
+// Rain makes the fire burn faster; a storm can put out a fire that has no lean-to beside it.
+SV.Weather = {
+  W() {
+    return SV.data.weather || {};
+  },
+  state() {
+    const run = SV.run;
+    if (!run.weather) {
+      const start = this.W().Start || 'clear';
+      run.weather = { kind: start, until: SV.now() + this.span(start), next: this.pickNext(start), warned: false };
+    }
+    return run.weather;
+  },
+  def(kind) {
+    return (this.W().Kinds || {})[kind || this.state().kind] || { Name: 'Clear', Temp: 0, Rain: 0 };
+  },
+  span(kind) {
+    const h = this.def(kind).Hours || [3, 6];
+    return h[0] + Math.random() * (h[1] - h[0]);
+  },
+  pickNext(kind) {
+    const next = this.def(kind).Next || { clear: 1 };
+    const total = Object.values(next).reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    for (const [k, w] of Object.entries(next)) {
+      r -= w;
+      if (r <= 0) return k;
+    }
+    return Object.keys(next)[0];
+  },
+  kind() {
+    return this.state().kind;
+  },
+  name() {
+    return this.def().Name || this.kind();
+  },
+  rain() {
+    return this.def().Rain || 0; // 0 dry, 1 rain, 2 storm
+  },
+  raining() {
+    return this.rain() > 0;
+  },
+  fog() {
+    return !!this.def().Fog;
+  },
+  tempOffset() {
+    return SV.run ? this.def().Temp || 0 : 0;
+  },
+  // Rain and fog hide your noise and shape: animals notice you later.
+  noticeMul() {
+    return (this.W().Notice || {})[this.kind()] || 1;
+  },
+  // Messages for the scene (warnings and changes), drained by the Area scene.
+  pending: [],
+  drain() {
+    const m = this.pending;
+    this.pending = [];
+    return m;
+  },
+  // Game time passes (called from SV.Run.advance).
+  advance() {
+    if (!SV.run || !SV.data || !SV.data.weather) return;
+    const W = this.W();
+    const s = this.state();
+    const now = SV.now();
+    if (!s.warned && s.next !== s.kind && (W.Warn || {})[s.next] && now >= s.until - (W.WarnHours || 1)) {
+      s.warned = true;
+      this.pending.push([(W.Warn || {})[s.next], SV.C.accent]);
+    }
+    let guard = 0;
+    while (now >= s.until && guard++ < 50) {
+      const was = s.kind;
+      s.kind = s.next;
+      s.until += this.span(s.kind);
+      s.next = this.pickNext(s.kind);
+      s.warned = false;
+      if (s.kind !== was && (W.Begins || {})[s.kind]) this.pending.push([(W.Begins || {})[s.kind], this.raining() ? SV.C.water : SV.C.text]);
+    }
+  },
+  // How much rain reaches you here: 0 under the lean-to in camp, less under a tree.
+  cover(area, x, y) {
+    if (!area) return 1;
+    if (area.shelter && SV.World.inCamp(area, x, y)) return 0;
+    for (const o of area.objs) {
+      if (o.t === 'tree' && SV.util.dist(x, y, o.x, o.y) < 46 * (o.size || 1)) return this.W().TreeCover || 0.35;
+    }
+    return 1;
+  },
+  underCover(area, x, y) {
+    return this.cover(area, x, y) < 1;
+  },
+  // Clothes get wet in rain and in the creek, and dry out otherwise (fast next to a lit fire).
+  wetTick(hours, area, p) {
+    const W = this.W();
+    const B = SV.B();
+    p.wet = p.wet || 0;
+    const wading = area && SV.World.inWater(area, p.x, p.y);
+    const rain = this.rain() * (area ? this.cover(area, p.x, p.y) : 1);
+    if (wading) p.wet += (W.WetPerHourWading || 400) * hours;
+    if (rain > 0) p.wet += (W.WetPerHourRain || 55) * rain * hours;
+    else if (!wading) {
+      let dry = (W.DryPerHour || 12) * (this.fog() ? 0.5 : 1);
+      if (area && area.fire.lit && SV.util.dist(p.x, p.y, area.cx, area.cy) < (B.FireRadius || 230)) dry += W.DryFirePerHour || 70;
+      p.wet -= dry * hours;
+    }
+    p.wet = SV.util.clamp(p.wet, 0, 100);
+  },
+  // °C that wet clothes take off how warm it feels.
+  chill(p) {
+    return ((p && p.wet) || 0) / 100 * (this.W().WetChill || 9);
+  },
+  fireBurnMul(area) {
+    const W = this.W();
+    const r = this.rain();
+    if (!r) return 1;
+    const m = r >= 2 ? W.FireStormBurn || 2.5 : W.FireRainBurn || 1.5;
+    return area && area.shelter ? 1 + (m - 1) * 0.5 : m; // the lean-to keeps some rain off
+  },
+  // A storm can drown a fire with no lean-to beside it.
+  stormPutsOut(area, hours) {
+    return this.rain() >= 2 && !(area && area.shelter) && Math.random() < (this.W().StormOutPerHour || 0.6) * hours;
+  },
+  // Matches and the fire plow struggle in the rain without the lean-to.
+  wetFire(area) {
+    return this.raining() && !(area && area.shelter);
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x930a48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1286,7 +1428,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x9735c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9abb48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1509,7 +1651,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x96e770 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x97aa68 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1549,7 +1691,8 @@ SV.Travel = {
     const h = opt.hours / steps;
     for (let i = 0; i < steps; i++) {
       SV.Run.advance(h);
-      const w = SV.Body.tick(h, { kcal: 100 * h * (over ? 1.6 : 1), water: 1.5 * h, energy: 3 * h }, SV.Run.airTemp());
+      SV.Weather.wetTick(h, null, run.player);
+      const w = SV.Body.tick(h, { kcal: 100 * h * (over ? 1.6 : 1), water: 1.5 * h, energy: 3 * h }, SV.Run.airTemp() - SV.Weather.chill(run.player));
       for (const m of w) if (!msgs.includes(m)) msgs.push(m);
       if (SV.Body.dead()) break;
     }
@@ -1561,6 +1704,7 @@ SV.Travel = {
     run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
     run.player.x = run.area.cx;
     run.player.y = run.area.cy + 40;
+    if (run.player.wet > 50) msgs.push('You arrive soaked. Dry off by a fire.');
     if (run.remaining <= 0) {
       run.over = 'rescued';
       msgs.push('You step out of the trees onto a gravel road. A truck slows down...');
@@ -1572,7 +1716,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0x973d08 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x94cc10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view (placeholder art drawn by code on the world layer) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1682,6 +1826,10 @@ SV.View = class {
     this.drawTraps();
     // Night: a dark layer with a lit circle around the camp fire.
     this.night = SV.paint(this.scene, 'Night', 0, 0, 1);
+    // Weather over everything in the world: cloud shade, rain streaks, fog, lightning.
+    this.sky = SV.paint(this.scene, 'Night', 0, 0, 2);
+    this.drops = [];
+    this.flash = 0;
   }
   // ---------- area objects ----------
   addObj(ob) {
@@ -2247,6 +2395,59 @@ SV.View = class {
       o.drawRectangle(0, 0, W, H);
     }
   }
+  // ---------- weather (screen space on the Night layer) ----------
+  drawSky(dt, camX, camY, W, H, p) {
+    const o = this.sky;
+    o.clear();
+    const kind = SV.Weather.kind();
+    const rain = SV.Weather.rain();
+    const shade = { cloudy: 0.1, rain: 0.2, storm: 0.3, fog: 0.05 }[kind] || 0;
+    if (shade) {
+      SV.fill(o, '40;50;62', shade);
+      o.drawRectangle(0, 0, W, H);
+    }
+    if (SV.Weather.fog()) {
+      // Thick around the edges, thinner close to you.
+      const px = p.x - camX + W / 2;
+      const py = p.y - camY + H / 2;
+      const R = 300;
+      const rings = 5;
+      for (let i = 0; i < rings; i++) {
+        SV.fill(o, '196;202;208', 0.62 * ((i + 1) / (rings + 1)));
+        o.drawTorus(px, py, R * (0.4 + (0.6 * i) / rings), R * (0.4 + (0.6 * (i + 1)) / rings), 0, 360);
+      }
+      SV.fill(o, '196;202;208', 0.62);
+      o.drawTorus(px, py, R, Math.hypot(W, H) * 2, 0, 360);
+    }
+    const want = rain >= 2 ? 160 : rain ? 80 : 0;
+    while (this.drops.length < want) this.drops.push({ x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });
+    if (this.drops.length > want) this.drops.length = want;
+    if (want) {
+      const wind = rain >= 2 ? 0.35 : 0.12;
+      o.setOutlineColor('200;214;234');
+      o.setOutlineOpacity(rain >= 2 ? 150 : 120);
+      o.setOutlineSize(2);
+      for (const d of this.drops) {
+        d.y += d.v * dt;
+        d.x += d.v * wind * dt;
+        if (d.y > H || d.x > W + 40) {
+          d.y = -d.l - Math.random() * 60;
+          d.x = Math.random() * (W + 200) - 200;
+        }
+        o.drawLineV2(d.x, d.y, d.x + wind * d.l, d.y + d.l, 2);
+      }
+      o.setOutlineSize(0);
+      SV.fill(o, '220;232;244', 0.35);
+      for (let i = 0; i < (rain >= 2 ? 10 : 5); i++) o.drawCircle(Math.random() * W, 160 + Math.random() * (H - 160), 3);
+    }
+    // Lightning in a storm.
+    if (rain >= 2 && Math.random() < dt * 0.07) this.flash = 1;
+    if (this.flash > 0) {
+      SV.fill(o, '235;240;255', 0.5 * this.flash);
+      o.drawRectangle(0, 0, W, H);
+      this.flash = Math.max(0, this.flash - dt * 4);
+    }
+  }
   tick(dt) {
     this.flicker += dt;
     if (this.area.fire.lit) this.drawCamp();
@@ -2254,7 +2455,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x924790 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x957190 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2421,9 +2622,20 @@ SV.Hud = class {
     const felt = Math.round(SV.Body.feltTemp(this.g.area, p.x, p.y));
     const a = this.g.area;
     const byFire = a.fire.lit && SV.util.dist(p.x, p.y, a.cx, a.cy) < (SV.B().FireRadius || 230);
-    const note = felt > air ? (byFire ? ' · fire' : ' · shelter') : felt < air ? ' · wet' : '';
-    this.weather.setText((SV.Run.isNight() ? 'Night ' : '') + air + '°C' + note);
-    this.weather.setX(this.W() / 2 - this.weather.getWidth() / 2);
+    const wet = Math.round(p.wet || 0);
+    const note = wet >= 15 ? ' · wet ' + wet + '%' : felt > air ? (byFire ? ' · fire' : ' · shelter') : '';
+    const kind = SV.Weather.kind();
+    const sky = kind === 'clear' ? (SV.Run.isNight() ? 'Night ' : '') : SV.Weather.name() + ' ';
+    const wt = this.weather;
+    wt.setText(sky + air + '°C' + note);
+    wt.setColor(wet >= 60 ? SV.C.water : SV.Weather.raining() ? '200;220;240' : SV.C.text);
+    // Shrink to fit between the clock and the weight.
+    const room = this.W() - 2 * Math.max(this.clock.getWidth() + 20, 250) - 20;
+    let size = 28;
+    wt.setCharacterSize(size);
+    while (size > 18 && wt.getWidth() > room) wt.setCharacterSize(--size);
+    wt.setX(this.W() / 2 - wt.getWidth() / 2);
+    wt.setY(12 + (28 - size) / 2);
     const w = SV.Run.weight();
     const lim = SV.Run.carryLimit();
     this.weight.setText(SV.util.kg(w) + ' / ' + lim + ' kg');
@@ -2444,7 +2656,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x973c28 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x8ee250 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2709,7 +2921,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.AreaCode.userFunc0x979408 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x8ee418 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2883,7 +3095,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.AreaCode.userFunc0x979490 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x930940 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2965,7 +3177,7 @@ SV.Panels = {
     items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
     items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
     const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
-    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : 'Until morning', disabled: !canSleep,
+    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
     items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.run.remaining + ' areas to the road', onTap: () => this.openTravel(), color: '60;80;100' });
@@ -2998,6 +3210,12 @@ SV.Panels = {
   lightFire() {
     if (SV.Run.count('matches')) {
       SV.Run.remove('matches');
+      if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
+        this.ui.toast('The match fizzles out in the rain. A lean-to would keep it dry.', SV.C.bad);
+        if (this.panel === 'cook') this.openCook();
+        else this.openCamp();
+        return;
+      }
       this.fireLit(true);
       return;
     }
@@ -3029,7 +3247,7 @@ SV.Panels = {
     this.work(6);
     this.xp('building', (SV.data.camp.Shelter || {}).Xp || 40);
     this.view.drawCamp();
-    this.ui.toast('Your lean-to keeps off the wind (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
+    this.ui.toast('Your lean-to keeps off the wind and rain (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
     this.openCamp();
   },
   // ---------- fire plow: rub fast enough to make an ember ----------
@@ -3037,7 +3255,7 @@ SV.Panels = {
     const B = SV.B();
     const box = this.openPanel('fireplow', 'Fire plow', 700);
     this.plow = { heat: 0, time: B.FirePlowSeconds || 12, box };
-    this.ui.text('Tap Rub! as fast as you can. Keep the heat up until the ember glows.', box.x, box.y, 26, SV.C.text, 'panel', 110,
+    this.ui.text('Tap Rub! as fast as you can. Keep the heat up until the ember glows.' + (SV.Weather.wetFire(this.area) ? ' The rain makes it harder.' : ''), box.x, box.y, 26, SV.C.text, 'panel', 110,
       { w: box.w, wrap: true });
     this.ui.rect(box.x, box.y + 110, box.w, 50, '0;0;0', 0.6, 'panel', 105, 10);
     this.plowFill = SV.paint(this.scene, 'UI', box.x + 4, box.y + 114, 106, (o) => {
@@ -3054,7 +3272,8 @@ SV.Panels = {
   rub() {
     const B = SV.B();
     if (!this.plow) return;
-    this.plow.heat += (B.FirePlowHeatPerTap || 7) + SV.Run.level('firecraft') * (B.FirePlowHeatPerLevel || 0.35);
+    this.plow.heat += ((B.FirePlowHeatPerTap || 7) + SV.Run.level('firecraft') * (B.FirePlowHeatPerLevel || 0.35)) *
+      (SV.Weather.wetFire(this.area) ? SV.Weather.W().PlowRain || 0.7 : 1);
     this.work(0.25);
   },
   updatePlow(dt) {
@@ -3299,7 +3518,7 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0x97f230 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9478d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3357,6 +3576,7 @@ SV.Area = class {
       tracks: this.area && this.area.tracks.length,
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
+      weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
       weapon: this.currentWeapon && this.currentWeapon(), aim: this.aim && { w: this.aim.w, t: this.aim.t, draw: this.draw() }, shot: !!this.shot, over: run && run.over, areaNo: run && run.areaNo,
       skills: run && Object.fromEntries(SV.data.skills.map((s) => [s.Id, SV.Run.level(s.Id)])),
     };
@@ -3387,19 +3607,15 @@ SV.Area = class {
     let fireOut = false;
     for (let i = 0; i < steps; i++) {
       SV.Run.advance(h);
-      if (a.fire.lit) {
-        a.fire.fuel -= h;
-        if (a.fire.fuel <= 0) {
-          a.fire.fuel = 0;
-          a.fire.lit = false;
-          fireOut = true;
-        }
-      }
+      const out = this.burnFire(h);
+      if (out) fireOut = out;
+      SV.Weather.wetTick(h, a, p);
+      this.rainWash(h);
       for (const m of SV.Body.tick(h, act, SV.Body.feltTemp(a, p.x, p.y))) if (!msgs.includes(m)) msgs.push(m);
       for (const [m, c] of this.cookTick(h)) this.ui.toast(m, c);
       if (SV.Body.dead()) break;
     }
-    if (fireOut) msgs.push('Your fire burned out.');
+    if (fireOut) msgs.push(fireOut === 'storm' ? 'The storm put out your fire.' : 'Your fire burned out.');
     for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
     return msgs;
   }
@@ -3603,6 +3819,39 @@ SV.Area = class {
     SV.World.remove(this.area, o);
     this.view.removeObj(o);
   }
+  // ---------- weather ----------
+  // Fuel burns (faster in rain); returns 'out', 'storm' or false.
+  burnFire(hours) {
+    const f = this.area.fire;
+    if (!f.lit) return false;
+    f.fuel -= hours * SV.Weather.fireBurnMul(this.area);
+    if (f.fuel <= 0 || SV.Weather.stormPutsOut(this.area, hours)) {
+      const storm = f.fuel > 0;
+      f.fuel = Math.max(0, f.fuel);
+      f.lit = false;
+      return storm ? 'storm' : 'out';
+    }
+    return false;
+  }
+  // Rain washes tracks and blood away faster.
+  rainWash(hours) {
+    const r = SV.Weather.rain();
+    if (!r) return;
+    const shift = hours * ((SV.Weather.W().TrackFadeRain || 3) - 1) * r;
+    for (const k of this.area.tracks) k.t -= shift;
+    for (const b of this.area.blood || []) b.t -= shift;
+  }
+  // Every empty bottle fills with clean rainwater (takes a while, standing in the rain).
+  catchRain() {
+    const n = SV.Run.count('bottle_empty');
+    if (!n || !SV.Weather.raining()) return;
+    const msgs = this.passTime(SV.Weather.W().CatchRainHours || 0.33);
+    SV.Run.remove('bottle_empty', n);
+    SV.Run.add('bottle_safe', n);
+    this.ui.toast((n > 1 ? n + ' bottles' : 'Your bottle') + ' filled with clean rainwater.', SV.C.water);
+    for (const m of msgs) this.ui.toast(m, SV.C.bad);
+    if (SV.Body.dead()) this.die();
+  }
   dropItem(id, x, y) {
     const ob = { id: this.area.nextId++, t: 'item', item: id, x: Math.round(x), y: Math.round(y), r: 12 };
     this.area.objs.push(ob);
@@ -3763,17 +4012,16 @@ SV.Area = class {
     if (!paused) {
       const hours = SV.Run.hoursFor(dt);
       SV.Run.advance(hours);
-      if (a.fire.lit) {
-        a.fire.fuel -= hours;
-        if (a.fire.fuel <= 0) {
-          a.fire.fuel = 0;
-          a.fire.lit = false;
-          this.view.drawCamp();
-          this.ui.toast('Your fire has gone out.', SV.C.bad);
-          if (this.panel === 'camp') this.openCamp();
-        }
+      const out = this.burnFire(hours);
+      if (out) {
+        this.view.drawCamp();
+        this.ui.toast(out === 'storm' ? 'The storm put out your fire!' : 'Your fire has gone out.', SV.C.bad);
+        if (this.panel === 'camp') this.openCamp();
+        else if (this.panel === 'cook') this.openCook();
       }
       const p = run.player;
+      SV.Weather.wetTick(hours, a, p);
+      this.rainWash(hours);
       for (const m of SV.Body.tick(hours, act, SV.Body.feltTemp(a, p.x, p.y))) this.ui.toast(m, SV.C.bad);
       const events = {
         hide: (r) => this.view.showRabbit(r, false),
@@ -3827,6 +4075,8 @@ SV.Area = class {
         SV.Run.add('bottle_raw');
         this.ui.toast('Bottle filled with lake water. Boil it at the fire to be safe.', SV.C.water);
       });
+    } else if (!this.panel && SV.Weather.raining() && SV.Run.count('bottle_empty')) {
+      this.hud.setSecond('Catch rain', () => this.catchRain());
     } else {
       this.hud.setSecond(null);
     }
@@ -3845,6 +4095,8 @@ SV.Area = class {
       this.view.drawTracks(p.x, p.y);
     }
     this.view.drawNight(this.camX, this.camY, this.ui.W(), this.ui.H());
+    this.view.drawSky(dt, this.camX, this.camY, this.ui.W(), this.ui.H(), p);
+    for (const [m, c] of SV.Weather.drain()) this.ui.toast(m, c);
     this.hud.update();
     this.ui.updateToasts(dt);
   }
@@ -3852,7 +4104,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking);
 
 };
-gdjs.AreaCode.userFunc0x924cd8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x931278 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -3864,7 +4116,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0x925408(runtimeScene);
+gdjs.AreaCode.userFunc0x9310a0(runtimeScene);
 
 }
 
@@ -3872,7 +4124,7 @@ gdjs.AreaCode.userFunc0x925408(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x9255b8(runtimeScene);
+gdjs.AreaCode.userFunc0x94c948(runtimeScene);
 
 }
 
@@ -3880,7 +4132,7 @@ gdjs.AreaCode.userFunc0x9255b8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x925818(runtimeScene);
+gdjs.AreaCode.userFunc0x930ec8(runtimeScene);
 
 }
 
@@ -3888,7 +4140,7 @@ gdjs.AreaCode.userFunc0x925818(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x973a90(runtimeScene);
+gdjs.AreaCode.userFunc0x950e28(runtimeScene);
 
 }
 
@@ -3896,7 +4148,7 @@ gdjs.AreaCode.userFunc0x973a90(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x947a30(runtimeScene);
+gdjs.AreaCode.userFunc0x930cf0(runtimeScene);
 
 }
 
@@ -3904,7 +4156,7 @@ gdjs.AreaCode.userFunc0x947a30(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x956d50(runtimeScene);
+gdjs.AreaCode.userFunc0x930b18(runtimeScene);
 
 }
 
@@ -3912,7 +4164,7 @@ gdjs.AreaCode.userFunc0x956d50(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x925790(runtimeScene);
+gdjs.AreaCode.userFunc0x958890(runtimeScene);
 
 }
 
@@ -3920,7 +4172,7 @@ gdjs.AreaCode.userFunc0x925790(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x9735c0(runtimeScene);
+gdjs.AreaCode.userFunc0x930a48(runtimeScene);
 
 }
 
@@ -3928,7 +4180,7 @@ gdjs.AreaCode.userFunc0x9735c0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96e770(runtimeScene);
+gdjs.AreaCode.userFunc0x9abb48(runtimeScene);
 
 }
 
@@ -3936,7 +4188,7 @@ gdjs.AreaCode.userFunc0x96e770(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x973d08(runtimeScene);
+gdjs.AreaCode.userFunc0x97aa68(runtimeScene);
 
 }
 
@@ -3944,7 +4196,7 @@ gdjs.AreaCode.userFunc0x973d08(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x924790(runtimeScene);
+gdjs.AreaCode.userFunc0x94cc10(runtimeScene);
 
 }
 
@@ -3952,7 +4204,7 @@ gdjs.AreaCode.userFunc0x924790(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x973c28(runtimeScene);
+gdjs.AreaCode.userFunc0x957190(runtimeScene);
 
 }
 
@@ -3960,7 +4212,7 @@ gdjs.AreaCode.userFunc0x973c28(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x979408(runtimeScene);
+gdjs.AreaCode.userFunc0x8ee250(runtimeScene);
 
 }
 
@@ -3968,7 +4220,7 @@ gdjs.AreaCode.userFunc0x979408(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x979490(runtimeScene);
+gdjs.AreaCode.userFunc0x8ee418(runtimeScene);
 
 }
 
@@ -3976,7 +4228,7 @@ gdjs.AreaCode.userFunc0x979490(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x97f230(runtimeScene);
+gdjs.AreaCode.userFunc0x930940(runtimeScene);
 
 }
 
@@ -3984,12 +4236,20 @@ gdjs.AreaCode.userFunc0x97f230(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x924cd8(runtimeScene);
+gdjs.AreaCode.userFunc0x9478d8(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0x924fd8 = function GDJSInlineCode(runtimeScene) {
+{
+
+
+gdjs.AreaCode.userFunc0x931278(runtimeScene);
+
+}
+
+
+};gdjs.AreaCode.userFunc0x8ee540 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -4015,7 +4275,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0x924fd8(runtimeScene);
+gdjs.AreaCode.userFunc0x8ee540(runtimeScene);
 
 }
 
