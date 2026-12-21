@@ -15,6 +15,10 @@ SV.Hud = class {
   build() {
     const ui = this.ui;
     ui.clear('hud');
+    ui.clear('second');
+    ui.clear('weapon');
+    this.secondKey = '';
+    this.weaponKey = '';
     const W = this.W();
     const H = this.H();
     ui.rect(0, 0, W, 150, '10;14;10', 0.62, 'hud', 50);
@@ -97,6 +101,17 @@ SV.Hud = class {
     if (!label) return;
     const w = 230;
     this.ui.button('second', label, this.ax + this.actionR - w, this.ay - this.actionR - 100, w, 76, onTap, 'second', 45, { size: 26 });
+  }
+  // Spear / bow switch, above the second action.
+  setWeapon(label, onTap) {
+    const key = label || '';
+    if (key === (this.weaponKey || '')) return;
+    this.weaponKey = key;
+    this.ui.clear('weapon');
+    if (!label) return;
+    const w = 230;
+    this.ui.button('weapon', label, this.ax + this.actionR - w, this.ay - this.actionR - 190, w, 76, onTap, 'weapon', 45,
+      { size: 24, color: '60;72;50', sub: 'tap to switch' });
   }
   // stick: null, or {bx, by, kx, ky, mode}
   drawStick(stick) {

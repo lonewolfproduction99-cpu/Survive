@@ -3,7 +3,7 @@
 A top-down wilderness survival game for phones held upright, made with GDevelop 5. You crash in the
 wild, pick a direction, and survive area by area until you reach a road. Everything you do happens with
 your hands: you walk with a joystick, pick things up, chase rabbits, throw a spear, set snares on rabbit
-trails, rub sticks for fire.
+trails, stalk deer with a bow, rub sticks for fire, and pull food off the fire before it burns.
 
 The design document is the owner's "Wilderness survival game: design" doc on claude.ai.
 
@@ -18,12 +18,27 @@ labelled as a prototype on the title screen.
 - **An area:** a generated square map (trees, bushes, rocks, sticks, stones, dry grass, mushrooms, a creek,
   rabbit burrows) with the camp square in the middle.
 - **Camp panel** (stand in the camp square): build and light a fire (match or fire plow minigame), add
-  sticks and logs, build a lean-to, cook and boil, craft, rest, sleep, skills, travel on, save and quit.
+  sticks and logs, build a lean-to, the cooking fire, the smoking rack, craft, rest, sleep, skills, travel
+  on, save and quit.
 - **Foraging:** joystick movement (light push sneaks, push walks, past the ring runs), a context action
   button (pick up, pick berries, chop with an axe, drink, grab a rabbit, check snares).
 - **Rabbits:** graze along trails between burrow and bushes, notice you (less when sneaking), flee, tire
   after a few seconds of running, hide in burrows. Grab one that has not seen you, or run one down.
 - **Spear:** hold the action button to aim (the cone narrows, shivering and exhaustion widen it), release to throw, pick the spear up again.
+- **Bow:** carve a bow stave from a log, string it with cordage, make arrows (all need a knife and take
+  time; a Hunter can make them without the Toolmaking level). Hold to draw: a half draw flies short and
+  only wounds, a full draw reaches far and kills a deer, and holding too long makes your arm shake.
+  Arrows can break. With both weapons, a switch above the action button picks one; a quick tap never shoots.
+- **Deer:** graze in the open and notice you from far away. When one lifts its head, stand still or sneak
+  and it calms down; come closer or run and it bolts. A wounded deer runs, leaves a blood trail and beds
+  down, so you can follow it. Butcher the carcass with a knife: 3 raw venison (1.5 kg each) and a hide
+  (for a hide pack, +6 kg carry).
+- **Cooking fire:** food goes on the fire in slots (3, more with Cooking levels) and cooks in game time
+  while the fire burns, even while you forage. Take it off in its green window: too early it is still
+  raw, too late it burns to charred meat (water just boils). Cooking widens the window; a well-timed
+  take-off gives extra XP. Sleeping with food on the fire burns it.
+- **Smoking rack:** 4 sticks and a cordage. Raw meat smoked for 4 hours over a lit fire becomes light
+  food for travel (smoked rabbit 0.35 kg, venison jerky 0.4 kg).
 - **Tracks and snares:** rabbits leave tracks that fade; Hunters and Tracking see them from further.
   A snare catches rabbits that run over it, so it works on a busy trail; overnight, catches follow the
   fresh tracks under the snare.
@@ -49,7 +64,7 @@ labelled as a prototype on the title screen.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|ironman|fps>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|ironman|fps>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

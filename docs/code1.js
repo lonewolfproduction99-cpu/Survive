@@ -7,7 +7,7 @@ gdjs.AreaCode.GDUiTextObjects1= [];
 gdjs.AreaCode.GDUiTextObjects2= [];
 
 
-gdjs.AreaCode.userFunc0x96abc8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x925408 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -192,7 +192,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0x96ad78 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9255b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -353,7 +353,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0x96afd8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x925818 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -453,6 +453,8 @@ SV.World = {
     }
     // Fresh tracks already on the ground from the morning, so the runs between burrows and bushes show.
     SV.Animals.seedTracks(area, R);
+    // Deer graze in the open, away from camp.
+    SV.Deer.populate(area, R);
     return area;
   },
 
@@ -536,7 +538,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0x96b1b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x973a90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -766,7 +768,7 @@ SV.Animals = {
     const caught = [];
     for (const trap of area.traps) {
       if (trap.state !== 'set' || !area.rabbits.length) continue;
-      const near = area.tracks.filter((k) => SV.util.dist(k.x, k.y, trap.x, trap.y) < 60).length;
+      const near = area.tracks.filter((k) => k.k !== 'd' && SV.util.dist(k.x, k.y, trap.x, trap.y) < 60).length;
       const pHour = Math.min(0.6, near * (B.SnareOfflinePerTrack || 0.045)) * (1 + SV.Run.perk('SnareBonus', 0));
       const p = 1 - Math.pow(1 - pHour, hours);
       if (Math.random() < p) {
@@ -796,7 +798,199 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0x96b388 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x947a30 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Deer graze in the open and notice you from far away. If one lifts its head (alert), stand still
+// or sneak away and it calms down; come closer and it bolts. A deer takes two good hits: a wounded
+// deer runs, leaves a blood trail and soon beds down, so you can follow the blood to finish it.
+// A dead deer is a carcass to butcher with a knife (meat and a hide).
+SV.Deer = {
+  def() {
+    return SV.data.animals.deer || {};
+  },
+  // Deer for an area (also for areas from older saves that had none).
+  populate(area, R) {
+    area.deer = [];
+    area.blood = area.blood || [];
+    const map = SV.Run.map();
+    const h = (area.hint || '').toLowerCase();
+    let n = (map.Deer || 0) * (SV.Run.difficulty().Animals || 1) * (h.includes('meadow') ? 1.5 : 1);
+    n = Math.round(n);
+    for (let i = 0; i < n; i++) area.deer.push(this.newDeer(area, R));
+  },
+  newDeer(area, R) {
+    const rnd = R ? R.next : Math.random;
+    const [x, y] = this.openSpot(area, rnd);
+    const D = this.def();
+    return { id: area.nextId++, x, y, tx: x, ty: y, state: 'graze', wait: rnd() * 4, angle: rnd() * 6.28, hp: D.Hp || 2,
+      t: 0, lastTx: x, lastTy: y, lastBx: x, lastBy: y };
+  },
+  // A spot in the open, well away from camp.
+  openSpot(area, rnd) {
+    rnd = rnd || Math.random;
+    const S = area.size;
+    for (let i = 0; i < 60; i++) {
+      const x = 120 + rnd() * (S - 240);
+      const y = 120 + rnd() * (S - 240);
+      if (SV.util.dist(x, y, area.cx, area.cy) < 520) continue;
+      if (SV.World.inWater(area, x, y)) continue;
+      if (area.objs.some((o) => o.solid && SV.util.dist(x, y, o.x, o.y) < 70)) continue;
+      return [Math.round(x), Math.round(y)];
+    }
+    return [120, 120];
+  },
+  noticeRange(mode) {
+    const D = this.def();
+    const base = (D.Notice || {})[mode] || 390;
+    return Math.max(120, base - SV.Run.level('hunting') * (D.NoticePerHuntLevel || 3));
+  },
+  // Real-time update. events: {flee(d), bed(d), blood()}
+  update(area, dt, player, mode, events) {
+    if (!area.deer) return;
+    const D = this.def();
+    const sp = SV.B().TrackSpacing || 58;
+    const now = SV.now();
+    for (const d of area.deer) {
+      const pd = SV.util.dist(d.x, d.y, player.x, player.y);
+      const notice = this.noticeRange(mode);
+      d.t += dt;
+      if (d.state === 'graze') {
+        if (pd < notice) {
+          d.state = 'alert';
+          d.t = 0;
+        } else this.wander(area, d, dt, D.Speed || 55);
+      } else if (d.state === 'alert') {
+        d.angle = Math.atan2(player.y - d.y, player.x - d.x);
+        // Too close, or moving fast: it bolts. Standing still or sneaking further off calms it.
+        if (pd < notice * 0.6 || mode === 'run') this.bolt(d, events);
+        else if (pd > notice || (mode === 'sneak' && d.t > (D.CalmSeconds || 2.5))) {
+          d.state = 'graze';
+          d.wait = 2;
+          d.t = 0;
+        }
+      } else if (d.state === 'flee' || d.state === 'wounded') {
+        const wounded = d.state === 'wounded';
+        const fast = d.t < (wounded ? 2.5 : D.FleeSeconds || 4);
+        const speed = fast ? D.FleeSpeed || 520 : wounded ? D.WoundedSpeed || 150 : D.Speed * 2 || 110;
+        if (fast || pd < notice * 0.7) {
+          let away = Math.atan2(d.y - player.y, d.x - player.x);
+          // Keep off the edge: steer along it.
+          const S = area.size;
+          if (d.x < 150 || d.x > S - 150 || d.y < 150 || d.y > S - 150) away = Math.atan2(S / 2 - d.y, S / 2 - d.x) + (Math.random() - 0.5);
+          d.angle += SV.util.clamp(away - d.angle - Math.round((away - d.angle) / 6.283) * 6.283, -4 * dt, 4 * dt);
+          [d.x, d.y] = SV.World.collide(area, d.x + Math.cos(d.angle) * speed * dt, d.y + Math.sin(d.angle) * speed * dt, 22);
+        } else if (!wounded && pd > notice * 1.4) {
+          d.state = 'graze';
+          d.wait = 3;
+          d.tx = d.x;
+          d.ty = d.y;
+        } else if (wounded) {
+          [d.x, d.y] = SV.World.collide(area, d.x + Math.cos(d.angle) * speed * dt, d.y + Math.sin(d.angle) * speed * dt, 22);
+        }
+        if (wounded && d.t > (D.BedAfter || 9) && pd > notice * 0.5) {
+          d.state = 'bedded';
+          d.t = 0;
+          if (events.bed) events.bed(d);
+        }
+      } else if (d.state === 'bedded') {
+        // Lying down, weak: it only gets up when you come close without sneaking.
+        if (pd < notice * (mode === 'sneak' ? 0.3 : 0.55)) {
+          d.state = 'wounded';
+          d.t = 1.5;
+        }
+      }
+      if (SV.util.dist(d.x, d.y, d.lastTx, d.lastTy) >= sp * 1.3) {
+        area.tracks.push({ x: Math.round(d.x), y: Math.round(d.y), a: Math.round(d.angle * 100) / 100, t: now, k: 'd' });
+        d.lastTx = d.x;
+        d.lastTy = d.y;
+      }
+      if (d.hp < (D.Hp || 2) && SV.util.dist(d.x, d.y, d.lastBx, d.lastBy) >= 34) {
+        area.blood.push({ x: Math.round(d.x + (Math.random() - 0.5) * 14), y: Math.round(d.y + (Math.random() - 0.5) * 14), t: now });
+        if (area.blood.length > 160) area.blood.shift();
+        d.lastBx = d.x;
+        d.lastBy = d.y;
+      }
+    }
+    this.respawn(area, now);
+  },
+  wander(area, d, dt, speed) {
+    if (d.wait > 0) {
+      d.wait -= dt;
+      return;
+    }
+    const dx = d.tx - d.x;
+    const dy = d.ty - d.y;
+    const dd = Math.hypot(dx, dy);
+    if (dd < 8) {
+      d.wait = 3 + Math.random() * 6;
+      const a = Math.random() * Math.PI * 2;
+      const r = 80 + Math.random() * 160;
+      const S = area.size;
+      d.tx = SV.util.clamp(d.x + Math.cos(a) * r, 140, S - 140);
+      d.ty = SV.util.clamp(d.y + Math.sin(a) * r, 140, S - 140);
+      if (SV.util.dist(d.tx, d.ty, area.cx, area.cy) < 450) {
+        d.tx = d.x;
+        d.ty = d.y;
+      }
+      return;
+    }
+    d.angle = Math.atan2(dy, dx);
+    [d.x, d.y] = SV.World.collide(area, d.x + (dx / dd) * Math.min(dd, speed * dt), d.y + (dy / dd) * Math.min(dd, speed * dt), 22);
+  },
+  bolt(d, events) {
+    d.state = d.hp < (this.def().Hp || 2) ? 'wounded' : 'flee';
+    d.t = 0;
+    if (events && events.flee) events.flee(d);
+  },
+  // A hit for dmg points. Returns 'dead', 'wounded' or null.
+  hit(area, d, dmg) {
+    d.hp -= dmg;
+    if (d.hp <= 0) {
+      area.deer.splice(area.deer.indexOf(d), 1);
+      area.deerRespawns = area.deerRespawns || [];
+      area.deerRespawns.push(SV.now() + (SV.B().DeerRespawnHours || 30));
+      const D = this.def();
+      area.objs.push({ id: area.nextId++, t: 'carcass', x: Math.round(d.x), y: Math.round(d.y), r: 30, a: d.angle, meat: D.DropQty || 3 });
+      return 'dead';
+    }
+    d.state = 'wounded';
+    d.t = 0;
+    d.lastBx = d.x - 999;
+    return 'wounded';
+  },
+  respawn(area, now) {
+    if (!area.deerRespawns || !area.deerRespawns.length) return null;
+    const due = area.deerRespawns.filter((t) => now >= t);
+    if (!due.length) return null;
+    area.deerRespawns = area.deerRespawns.filter((t) => now < t);
+    const made = due.map(() => this.newDeer(area));
+    area.deer.push(...made);
+    if (this.onSpawn) for (const d of made) this.onSpawn(d);
+    return made;
+  },
+  // Time passing away from the area (sleep, rest): deer move on to new grazing spots.
+  offline(area, hours) {
+    if (!area.deer) return;
+    this.respawn(area, SV.now());
+    for (const d of area.deer) {
+      if (hours < 0.5 && d.state === 'bedded') continue;
+      [d.x, d.y] = this.openSpot(area);
+      d.tx = d.x;
+      d.ty = d.y;
+      d.lastTx = d.x;
+      d.lastTy = d.y;
+      d.state = 'graze';
+      if (d.hp < (this.def().Hp || 2) && hours >= 6) d.hp = this.def().Hp || 2; // the wound closed
+    }
+    const life = SV.B().TrackLifeHours || 10;
+    area.blood = (area.blood || []).filter((b) => SV.now() - b.t < life);
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x956d50 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -909,7 +1103,7 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0x96b560 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x925790 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1092,7 +1286,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x96b738 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9735c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1315,7 +1509,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x96b910 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x96e770 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1378,7 +1572,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0x96bae8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x973d08 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view (placeholder art drawn by code on the world layer) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1390,6 +1584,7 @@ SV.View = class {
     this.area = area;
     this.objs = {}; // area object id -> shape
     this.rabbits = {}; // rabbit id -> shape
+    this.deer = {}; // deer id -> shape
     this.trapShapes = [];
     this.flicker = 0;
     this.trackTimer = 0;
@@ -1475,11 +1670,13 @@ SV.View = class {
     this.aim = SV.paint(this.scene, '', 0, 0, 58);
     this.player = SV.paint(this.scene, '', 0, 0, 60);
     this.player.setRotationCenter(0, 0);
-    this.spear = SV.paint(this.scene, '', 0, 0, 90);
-    this.spear.setRotationCenter(0, 0);
-    this.spear.hide();
+    this.shot = SV.paint(this.scene, '', 0, 0, 90);
+    this.shot.setRotationCenter(0, 0);
+    this.shot.hide();
+    this.rack = SV.paint(this.scene, '', a.cx + 78, a.cy - 6, 26);
     for (const ob of a.objs) this.addObj(ob);
     for (const r of a.rabbits) this.addRabbit(r);
+    this.rebuildDeer();
     this.drawPlayer();
     this.drawCamp();
     this.drawTraps();
@@ -1595,6 +1792,25 @@ SV.View = class {
       case 'item':
         this.drawItemIcon(o, ob.item);
         break;
+      case 'carcass': {
+        o.setRotationCenter(0, 0);
+        o.setAngle(((ob.a || 0) * 180) / Math.PI + 90);
+        const c = (SV.data.animals.deer || {}).Color || '150;104;64';
+        SV.fill(o, '0;0;0', 0.25);
+        o.drawEllipse(4, 6, 76, 40);
+        SV.fill(o, c, 1);
+        o.drawEllipse(0, 0, 70, 34);
+        o.drawEllipse(38, 10, 22, 12);
+        o.setOutlineColor(SV.mix(c, '0;0;0', 0.35));
+        o.setOutlineOpacity(255);
+        o.setOutlineSize(5);
+        o.drawLineV2(-16, 14, -26, 34, 5);
+        o.drawLineV2(10, 14, 4, 36, 5);
+        o.setOutlineSize(0);
+        SV.fill(o, '140;30;30', 0.9);
+        o.drawCircle(-4, -4, 7);
+        break;
+      }
       default:
         break;
     }
@@ -1610,6 +1826,27 @@ SV.View = class {
       o.setOutlineSize(0);
       SV.fill(o, '150;150;146', 1);
       o.drawCircle(30, -10, 5);
+      return;
+    }
+    if (id === 'arrow') {
+      o.setOutlineColor('190;160;110');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(3);
+      o.drawLineV2(-20, 6, 20, -6, 3);
+      o.setOutlineSize(0);
+      SV.fill(o, '150;150;146', 1);
+      o.drawCircle(20, -6, 3.5);
+      SV.fill(o, '230;230;220', 1);
+      o.drawEllipse(-19, 6, 8, 5);
+      return;
+    }
+    if (id === 'bow') {
+      o.setOutlineColor('150;100;56');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(5);
+      o.setFillOpacity(0);
+      o.drawArc(0, 10, 26, 200, 340, false);
+      o.setOutlineSize(0);
       return;
     }
     if (id === 'raw_rabbit') {
@@ -1661,6 +1898,100 @@ SV.View = class {
       o.setAngle((r.angle * 180) / Math.PI);
     }
   }
+  // ---------- deer ----------
+  rebuildDeer() {
+    for (const o of Object.values(this.deer)) o.deleteFromScene();
+    this.deer = {};
+    for (const d of this.area.deer || []) this.addDeer(d);
+  }
+  addDeer(d) {
+    const o = SV.paint(this.scene, '', d.x, d.y, 42);
+    o.setRotationCenter(0, 0);
+    this.deer[d.id] = o;
+    this.drawDeer(d, o);
+  }
+  drawDeer(d, o) {
+    o.clear();
+    o.state = d.state;
+    o.hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);
+    const c = (SV.data.animals.deer || {}).Color || '150;104;64';
+    SV.fill(o, '0;0;0', 0.22);
+    o.drawEllipse(4, 7, 70, 34);
+    if (d.state === 'bedded') {
+      // Curled up on the ground.
+      SV.fill(o, c, 1);
+      o.drawEllipse(0, 0, 50, 36);
+      o.drawCircle(18, -12, 10);
+    } else {
+      SV.fill(o, c, 1);
+      o.drawEllipse(0, 0, 64, 28); // body
+      const head = d.state === 'alert' ? 40 : 34;
+      o.setOutlineColor(c);
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(9);
+      o.drawLineV2(22, 0, head, 0, 9); // neck
+      o.setOutlineSize(0);
+      o.drawEllipse(head + 6, 0, 20, 12); // head
+      SV.fill(o, SV.mix(c, '0;0;0', 0.3), 1);
+      o.drawEllipse(head, -8, 9, 5); // ears
+      o.drawEllipse(head, 8, 9, 5);
+      SV.fill(o, '245;240;230', 1);
+      o.drawEllipse(-30, 0, 10, 12); // white tail
+    }
+    if (o.hurt) {
+      SV.fill(o, '150;20;20', 1);
+      o.drawCircle(-6, -6, 5);
+    }
+  }
+  removeDeer(d) {
+    const o = this.deer[d.id];
+    if (o) o.deleteFromScene();
+    delete this.deer[d.id];
+  }
+  updateDeer() {
+    for (const d of this.area.deer || []) {
+      const o = this.deer[d.id];
+      if (!o) continue;
+      const hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);
+      if (o.state !== d.state || o.hurt !== hurt) this.drawDeer(d, o);
+      o.setPosition(d.x, d.y);
+      o.setAngle((d.angle * 180) / Math.PI);
+    }
+  }
+  // ---------- a spear or arrow in flight ----------
+  drawShot(s) {
+    const v = this.shot;
+    if (!s) {
+      v.hide();
+      return;
+    }
+    if (v.kind !== s.kind) {
+      v.kind = s.kind;
+      v.clear();
+      if (s.kind === 'arrow') {
+        v.setOutlineColor('200;170;120');
+        v.setOutlineOpacity(255);
+        v.setOutlineSize(3);
+        v.drawLineV2(-22, 0, 20, 0, 3);
+        v.setOutlineSize(0);
+        SV.fill(v, '150;150;146', 1);
+        v.drawCircle(21, 0, 3.5);
+        SV.fill(v, '240;240;230', 1);
+        v.drawEllipse(-20, 0, 10, 6);
+      } else {
+        v.setOutlineColor('170;120;70');
+        v.setOutlineOpacity(255);
+        v.setOutlineSize(5);
+        v.drawLineV2(-34, 0, 30, 0, 5);
+        v.setOutlineSize(0);
+        SV.fill(v, '160;160;150', 1);
+        v.drawCircle(32, 0, 5);
+      }
+    }
+    v.hide(false);
+    v.setPosition(s.x, s.y);
+    v.setAngle((s.angle * 180) / Math.PI);
+  }
   // ---------- tracks: shown only near the player (further for a Hunter and with Tracking) ----------
   seeRange() {
     const B = SV.B();
@@ -1681,11 +2012,29 @@ SV.View = class {
       SV.fill(o, '58;42;26', 0.6 * fresh * fade);
       const c = Math.cos(k.a);
       const s = Math.sin(k.a);
+      if (k.k === 'd') {
+        // A deer's split hoof: two slim halves.
+        o.drawEllipse(k.x + c * 4 - s * 3, k.y + s * 4 + c * 3, 7, 4);
+        o.drawEllipse(k.x + c * 4 + s * 3, k.y + s * 4 - c * 3, 7, 4);
+        o.drawEllipse(k.x - c * 16 - s * 3, k.y - s * 16 + c * 3, 7, 4);
+        o.drawEllipse(k.x - c * 16 + s * 3, k.y - s * 16 - c * 3, 7, 4);
+        continue;
+      }
       // Two long hind prints ahead, two small fore prints behind.
       o.drawCircle(k.x + c * 6 - s * 5, k.y + s * 6 + c * 5, 4);
       o.drawCircle(k.x + c * 6 + s * 5, k.y + s * 6 - c * 5, 4);
       o.drawCircle(k.x - c * 6, k.y - s * 6, 2.6);
       o.drawCircle(k.x - c * 11, k.y - s * 11, 2.6);
+    }
+    // Blood from a wounded deer shows from further away.
+    for (const b of this.area.blood || []) {
+      const d = SV.util.dist(b.x, b.y, px, py);
+      if (d > range * 1.6) continue;
+      const fresh = 1 - (now - b.t) / life;
+      if (fresh <= 0) continue;
+      SV.fill(o, '170;20;24', 0.85 * fresh * Math.min(1, (range * 1.6 - d) / 60));
+      o.drawCircle(b.x, b.y, 5);
+      o.drawCircle(b.x + 6, b.y + 3, 3);
     }
   }
   // ---------- traps ----------
@@ -1731,6 +2080,14 @@ SV.View = class {
       f.drawLineV2(-14, -8, 14, 8, 6);
       f.drawLineV2(-14, 8, 14, -8, 6);
       f.setOutlineSize(0);
+      // Food on the stones round the fire.
+      (a.fire.cook || []).forEach((sl, i) => {
+        const an = -Math.PI / 2 + (i - ((a.fire.cook.length - 1) / 2)) * 0.75;
+        const it = SV.item(sl.id);
+        const st = SV.game && SV.game.cookInfo ? SV.game.cookInfo(sl).state : 'raw';
+        SV.fill(f, st === 'burnt' ? '30;24;20' : st === 'done' ? SV.item(it.Cooks || it.Boils || sl.id).Color || '150;90;50' : it.Color || '200;100;100', 1);
+        f.drawEllipse(Math.cos(an) * 40, Math.sin(an) * 40, 18, 12);
+      });
       if (a.fire.lit) {
         const k = 0.85 + 0.15 * Math.sin(this.flicker * 9) + 0.08 * Math.sin(this.flicker * 23);
         SV.fill(f, '240;110;40', 0.9);
@@ -1740,6 +2097,23 @@ SV.View = class {
         SV.fill(f, '255;240;180', 1);
         f.drawCircle(1, -3, 4 * k);
       }
+    }
+    const r = this.rack;
+    r.clear();
+    if (a.rack) {
+      r.setOutlineColor('110;76;44');
+      r.setOutlineOpacity(255);
+      r.setOutlineSize(5);
+      r.drawLineV2(-6, -30, -6, 30, 5);
+      r.drawLineV2(34, -30, 34, 30, 5);
+      r.drawLineV2(-10, -24, 38, -24, 4);
+      r.drawLineV2(-10, 24, 38, 24, 4);
+      r.setOutlineSize(0);
+      a.rack.items.forEach((sl, i) => {
+        const done = sl.t >= (SV.B().SmokeHours || 4);
+        SV.fill(r, done ? SV.item(SV.item(sl.id).Smokes).Color || '100;50;34' : SV.item(sl.id).Color || '170;60;60', 1);
+        r.drawEllipse(i % 2 ? 22 : 6, i < 2 ? -12 : 12, 12, 16);
+      });
     }
     const s = this.shelter;
     s.clear();
@@ -1755,21 +2129,28 @@ SV.View = class {
     }
   }
   // ---------- player ----------
-  drawPlayer(hasSpear) {
+  // weapon: null, 'spear' or 'bow'; draw: 0..1 how far the bow string is pulled
+  drawPlayer(weapon, draw) {
     const o = this.player;
     o.clear();
+    draw = draw || 0;
     SV.fill(o, '0;0;0', 0.25);
     o.drawEllipse(3, 6, 44, 34);
     SV.fill(o, '58;80;120', 1); // jacket
     o.drawEllipse(0, 0, 40, 30);
     SV.fill(o, '72;98;142', 1);
-    o.drawCircle(12, -13, 7); // hands
-    o.drawCircle(12, 13, 7);
+    if (weapon === 'bow') {
+      o.drawCircle(22, -4, 7); // bow hand forward
+      o.drawCircle(14 - draw * 14, 8, 7); // string hand pulls back
+    } else {
+      o.drawCircle(12, -13, 7); // hands
+      o.drawCircle(12, 13, 7);
+    }
     SV.fill(o, '220;184;150', 1);
     o.drawCircle(3, 0, 11); // head
     SV.fill(o, '90;60;40', 1);
     o.drawCircle(0, 0, 8); // hair
-    if (hasSpear) {
+    if (weapon === 'spear') {
       o.setOutlineColor('170;120;70');
       o.setOutlineOpacity(255);
       o.setOutlineSize(4);
@@ -1777,11 +2158,33 @@ SV.View = class {
       o.setOutlineSize(0);
       SV.fill(o, '160;160;150', 1);
       o.drawCircle(46, 14, 4);
+    } else if (weapon === 'bow') {
+      o.setOutlineColor('150;100;56');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(4);
+      o.setFillOpacity(0);
+      o.drawArc(0, -4, 26, -62, 62, false);
+      // The string, pulled back with the draw.
+      const ex = Math.cos((62 * Math.PI) / 180) * 26;
+      const ey = Math.sin((62 * Math.PI) / 180) * 26;
+      const sx = ex - draw * 20;
+      o.setOutlineColor('230;220;190');
+      o.setOutlineSize(2);
+      o.drawLineV2(ex, -4 - ey, sx, -4, 2);
+      o.drawLineV2(sx, -4, ex, -4 + ey, 2);
+      if (draw > 0) {
+        o.setOutlineColor('200;170;120');
+        o.setOutlineSize(3);
+        o.drawLineV2(sx, -4, sx + 40, -4, 3);
+      }
+      o.setOutlineSize(0);
     }
-    this.playerSpear = !!hasSpear;
+    this.playerWeapon = weapon || null;
+    this.playerDraw = draw;
   }
-  placePlayer(p, hasSpear) {
-    if (!!hasSpear !== this.playerSpear) this.drawPlayer(hasSpear);
+  placePlayer(p, weapon, draw) {
+    const d = Math.round((draw || 0) * 8) / 8;
+    if ((weapon || null) !== this.playerWeapon || d !== this.playerDraw) this.drawPlayer(weapon, d);
     this.player.setPosition(p.x, p.y);
     this.player.setAngle((p.facing * 180) / Math.PI);
   }
@@ -1851,7 +2254,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x96bcc0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x924790 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1870,6 +2273,10 @@ SV.Hud = class {
   build() {
     const ui = this.ui;
     ui.clear('hud');
+    ui.clear('second');
+    ui.clear('weapon');
+    this.secondKey = '';
+    this.weaponKey = '';
     const W = this.W();
     const H = this.H();
     ui.rect(0, 0, W, 150, '10;14;10', 0.62, 'hud', 50);
@@ -1953,6 +2360,17 @@ SV.Hud = class {
     const w = 230;
     this.ui.button('second', label, this.ax + this.actionR - w, this.ay - this.actionR - 100, w, 76, onTap, 'second', 45, { size: 26 });
   }
+  // Spear / bow switch, above the second action.
+  setWeapon(label, onTap) {
+    const key = label || '';
+    if (key === (this.weaponKey || '')) return;
+    this.weaponKey = key;
+    this.ui.clear('weapon');
+    if (!label) return;
+    const w = 230;
+    this.ui.button('weapon', label, this.ax + this.actionR - w, this.ay - this.actionR - 190, w, 76, onTap, 'weapon', 45,
+      { size: 24, color: '60;72;50', sub: 'tap to switch' });
+  }
   // stick: null, or {bx, by, kx, ky, mode}
   drawStick(stick) {
     const b = this.stickBase;
@@ -2026,7 +2444,446 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x96d8e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x973c28 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: cooking at the fire and smoking meat on a rack =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Mixed into SV.Area. Food goes on the fire in slots (more with Cooking levels) and cooks while the
+// fire burns, in game time, whether you watch or go foraging. Take it off in its window: too early
+// and it is still raw, too late and it burns (boiling water never burns). Higher Cooking widens
+// the window. A drying rack smokes raw meat over the fire for hours: light food that travels well.
+SV.Cooking = {
+  cookSlots() {
+    const B = SV.B();
+    return Math.min(6, (B.CookSlots || 3) + Math.floor(SV.Run.level('cooking') * (B.CookSlotsPerLevel || 0.1)));
+  },
+  cookWindow() {
+    const B = SV.B();
+    return Math.min(1.5, (B.CookWindowBase || 0.6) + SV.Run.level('cooking') * (B.CookWindowPerLevel || 0.03));
+  },
+  // {need, burnAt, state: raw|done|burnt, frac: 0..1 along the whole bar}
+  cookInfo(slot) {
+    const it = SV.item(slot.id);
+    const need = it.CookHours || 0.5;
+    const burnAt = it.Boils ? null : need * (1 + this.cookWindow());
+    const end = burnAt ? burnAt * 1.25 : need * 1.5;
+    const state = slot.t < need ? 'raw' : !burnAt || slot.t < burnAt ? 'done' : 'burnt';
+    return { need, burnAt, end, state, frac: Math.min(1, slot.t / end) };
+  },
+  // Game hours pass for the fire: things cook (only while it burns). Returns messages.
+  cookTick(hours) {
+    const a = this.area;
+    const msgs = [];
+    if (!a.fire.lit || hours <= 0) return msgs;
+    for (const s of a.fire.cook) {
+      const before = this.cookInfo(s).state;
+      s.t += hours;
+      const after = this.cookInfo(s).state;
+      if (after !== before) {
+        const name = SV.item(s.id).Name;
+        if (after === 'done') msgs.push([SV.item(s.id).Boils ? 'Your water is boiled.' : name + ' is cooked. Take it off before it burns!', SV.C.good]);
+        if (after === 'burnt') msgs.push([name + ' is burning at the fire!', SV.C.bad]);
+      }
+    }
+    if (a.rack) {
+      const need = SV.B().SmokeHours || 4;
+      for (const s of a.rack.items) {
+        const was = s.t >= need;
+        s.t += hours;
+        if (!was && s.t >= need) msgs.push([SV.item(SV.item(s.id).Smokes).Name + ' is ready on the rack.', SV.C.good]);
+      }
+    }
+    return msgs;
+  },
+  cookNote() {
+    const f = this.area.fire;
+    if (!f.cook.length) return f.lit ? 'Nothing on the fire' : 'Light the fire first';
+    const states = f.cook.map((s) => this.cookInfo(s).state);
+    if (states.includes('burnt')) return 'Something is burning!';
+    if (states.includes('done')) return 'Food is ready';
+    return f.cook.length + ' cooking';
+  },
+  // ---------- the cooking panel ----------
+  openCook() {
+    const a = this.area;
+    const f = a.fire;
+    const box = this.openPanel('cook', 'Cooking fire', 1060);
+    let y = box.y;
+    const slots = this.cookSlots();
+    this.ui.text(f.lit ? 'The fire burns ' + Math.round(f.fuel * 10) / 10 + ' h more. Food cooks while you are away too.'
+      : 'The fire is out: nothing cooks until you light it.', box.x, y, 22, f.lit ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w - 210, wrap: true });
+    // Keep the fire going from here.
+    if (f.lit) {
+      this.ui.button('cook:fuel', 'Add a stick', box.x + box.w - 196, y - 6, 196, 70, () => { this.addFuel('stick'); this.openCook(); }, 'panel', 110,
+        { size: 22, sub: 'have ' + SV.Run.count('stick'), disabled: !SV.Run.count('stick') || f.fuel >= (SV.B().FireMaxHours || 10) });
+    } else {
+      this.ui.button('cook:light', 'Light fire', box.x + box.w - 196, y - 6, 196, 70, () => this.lightFire(), 'panel', 110,
+        { size: 22, color: '110;70;34', sub: SV.Run.count('matches') ? 'with a match' : 'fire plow' });
+    }
+    y += 76;
+    this.ui.text('On the fire (' + f.cook.length + ' / ' + slots + ')', box.x, y, 26, SV.C.accent, 'panel', 110);
+    y += 44;
+    this.cookRows = [];
+    const barW = box.w * 0.5;
+    f.cook.forEach((s, i) => {
+      const it = SV.item(s.id);
+      const info = this.cookInfo(s);
+      this.ui.rect(box.x, y, box.w, 84, SV.C.panel2, 0.9, 'panel', 104, 10);
+      this.ui.text(it.Boils ? 'Water bottle' : it.Name, box.x + 14, y + 8, 24, SV.C.text, 'panel', 110, { w: barW });
+      // The bar: raw (brown), the cooked window (green), burnt (black). A marker shows where it is.
+      const bx = box.x + 14;
+      const by = y + 46;
+      const wDone = ((info.burnAt || info.end) - info.need) / info.end;
+      this.ui.rect(bx, by, barW, 24, '120;80;60', 1, 'panel', 105, 6);
+      this.ui.rect(bx + barW * (info.need / info.end), by, barW * wDone, 24, '110;170;80', 1, 'panel', 106, 0);
+      if (info.burnAt) this.ui.rect(bx + barW * (info.burnAt / info.end), by, barW * (1 - info.burnAt / info.end), 24, '40;30;26', 1, 'panel', 106, 0);
+      const marker = SV.paint(this.scene, 'UI', bx, by - 6, 108, (o) => {
+        SV.fill(o, '255;250;230', 1);
+        o.drawRectangle(-3, 0, 3, 36);
+      });
+      this.ui.add(marker, 'panel');
+      const status = this.ui.text('', bx + barW + 14, y + 44, 22, SV.C.text, 'panel', 110);
+      this.ui.button('cook:take:' + i, 'Take off', box.x + box.w - 150, y + 12, 140, 60, () => this.takeOff(i), 'panel', 112, { size: 22 });
+      this.cookRows.push({ s, marker, status, bx, barW, state: info.state });
+      y += 94;
+    });
+    if (!f.cook.length) {
+      this.ui.text('Nothing cooking yet.', box.x, y, 24, SV.C.quiet, 'panel', 110);
+      y += 50;
+    }
+    y += 10;
+    // What can go on.
+    const ids = Object.keys(SV.run.inv).filter((id) => SV.item(id).CookHours);
+    this.ui.text('Put on the fire', box.x, y, 26, SV.C.accent, 'panel', 110);
+    y += 44;
+    const full = f.cook.length >= slots;
+    if (!ids.length) {
+      this.ui.text('Nothing to cook. Raw meat, mushrooms and lake water can go on.', box.x, y, 22, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+      y += 70;
+    } else {
+      y = this.grid(box, ids.slice(0, 4).map((id) => ({ tag: 'cook:put:' + id, label: SV.item(id).Name + ' ×' + SV.Run.count(id),
+        sub: full ? 'The fire is full' : 'About ' + Math.round((SV.item(id).CookHours || 0.5) * 60) + ' min',
+        disabled: full, onTap: () => this.putOn(id) })), y, 84);
+    }
+    const bw = (box.w - 12) / 2;
+    this.ui.button('cook:wait', 'Wait 15 min', box.x, box.bottom - 90, bw, 84, () => this.cookWait(), 'panel', 110, { size: 26, disabled: !f.cook.length });
+    this.ui.button('cook:back', 'Back to camp', box.x + bw + 12, box.bottom - 90, bw, 84, () => this.openCamp(), 'panel', 110, { size: 26 });
+    this.updateCookPanel();
+  },
+  // Every frame while the panel is open: move the markers; redraw when something changes state.
+  updateCookPanel() {
+    if (this.panel !== 'cook' || !this.cookRows) return;
+    for (const r of this.cookRows) {
+      const info = this.cookInfo(r.s);
+      if (info.state !== r.state) {
+        this.openCook();
+        return;
+      }
+      r.marker.setX(r.bx + r.barW * info.frac);
+      const txt = info.state === 'raw' ? (!this.area.fire.lit ? 'Fire out' : SV.item(r.s.id).Boils ? 'Heating' : 'Cooking') : info.state === 'done' ? (SV.item(r.s.id).Boils ? 'Boiled' : 'Ready!') : 'Burnt';
+      if (r.status.getText() !== txt) {
+        r.status.setText(txt);
+        r.status.setColor(info.state === 'done' ? SV.C.good : info.state === 'burnt' ? SV.C.bad : SV.C.text);
+      }
+    }
+  },
+  putOn(id) {
+    const f = this.area.fire;
+    if (!SV.Run.count(id) || f.cook.length >= this.cookSlots()) return;
+    SV.Run.remove(id);
+    f.cook.push({ id, t: 0 });
+    this.view.drawCamp();
+    this.openCook();
+  },
+  takeOff(i) {
+    const f = this.area.fire;
+    const s = f.cook[i];
+    if (!s) return;
+    const it = SV.item(s.id);
+    const info = this.cookInfo(s);
+    const C = SV.data.camp;
+    f.cook.splice(i, 1);
+    if (info.state === 'raw') {
+      SV.Run.add(s.id);
+      if (s.t > 0.01) this.ui.toast('Not done yet. It goes back in your bag raw.');
+    } else if (info.state === 'done') {
+      const to = it.Cooks || it.Boils;
+      SV.Run.add(to);
+      const perfect = info.burnAt && s.t <= info.need + (info.burnAt - info.need) * 0.4;
+      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) + (perfect ? C.PerfectXp || 8 : 0));
+      this.ui.toast(perfect ? 'Perfectly cooked: ' + SV.item(to).Name.toLowerCase() + '!' : 'Got: ' + SV.item(to).Name.toLowerCase(), SV.C.good);
+    } else {
+      if ((it.Kg || 0) >= 0.5) {
+        SV.Run.add('charred_meat');
+        this.ui.toast('Burnt. Charred meat is barely worth eating.', SV.C.bad);
+      } else this.ui.toast('Burnt to ash.', SV.C.bad);
+      this.xp('cooking', 2);
+    }
+    this.view.drawCamp();
+    this.openCook();
+  },
+  cookWait() {
+    const msgs = this.passTime(0.25, { rest: true });
+    if (SV.Body.dead()) {
+      this.die();
+      return;
+    }
+    for (const m of msgs) this.ui.toast(m, SV.C.bad);
+    this.openCook();
+  },
+  // ---------- smoking rack ----------
+  openRack() {
+    const a = this.area;
+    const B = SV.B();
+    const C = SV.data.camp;
+    const box = this.openPanel('rack', 'Smoking rack', 960);
+    let y = box.y;
+    if (!a.rack) {
+      const n = (C.Rack || {}).Needs || {};
+      this.ui.text('A rack of sticks over the fire. Raw meat smoked for ' + (B.SmokeHours || 4) +
+        ' hours becomes light food that keeps: good for travelling.', box.x, y, 24, SV.C.text, 'panel', 110, { w: box.w, wrap: true });
+      y += 120;
+      this.ui.button('rack:build', 'Build drying rack', box.x, y, box.w, 100, () => this.buildRack(), 'panel', 110,
+        { size: 30, sub: this.needsText(n), disabled: !SV.Run.has(n) });
+    } else {
+      const need = B.SmokeHours || 4;
+      this.ui.text(a.fire.lit ? 'Smoking needs the fire burning. ' + (B.SmokeSlots || 4) + ' places.' : 'The fire is out: no smoke, nothing dries.',
+        box.x, y, 22, a.fire.lit ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w, wrap: true });
+      y += 50;
+      a.rack.items.forEach((s, i) => {
+        const done = s.t >= need;
+        this.ui.rect(box.x, y, box.w, 80, SV.C.panel2, 0.9, 'panel', 104, 10);
+        this.ui.text(SV.item(s.id).Name, box.x + 14, y + 8, 24, SV.C.text, 'panel', 110);
+        this.ui.rect(box.x + 14, y + 46, box.w * 0.5, 20, '0;0;0', 0.6, 'panel', 105, 6);
+        this.ui.rect(box.x + 14, y + 46, Math.max(4, box.w * 0.5 * Math.min(1, s.t / need)), 20, done ? '110;170;80' : '180;120;70', 1, 'panel', 106, 6);
+        this.ui.text(done ? 'Ready' : Math.round(Math.min(1, s.t / need) * 100) + '%', box.x + box.w * 0.5 + 24, y + 42, 22, done ? SV.C.good : SV.C.quiet, 'panel', 110);
+        this.ui.button('rack:take:' + i, done ? 'Take down' : 'Remove', box.x + box.w - 160, y + 10, 150, 60, () => this.rackTake(i), 'panel', 112, { size: 22 });
+        y += 88;
+      });
+      y += 10;
+      const ids = Object.keys(SV.run.inv).filter((id) => SV.item(id).Smokes);
+      const full = a.rack.items.length >= (B.SmokeSlots || 4);
+      if (ids.length) {
+        y = this.grid(box, ids.map((id) => ({ tag: 'rack:put:' + id, label: 'Hang ' + SV.item(id).Name.toLowerCase(), sub: 'have ' + SV.Run.count(id),
+          disabled: full, onTap: () => this.rackPut(id) })), y, 84);
+      } else {
+        this.ui.text('Hunt something: raw meat can be hung here.', box.x, y, 22, SV.C.quiet, 'panel', 110);
+      }
+    }
+    this.ui.button('rack:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 26 });
+    this.rackRefresh = 0;
+  },
+  buildRack() {
+    const n = (SV.data.camp.Rack || {}).Needs || {};
+    if (!SV.Run.has(n)) return;
+    SV.Run.spend(n);
+    this.area.rack = { items: [] };
+    this.work(2);
+    this.xp('building', (SV.data.camp.Rack || {}).Xp || 15);
+    this.view.drawCamp();
+    this.ui.toast('Drying rack built next to the fire.', SV.C.good);
+    this.openRack();
+  },
+  rackPut(id) {
+    const r = this.area.rack;
+    if (!r || !SV.Run.count(id) || r.items.length >= (SV.B().SmokeSlots || 4)) return;
+    SV.Run.remove(id);
+    r.items.push({ id, t: 0 });
+    this.view.drawCamp();
+    this.openRack();
+  },
+  rackTake(i) {
+    const r = this.area.rack;
+    const s = r && r.items[i];
+    if (!s) return;
+    r.items.splice(i, 1);
+    if (s.t >= (SV.B().SmokeHours || 4)) {
+      const to = SV.item(s.id).Smokes;
+      SV.Run.add(to);
+      this.xp('cooking', SV.data.camp.SmokeXp || 12);
+      this.ui.toast('Got: ' + SV.item(to).Name.toLowerCase() + ' (' + SV.util.kg(SV.item(to).Kg) + ' kg)', SV.C.good);
+    } else SV.Run.add(s.id);
+    this.view.drawCamp();
+    this.openRack();
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x979408 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Mixed into SV.Area. Hold the action button to aim and release to shoot.
+// Spear: the cone narrows while you hold; short range; it lands where it stops and you fetch it.
+// Bow: hold to draw. A half-drawn arrow flies short and only wounds a deer; a full draw reaches
+// far and hits hard, but hold it too long and your arm starts to shake (the cone widens again).
+// Arrows can break. Only one shot is in the air at a time.
+SV.Hunt = {
+  // The weapon the action button uses: the chosen one if it can shoot, otherwise whatever can.
+  currentWeapon() {
+    const spear = SV.Run.count('spear') > 0;
+    const bow = SV.Run.count('bow') > 0 && SV.Run.count('arrow') > 0;
+    if (SV.run.weapon === 'bow' && bow) return 'bow';
+    if (spear) return 'spear';
+    if (bow) return 'bow';
+    return null;
+  },
+  // Both weapons in the bag: the HUD shows a switch.
+  toggleWeapon() {
+    SV.run.weapon = this.currentWeapon() === 'bow' ? 'spear' : 'bow';
+    if (SV.run.weapon === 'bow' && !SV.Run.count('arrow')) this.ui.toast('No arrows. Make some at camp (Craft).', SV.C.bad);
+  },
+  startAim() {
+    const w = this.currentWeapon();
+    if (!w || this.shot) return;
+    this.aim = { t: 0, angle: SV.run.player.facing, w };
+  },
+  draw() {
+    if (!this.aim || this.aim.w !== 'bow') return 1;
+    return Math.min(1, this.aim.t / (SV.B().BowDrawSeconds || 1.1));
+  },
+  aimCone() {
+    const B = SV.B();
+    const min = Math.max(1.5, (B.AimMinCone || 4) - SV.Run.level('hunting') * (B.AimConePerLevel || 0.3) * 0.2);
+    let deg;
+    if (this.aim && this.aim.w === 'bow') {
+      deg = SV.util.lerp(B.BowStartCone || 18, min, this.draw());
+      const over = this.aim.t - (B.BowDrawSeconds || 1.1) - (B.BowSteadySeconds || 2.2);
+      if (over > 0) deg += over * (B.BowShakeConePerSec || 8);
+    } else {
+      const t = this.aim ? Math.min(1, this.aim.t / (B.AimSeconds || 1.3)) : 0;
+      deg = SV.util.lerp(B.AimStartCone || 26, min, t);
+    }
+    return (Math.min(40, deg * SV.Body.shake()) * Math.PI) / 180;
+  },
+  aimRange() {
+    const B = SV.B();
+    if (this.aim && this.aim.w === 'bow') return SV.util.lerp(B.BowMinRange || 240, B.BowRange || 760, this.draw());
+    return B.SpearRange || 460;
+  },
+  aimLabel() {
+    if (!this.aim) return '';
+    if (this.aim.w === 'bow' && this.draw() < 1) return 'Drawing...';
+    return 'Release!';
+  },
+  release() {
+    const B = SV.B();
+    const p = SV.run.player;
+    const a = this.aim;
+    if (!a) return;
+    // A quick tap is not a shot (no wasted arrows or thrown spears by mistake).
+    if (a.t < 0.15) {
+      this.aim = null;
+      this.view.drawAim(p, null);
+      this.ui.toast(a.w === 'bow' ? 'Hold to draw the bow, release to shoot.' : 'Hold to aim, release to throw.');
+      return;
+    }
+    const cone = this.aimCone();
+    const range = this.aimRange();
+    const draw = this.draw();
+    this.aim = null;
+    this.view.drawAim(p, null);
+    const angle = a.angle + (Math.random() * 2 - 1) * cone;
+    if (a.w === 'bow') {
+      if (!SV.Run.count('arrow')) return;
+      SV.Run.remove('arrow');
+      this.work(0.5);
+      this.shot = { kind: 'arrow', x: p.x, y: p.y, angle, left: range, speed: (B.ArrowSpeed || 1500) * (0.6 + 0.4 * draw), dmg: draw >= 1 ? 2 : 1 };
+    } else {
+      if (!SV.Run.count('spear')) return;
+      SV.Run.remove('spear');
+      this.work(1);
+      this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1 };
+    }
+    this.view.drawShot(this.shot);
+  },
+  updateShot(dt) {
+    const s = this.shot;
+    if (!s) return;
+    const a = this.area;
+    const step = Math.min(s.left, s.speed * dt);
+    s.x += Math.cos(s.angle) * step;
+    s.y += Math.sin(s.angle) * step;
+    s.left -= step;
+    let land = s.left <= 0;
+    const reach = s.kind === 'arrow' ? 8 : 12;
+    let hitR = null;
+    let hitD = null;
+    for (const r of a.rabbits) {
+      if (r.state !== 'hidden' && SV.util.dist(s.x, s.y, r.x, r.y) < (SV.Animals.def().Radius || 14) + reach) hitR = r;
+    }
+    for (const d of a.deer || []) {
+      if (SV.util.dist(s.x, s.y, d.x, d.y) < (SV.Deer.def().Radius || 26) + reach) hitD = d;
+    }
+    for (const o of a.objs) {
+      if (o.solid && SV.util.dist(s.x, s.y, o.x, o.y) < (o.t === 'tree' ? 16 : o.r)) land = true;
+    }
+    if (s.x < 0 || s.y < 0 || s.x > a.size || s.y > a.size) land = true;
+    this.view.drawShot(s);
+    let kept = true; // the arrow or spear can be picked up again
+    if (hitR) {
+      const D = SV.Animals.def();
+      SV.Animals.removeRabbit(a, hitR);
+      this.view.removeRabbit(hitR);
+      this.dropItem(D.Drop || 'raw_rabbit', hitR.x, hitR.y);
+      SV.run.stats.caught++;
+      this.xp('hunting', D.HuntXp || 30);
+      this.ui.toast('Hit! Pick up the rabbit' + (s.kind === 'spear' ? ' and your spear.' : '.'), SV.C.good);
+      land = true;
+    } else if (hitD) {
+      const D = SV.Deer.def();
+      const res = SV.Deer.hit(a, hitD, s.dmg);
+      if (res === 'dead') {
+        this.view.removeDeer(hitD);
+        this.view.addObj(a.objs[a.objs.length - 1]);
+        SV.run.stats.deer = (SV.run.stats.deer || 0) + 1;
+        this.xp('hunting', D.HuntXp || 70);
+        this.ui.toast('The deer is down! Butcher it with a knife.', SV.C.good);
+      } else {
+        this.xp('hunting', 10);
+        this.ui.toast(s.dmg < 2 && s.kind === 'arrow' ? 'A weak shot: it is wounded. Follow the blood.' : 'Hit! It is wounded. Follow the blood trail.', SV.C.accent);
+        // An arrow in a running deer is gone; a spear shakes loose.
+        if (s.kind === 'arrow') kept = false;
+      }
+      land = true;
+    }
+    if (land) {
+      this.shot = null;
+      this.view.drawShot(null);
+      if (s.kind === 'arrow' && kept && Math.random() < (SV.B().ArrowBreak || 0.25)) {
+        kept = false;
+        this.ui.toast('The arrow broke.');
+      }
+      if (kept) this.dropItem(s.kind === 'arrow' ? 'arrow' : 'spear', s.x, s.y);
+      if (!hitR && !hitD) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : 'Missed. Go and get your spear.');
+    }
+  },
+  butcher(o) {
+    if (!SV.Run.hasFlag('Knife')) {
+      this.ui.toast('You need a knife to butcher it. (Craft a stone knife from 2 stones.)', SV.C.bad);
+      return;
+    }
+    const D = SV.Deer.def();
+    SV.Run.add(D.Drop || 'raw_venison', o.meat || D.DropQty || 3);
+    if (D.Hide) SV.Run.add(D.Hide);
+    this.removeObj(o);
+    this.work(4);
+    SV.Run.advance(0.5);
+    this.xp('hunting', D.ButcherXp || 15);
+    const w = SV.Run.weight();
+    this.ui.toast('+' + (o.meat || 3) + ' raw venison, +1 deer hide (' + SV.util.kg(w) + ' kg carried)', SV.C.good);
+    if (w > SV.Run.carryLimit()) this.ui.toast('Heavy! Too much to carry fast. Cook, smoke or drop some.', SV.C.bad);
+  },
+  deerEvents() {
+    return {
+      flee: () => {},
+      bed: () => {},
+    };
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x979490 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2100,18 +2957,20 @@ SV.Panels = {
       const n = this.shelterNeeds();
       items.push({ tag: 'camp:shelter', label: 'Build lean-to', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildShelter() });
     }
-    const cookable = Object.keys(SV.run.inv).filter((id) => SV.item(id).Cooks || SV.item(id).Boils);
-    items.push({ tag: 'camp:cook', label: 'Cook / boil', sub: fire.lit ? (cookable.length ? cookable.map((id) => SV.item(id).Name).join(', ') : 'Nothing to cook') : 'Needs a lit fire',
-      disabled: !fire.lit || !cookable.length, onTap: () => this.cookAll() });
+    items.push({ tag: 'camp:cook', label: 'Cooking fire', sub: fire.built ? this.cookNote() : 'Build a fire pit first',
+      disabled: !fire.built, onTap: () => this.openCook(), color: fire.cook.some((s) => this.cookInfo(s).state !== 'raw') ? '110;70;34' : null });
+    const rackDone = a.rack && a.rack.items.filter((s) => s.t >= (B.SmokeHours || 4)).length;
+    items.push({ tag: 'camp:rack', label: 'Smoking rack', sub: !a.rack ? 'Build one: light food for travel' : rackDone ? rackDone + ' ready' : a.rack.items.length + ' / ' + (B.SmokeSlots || 4) + ' hanging',
+      disabled: !fire.built, onTap: () => this.openRack() });
     items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
     items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
     const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
-    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: canSleep ? 'Until morning' : 'Only at night or when tired', disabled: !canSleep,
+    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
     items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.run.remaining + ' areas to the road', onTap: () => this.openTravel(), color: '60;80;100' });
     items.push({ tag: 'camp:menu', label: 'Save & quit', sub: this.quitNote(), onTap: () => this.quit() });
-    let y = this.grid(box, items, box.y, 96);
+    let y = this.grid(box, items, box.y, items.length > 10 ? 88 : 96);
     this.ui.button('camp:forage', 'Forage', box.x, Math.min(box.bottom - 100, y + 6), box.w, 100, () => this.closePanel(), 'panel', 110,
       { size: 36, color: '90;110;50', sub: 'Leave camp to gather and hunt' });
   },
@@ -2173,23 +3032,6 @@ SV.Panels = {
     this.ui.toast('Your lean-to keeps off the wind (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
     this.openCamp();
   },
-  cookAll() {
-    const C = SV.data.camp;
-    const done = [];
-    for (const id of Object.keys(SV.run.inv)) {
-      const it = SV.item(id);
-      const to = it.Cooks || it.Boils;
-      if (!to) continue;
-      const n = SV.Run.count(id);
-      SV.Run.remove(id, n);
-      SV.Run.add(to, n);
-      done.push(n + ' ' + SV.item(to).Name.toLowerCase());
-      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) * n);
-    }
-    this.passTime(0.5 * done.length);
-    this.ui.toast('Ready: ' + done.join(', '), SV.C.good);
-    this.openCamp();
-  },
   // ---------- fire plow: rub fast enough to make an ember ----------
   openFirePlow() {
     const B = SV.B();
@@ -2235,29 +3077,53 @@ SV.Panels = {
     }
   },
   // ---------- crafting ----------
-  openCraft() {
-    const box = this.openPanel('craft', 'Craft', 1000);
+  // Some recipes need a tool (a knife) and take time; a profession perk can skip the level.
+  recipeState(r) {
+    const known = SV.Run.level(r.Skill) >= (r.Level || 1) || (r.Perk && SV.Run.perk(r.Perk, false));
+    const tool = !r.Tool || SV.Run.hasFlag(r.Tool);
+    return { known, tool, can: known && tool && SV.Run.has(r.Needs) };
+  },
+  openCraft(page) {
+    this.craftPage = page === undefined ? this.craftPage || 0 : page;
+    const box = this.openPanel('craft', 'Craft', 1060);
+    const per = 6;
+    const list = SV.data.recipes;
+    const pages = Math.ceil(list.length / per);
+    this.craftPage = SV.util.clamp(this.craftPage, 0, pages - 1);
     let y = box.y;
-    for (const r of SV.data.recipes) {
-      const lvl = SV.Run.level(r.Skill);
-      const known = lvl >= (r.Level || 1);
-      const can = known && SV.Run.has(r.Needs);
+    for (const r of list.slice(this.craftPage * per, this.craftPage * per + per)) {
+      const st = this.recipeState(r);
       const skill = (SV.byId(SV.data.skills, r.Skill) || {}).Name || r.Skill;
-      const sub = known ? this.needsText(r.Needs) : 'Needs ' + skill + ' level ' + r.Level;
+      let sub = !st.known ? 'Needs ' + skill + ' level ' + r.Level : this.needsText(r.Needs);
+      if (st.known && r.Tool) sub += st.tool ? '' : ' · needs a ' + r.Tool.toLowerCase();
+      if (st.known && r.Hours) sub += ' · ' + (r.Hours >= 1 ? r.Hours + ' h' : Math.round(r.Hours * 60) + ' min');
       this.ui.button('craft:' + r.Id, SV.item(r.Makes).Name + (r.Qty > 1 ? ' ×' + r.Qty : ''), box.x, y, box.w, 104, () => this.craft(r), 'panel', 110,
-        { size: 30, sub, disabled: !can, align: 'left' });
-      y += 116;
+        { size: 30, sub, disabled: !st.can, align: 'left' });
+      y += 114;
+    }
+    if (pages > 1) {
+      this.ui.button('craft:prev', '<', box.x, box.bottom - 186, 120, 80, () => this.openCraft(this.craftPage - 1), 'panel', 110, { disabled: this.craftPage === 0 });
+      this.ui.text((this.craftPage + 1) + ' / ' + pages, box.x + box.w / 2 - 30, box.bottom - 164, 26, SV.C.quiet, 'panel', 110);
+      this.ui.button('craft:next', '>', box.x + box.w - 120, box.bottom - 186, 120, 80, () => this.openCraft(this.craftPage + 1), 'panel', 110, { disabled: this.craftPage >= pages - 1 });
     }
     this.ui.button('craft:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
   },
   craft(r) {
-    if (!SV.Run.has(r.Needs)) return;
+    if (!this.recipeState(r).can) return;
     SV.Run.spend(r.Needs);
     SV.Run.add(r.Makes, r.Qty || 1);
     SV.run.stats.crafted++;
-    this.work(1);
+    this.work(1 + (r.Hours || 0) * 2);
     this.xp(r.Skill, r.Xp || 10);
-    this.ui.toast('Made: ' + SV.item(r.Makes).Name, SV.C.good);
+    if (r.Hours) {
+      for (const m of this.passTime(r.Hours)) this.ui.toast(m, SV.C.bad);
+      if (SV.Body.dead()) {
+        this.die();
+        return;
+      }
+    }
+    this.ui.toast('Made: ' + SV.item(r.Makes).Name + (r.Qty > 1 ? ' ×' + r.Qty : '') + (r.Hours ? ' (' + r.Hours + ' h)' : ''), SV.C.good);
+    if (r.Makes === 'bow') this.ui.toast('Hold the action button to draw, release to shoot.', SV.C.accent);
     this.openCraft();
   },
   // ---------- skills ----------
@@ -2347,7 +3213,7 @@ SV.Panels = {
     const y = p.y + Math.sin(p.facing) * 30;
     this.area.traps.push({ x: Math.round(x), y: Math.round(y), state: 'set', t: SV.now() });
     this.view.drawTraps();
-    const fresh = this.area.tracks.filter((k) => SV.util.dist(k.x, k.y, x, y) < 60 && SV.now() - k.t < 6).length;
+    const fresh = this.area.tracks.filter((k) => k.k !== 'd' && SV.util.dist(k.x, k.y, x, y) < 60 && SV.now() - k.t < 6).length;
     this.ui.toast(fresh >= 3 ? 'Snare set on a busy rabbit run.' : fresh ? 'Snare set. A few tracks pass here.' : 'Snare set. No fresh tracks here...',
       fresh >= 3 ? SV.C.good : SV.C.text);
     this.closePanel();
@@ -2433,13 +3299,13 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0x96dab8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x97f230 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
 // Left thumb: joystick (light push sneaks, push walks, past the ring runs). Right thumb: the action
-// button, whose label follows what is nearest; with a spear and nothing to pick up, hold it to aim
-// and release to throw. Standing in the camp square opens the camp panel (Forage closes it).
+// button, whose label follows what is nearest; with a spear or a bow, hold it to aim (draw) and
+// release to shoot (src/10_hunt.js). Standing in the camp square opens the camp panel (Forage closes it).
 SV.Area = class {
   constructor(scene) {
     this.scene = scene;
@@ -2455,6 +3321,11 @@ SV.Area = class {
       return;
     }
     this.area = SV.run.area;
+    // Areas from saves made before deer, cooking slots and the rack.
+    if (!this.area.deer) SV.Deer.populate(this.area);
+    this.area.blood = this.area.blood || [];
+    this.area.fire.cook = this.area.fire.cook || [];
+    if (this.area.rack === undefined) this.area.rack = null;
     this.view = new SV.View(scene, this.area);
     this.view.build();
     this.hud = new SV.Hud(this);
@@ -2462,8 +3333,9 @@ SV.Area = class {
     this.lastW = this.ui.W();
     this.panel = null;
     this.stick = null; // {id, bx, by, dx, dy, mag, mode}
-    this.aim = null; // {t, angle}
-    this.spearFly = null;
+    this.aim = null; // {t, angle, w: 'spear'|'bow'}
+    this.shot = null; // a spear or arrow in flight
+    SV.Deer.onSpawn = (d) => this.view.addDeer(d);
     this.target = null;
     this.timers = { regrow: 0, track: 0, auto: SV.now() };
     const p = SV.run.player;
@@ -2482,7 +3354,10 @@ SV.Area = class {
       player: run && run.player, inv: run && run.inv, day: run && run.day, hour: run && run.hour, remaining: run && run.remaining,
       fire: this.area && this.area.fire, shelter: this.area && this.area.shelter, traps: this.area && this.area.traps,
       rabbits: this.area && this.area.rabbits.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), state: r.state })),
-      tracks: this.area && this.area.tracks.length, over: run && run.over, areaNo: run && run.areaNo,
+      tracks: this.area && this.area.tracks.length,
+      deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
+      blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
+      weapon: this.currentWeapon && this.currentWeapon(), aim: this.aim && { w: this.aim.w, t: this.aim.t, draw: this.draw() }, shot: !!this.shot, over: run && run.over, areaNo: run && run.areaNo,
       skills: run && Object.fromEntries(SV.data.skills.map((s) => [s.Id, SV.Run.level(s.Id)])),
     };
   }
@@ -2521,6 +3396,7 @@ SV.Area = class {
         }
       }
       for (const m of SV.Body.tick(h, act, SV.Body.feltTemp(a, p.x, p.y))) if (!msgs.includes(m)) msgs.push(m);
+      for (const [m, c] of this.cookTick(h)) this.ui.toast(m, c);
       if (SV.Body.dead()) break;
     }
     if (fireOut) msgs.push('Your fire burned out.');
@@ -2540,9 +3416,11 @@ SV.Area = class {
     const before = { kcal: run.player.kcal, day: run.day };
     const msgs = this.passTime(hours, isSleep ? { sleep: true } : { rest: true });
     const caught = SV.Animals.offline(this.area, hours);
+    SV.Deer.offline(this.area, hours);
     for (const r of Object.values(this.view.rabbits)) r.deleteFromScene();
     this.view.rabbits = {};
     for (const r of this.area.rabbits) this.view.addRabbit(r);
+    this.view.rebuildDeer();
     this.view.drawTraps();
     this.view.drawCamp();
     if (SV.Body.dead()) {
@@ -2600,11 +3478,13 @@ SV.Area = class {
       else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
+      else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
       if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : 0));
     }
     if (!best && SV.World.nearWater(a, p.x, p.y)) best = { kind: 'water', label: 'Drink' };
     if (!best && SV.World.inCamp(a, p.x, p.y)) best = { kind: 'camp', label: 'Camp' };
-    if (!best && SV.Run.count('spear')) best = { kind: 'throw', label: 'Hold to aim' };
+    const w = this.currentWeapon();
+    if (!best && w) best = { kind: 'throw', label: w === 'bow' ? 'Hold to draw' : 'Hold to aim' };
     return best;
   }
   doAction(t) {
@@ -2711,6 +3591,9 @@ SV.Area = class {
           SV.Run.add(o.item);
           this.removeObj(o);
           break;
+        case 'carcass':
+          this.butcher(o);
+          break;
         default:
           break;
       }
@@ -2719,72 +3602,6 @@ SV.Area = class {
   removeObj(o) {
     SV.World.remove(this.area, o);
     this.view.removeObj(o);
-  }
-  // ---------- spear ----------
-  aimCone() {
-    const B = SV.B();
-    const t = this.aim ? Math.min(1, this.aim.t / (B.AimSeconds || 1.3)) : 0;
-    const min = Math.max(1.5, (B.AimMinCone || 4) - SV.Run.level('hunting') * (B.AimConePerLevel || 0.3) * 0.2);
-    const deg = SV.util.lerp(B.AimStartCone || 26, min, t) * SV.Body.shake();
-    return (deg * Math.PI) / 180;
-  }
-  throwSpear() {
-    const B = SV.B();
-    const p = SV.run.player;
-    const cone = this.aimCone();
-    const angle = this.aim.angle + (Math.random() * 2 - 1) * cone;
-    this.aim = null;
-    this.view.drawAim(p, null);
-    SV.Run.remove('spear');
-    this.work(1);
-    this.spearFly = { x: p.x, y: p.y, angle, left: B.SpearRange || 460 };
-    this.view.spear.hide(false);
-  }
-  updateSpear(dt) {
-    const s = this.spearFly;
-    if (!s) return;
-    const B = SV.B();
-    const step = Math.min(s.left, (B.SpearSpeed || 1000) * dt);
-    s.x += Math.cos(s.angle) * step;
-    s.y += Math.sin(s.angle) * step;
-    s.left -= step;
-    let land = s.left <= 0;
-    let hit = null;
-    for (const r of this.area.rabbits) {
-      if (r.state === 'hidden') continue;
-      if (SV.util.dist(s.x, s.y, r.x, r.y) < (SV.Animals.def().Radius || 14) + 12) hit = r;
-    }
-    for (const o of this.area.objs) {
-      if (o.solid && SV.util.dist(s.x, s.y, o.x, o.y) < (o.t === 'tree' ? 16 : o.r)) land = true;
-    }
-    if (s.x < 0 || s.y < 0 || s.x > this.area.size || s.y > this.area.size) land = true;
-    const v = this.view.spear;
-    v.clear();
-    v.setOutlineColor('170;120;70');
-    v.setOutlineOpacity(255);
-    v.setOutlineSize(5);
-    v.drawLineV2(-34, 0, 30, 0, 5);
-    v.setOutlineSize(0);
-    SV.fill(v, '160;160;150', 1);
-    v.drawCircle(32, 0, 5);
-    v.setPosition(s.x, s.y);
-    v.setAngle((s.angle * 180) / Math.PI);
-    if (hit) {
-      const D = SV.Animals.def();
-      SV.Animals.removeRabbit(this.area, hit);
-      this.view.removeRabbit(hit);
-      this.dropItem(D.Drop || 'raw_rabbit', hit.x, hit.y);
-      SV.run.stats.caught++;
-      this.xp('hunting', D.HuntXp || 30);
-      this.ui.toast('Hit! Pick up the rabbit and your spear.', SV.C.good);
-      land = true;
-    }
-    if (land) {
-      this.dropItem('spear', s.x, s.y);
-      this.spearFly = null;
-      v.hide();
-      if (!hit) this.ui.toast('Missed. Go and get your spear.');
-    }
   }
   dropItem(id, x, y) {
     const ob = { id: this.area.nextId++, t: 'item', item: id, x: Math.round(x), y: Math.round(y), r: 12 };
@@ -2808,9 +3625,7 @@ SV.Area = class {
         this.pressTarget = this.target;
         this.actionPtr = p.id;
         this.pressAt = Date.now();
-        if (this.target && this.target.kind === 'throw') {
-          this.aim = { t: 0, angle: SV.run.player.facing };
-        }
+        if (this.target && this.target.kind === 'throw') this.startAim();
       } else if (h) {
         p.claim = 'ui';
       } else if (!this.stick && p.sx < W * 0.62 && p.sy > 160) {
@@ -2826,17 +3641,17 @@ SV.Area = class {
         this.hud.pressAction(false);
         this.actionPtr = null;
         SV.tapCount++;
-        if (this.aim) this.throwSpear();
+        if (this.aim) this.release();
         else if (this.target && this.pressTarget && this.target.kind === this.pressTarget.kind) this.doAction(this.target);
       } else if (p.claim === 'stick' && this.stick && this.stick.id === p.id) {
         this.stick = null;
         this.hud.drawStick(null);
       }
     }
-    // With a spear, holding the action button aims, whatever is nearby (a quick tap still picks up).
-    if (this.actionPtr && SV.Input.pointers[this.actionPtr] && !this.aim && SV.Run.count('spear') && !this.spearFly &&
+    // With a weapon, holding the action button aims, whatever is nearby (a quick tap still picks up).
+    if (this.actionPtr && SV.Input.pointers[this.actionPtr] && !this.aim && this.currentWeapon() && !this.shot &&
         Date.now() - this.pressAt > 300 && !(this.pressTarget && this.pressTarget.kind === 'camp')) {
-      this.aim = { t: 0, angle: SV.run.player.facing };
+      this.startAim();
     }
     // Joystick vector.
     if (this.stick) {
@@ -2864,10 +3679,10 @@ SV.Area = class {
       this.keyMove = null;
     }
     if (K.action && !this.keyAction && !this.panel) {
-      if (this.target && this.target.kind === 'throw') this.aim = { t: 0, angle: SV.run.player.facing };
+      if (this.target && this.target.kind === 'throw') this.startAim();
       else this.doAction(this.target);
     }
-    if (!K.action && this.keyAction && this.aim) this.throwSpear();
+    if (!K.action && this.keyAction && this.aim) this.release();
     this.keyAction = !!K.action;
   }
   // ---------- per frame ----------
@@ -2973,6 +3788,9 @@ SV.Area = class {
         sprung: () => this.view.drawTraps(),
       };
       SV.Animals.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, events);
+      SV.Deer.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, this.deerEvents());
+      for (const [m, c] of this.cookTick(hours)) this.ui.toast(m, c);
+      this.updateCookPanel();
       this.timers.regrow += hours;
       if (this.timers.regrow >= 0.25) {
         this.timers.regrow = 0;
@@ -2989,7 +3807,7 @@ SV.Area = class {
         return;
       }
     }
-    this.updateSpear(dt);
+    this.updateShot(dt);
     // Entering the camp square: Normal saves here.
     const p = run.player;
     const inCamp = SV.World.inCamp(a, p.x, p.y);
@@ -2998,7 +3816,11 @@ SV.Area = class {
     // Action button label.
     if (!this.aim) this.target = this.panel ? null : this.findTarget();
     const t = this.target;
-    this.hud.setAction(this.aim ? 'Release!' : t ? t.label : '', !!t || !!this.aim);
+    this.hud.setAction(this.aim ? this.aimLabel() : t ? t.label : '', !!t || !!this.aim);
+    // Spear or bow: a switch when both are in the bag.
+    const both = SV.Run.count('spear') && SV.Run.count('bow');
+    const cw = this.currentWeapon() || (SV.Run.count('bow') ? 'bow' : 'spear');
+    this.hud.setWeapon(!this.panel && both ? (cw === 'bow' ? 'Bow · ' + SV.Run.count('arrow') + ' arrows' : 'Spear') : null, () => this.toggleWeapon());
     if (!this.panel && t && t.kind === 'water' && SV.Run.count('bottle_empty')) {
       this.hud.setSecond('Fill bottle', () => {
         SV.Run.remove('bottle_empty');
@@ -3011,11 +3833,12 @@ SV.Area = class {
     // View.
     if (this.shake > 0) this.shake -= dt;
     this.updateCamera();
-    this.view.placePlayer(p, SV.Run.count('spear') > 0 && !this.spearFly);
+    this.view.placePlayer(p, this.aim ? this.aim.w : this.currentWeapon(), this.aim ? this.draw() : 0);
     this.view.updateRabbits();
+    this.view.updateDeer();
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
-    this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), SV.B().SpearRange || 460);
+    this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());
     this.timers.track -= dt;
     if (this.timers.track <= 0) {
       this.timers.track = 0.25;
@@ -3026,10 +3849,10 @@ SV.Area = class {
     this.ui.updateToasts(dt);
   }
 };
-Object.assign(SV.Area.prototype, SV.Panels);
+Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking);
 
 };
-gdjs.AreaCode.userFunc0x96a368 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x924cd8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -3041,7 +3864,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0x96abc8(runtimeScene);
+gdjs.AreaCode.userFunc0x925408(runtimeScene);
 
 }
 
@@ -3049,7 +3872,7 @@ gdjs.AreaCode.userFunc0x96abc8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96ad78(runtimeScene);
+gdjs.AreaCode.userFunc0x9255b8(runtimeScene);
 
 }
 
@@ -3057,7 +3880,7 @@ gdjs.AreaCode.userFunc0x96ad78(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96afd8(runtimeScene);
+gdjs.AreaCode.userFunc0x925818(runtimeScene);
 
 }
 
@@ -3065,7 +3888,7 @@ gdjs.AreaCode.userFunc0x96afd8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96b1b0(runtimeScene);
+gdjs.AreaCode.userFunc0x973a90(runtimeScene);
 
 }
 
@@ -3073,7 +3896,7 @@ gdjs.AreaCode.userFunc0x96b1b0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96b388(runtimeScene);
+gdjs.AreaCode.userFunc0x947a30(runtimeScene);
 
 }
 
@@ -3081,7 +3904,7 @@ gdjs.AreaCode.userFunc0x96b388(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96b560(runtimeScene);
+gdjs.AreaCode.userFunc0x956d50(runtimeScene);
 
 }
 
@@ -3089,7 +3912,7 @@ gdjs.AreaCode.userFunc0x96b560(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96b738(runtimeScene);
+gdjs.AreaCode.userFunc0x925790(runtimeScene);
 
 }
 
@@ -3097,7 +3920,7 @@ gdjs.AreaCode.userFunc0x96b738(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96b910(runtimeScene);
+gdjs.AreaCode.userFunc0x9735c0(runtimeScene);
 
 }
 
@@ -3105,7 +3928,7 @@ gdjs.AreaCode.userFunc0x96b910(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96bae8(runtimeScene);
+gdjs.AreaCode.userFunc0x96e770(runtimeScene);
 
 }
 
@@ -3113,7 +3936,7 @@ gdjs.AreaCode.userFunc0x96bae8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96bcc0(runtimeScene);
+gdjs.AreaCode.userFunc0x973d08(runtimeScene);
 
 }
 
@@ -3121,7 +3944,7 @@ gdjs.AreaCode.userFunc0x96bcc0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96d8e0(runtimeScene);
+gdjs.AreaCode.userFunc0x924790(runtimeScene);
 
 }
 
@@ -3129,7 +3952,7 @@ gdjs.AreaCode.userFunc0x96d8e0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96dab8(runtimeScene);
+gdjs.AreaCode.userFunc0x973c28(runtimeScene);
 
 }
 
@@ -3137,12 +3960,36 @@ gdjs.AreaCode.userFunc0x96dab8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x96a368(runtimeScene);
+gdjs.AreaCode.userFunc0x979408(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0x96a668 = function GDJSInlineCode(runtimeScene) {
+{
+
+
+gdjs.AreaCode.userFunc0x979490(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x97f230(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x924cd8(runtimeScene);
+
+}
+
+
+};gdjs.AreaCode.userFunc0x924fd8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -3168,7 +4015,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0x96a668(runtimeScene);
+gdjs.AreaCode.userFunc0x924fd8(runtimeScene);
 
 }
 

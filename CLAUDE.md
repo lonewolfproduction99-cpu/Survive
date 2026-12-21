@@ -10,7 +10,8 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   is preserved. The build refuses to overwrite editor edits (`game/.build_stamp.json`): run
   `tools/sync_from_gdevelop.py --check`, review, then sync.
 - Each `src/*.js` runs as its own function: every file starts with `const SV = (gdjs.Survive = gdjs.Survive || {});`.
-- Scenes: `Menu` (`SV.Menu`, src/06) and `Area` (`SV.Area`, src/11 plus `SV.Panels` from src/10). Each scene
+- Scenes: `Menu` (`SV.Menu`, src/06) and `Area` (`SV.Area`, src/11 plus the mixins `SV.Panels`, `SV.Hunt`
+  and `SV.Cooking` from src/10_*; a mixin file must sort before `11_area.js`). Each scene
   has only two objects, `Shape` (shape painter) and `UiText`. All art is drawn by code and is placeholder.
   Shape painter antialiasing must stay "none" (its FXAA filter per object cost 4x the frame rate).
   Shape painters have no opacity: use `SV.alpha(o, a)`.
@@ -24,11 +25,20 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   panels pause time; camp and the fire plow do not.
 - Rabbits (src/03): trails between burrow and favourite bushes; tracks every `TrackSpacing`; snares catch on
   contact; `offline()` handles sleep (catch chance from fresh tracks under the snare).
+- Deer (src/03_deer, `area.deer`, `area.blood`): graze/alert/flee/wounded/bedded; `Hp` 2, a full bow draw
+  does 2, a spear or half draw 1. Deer tracks carry `k: 'd'` and are left out of snare counts. A kill leaves
+  an object `t: 'carcass'` (butcher needs an item with `Knife`). Older saves get deer on load.
+- Weapons (src/10_hunt): `currentWeapon()` from `run.weapon` and the bag; one shot in flight (`this.shot`);
+  aims shorter than 0.15 s are cancelled.
+- Cooking (src/10_cooking): `area.fire.cook = [{id, t}]` (t = hours on a lit fire), items with `CookHours`
+  (`Boils` never burn); window = `CookWindowBase + level * CookWindowPerLevel`. `area.rack = {items}`
+  smokes `Smokes` items over `SmokeHours`. `cookTick(hours)` runs every frame and in `passTime`.
+- Recipes may have `Tool` (an item flag), `Hours` (time passes) and `Perk` (a profession perk that skips the level).
 
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|ironman|fps>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|ironman|fps>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

@@ -96,6 +96,8 @@ SV.World = {
     }
     // Fresh tracks already on the ground from the morning, so the runs between burrows and bushes show.
     SV.Animals.seedTracks(area, R);
+    // Deer graze in the open, away from camp.
+    SV.Deer.populate(area, R);
     return area;
   },
 

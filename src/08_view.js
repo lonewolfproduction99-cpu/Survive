@@ -8,6 +8,7 @@ SV.View = class {
     this.area = area;
     this.objs = {}; // area object id -> shape
     this.rabbits = {}; // rabbit id -> shape
+    this.deer = {}; // deer id -> shape
     this.trapShapes = [];
     this.flicker = 0;
     this.trackTimer = 0;
@@ -93,11 +94,13 @@ SV.View = class {
     this.aim = SV.paint(this.scene, '', 0, 0, 58);
     this.player = SV.paint(this.scene, '', 0, 0, 60);
     this.player.setRotationCenter(0, 0);
-    this.spear = SV.paint(this.scene, '', 0, 0, 90);
-    this.spear.setRotationCenter(0, 0);
-    this.spear.hide();
+    this.shot = SV.paint(this.scene, '', 0, 0, 90);
+    this.shot.setRotationCenter(0, 0);
+    this.shot.hide();
+    this.rack = SV.paint(this.scene, '', a.cx + 78, a.cy - 6, 26);
     for (const ob of a.objs) this.addObj(ob);
     for (const r of a.rabbits) this.addRabbit(r);
+    this.rebuildDeer();
     this.drawPlayer();
     this.drawCamp();
     this.drawTraps();
@@ -213,6 +216,25 @@ SV.View = class {
       case 'item':
         this.drawItemIcon(o, ob.item);
         break;
+      case 'carcass': {
+        o.setRotationCenter(0, 0);
+        o.setAngle(((ob.a || 0) * 180) / Math.PI + 90);
+        const c = (SV.data.animals.deer || {}).Color || '150;104;64';
+        SV.fill(o, '0;0;0', 0.25);
+        o.drawEllipse(4, 6, 76, 40);
+        SV.fill(o, c, 1);
+        o.drawEllipse(0, 0, 70, 34);
+        o.drawEllipse(38, 10, 22, 12);
+        o.setOutlineColor(SV.mix(c, '0;0;0', 0.35));
+        o.setOutlineOpacity(255);
+        o.setOutlineSize(5);
+        o.drawLineV2(-16, 14, -26, 34, 5);
+        o.drawLineV2(10, 14, 4, 36, 5);
+        o.setOutlineSize(0);
+        SV.fill(o, '140;30;30', 0.9);
+        o.drawCircle(-4, -4, 7);
+        break;
+      }
       default:
         break;
     }
@@ -228,6 +250,27 @@ SV.View = class {
       o.setOutlineSize(0);
       SV.fill(o, '150;150;146', 1);
       o.drawCircle(30, -10, 5);
+      return;
+    }
+    if (id === 'arrow') {
+      o.setOutlineColor('190;160;110');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(3);
+      o.drawLineV2(-20, 6, 20, -6, 3);
+      o.setOutlineSize(0);
+      SV.fill(o, '150;150;146', 1);
+      o.drawCircle(20, -6, 3.5);
+      SV.fill(o, '230;230;220', 1);
+      o.drawEllipse(-19, 6, 8, 5);
+      return;
+    }
+    if (id === 'bow') {
+      o.setOutlineColor('150;100;56');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(5);
+      o.setFillOpacity(0);
+      o.drawArc(0, 10, 26, 200, 340, false);
+      o.setOutlineSize(0);
       return;
     }
     if (id === 'raw_rabbit') {
@@ -279,6 +322,100 @@ SV.View = class {
       o.setAngle((r.angle * 180) / Math.PI);
     }
   }
+  // ---------- deer ----------
+  rebuildDeer() {
+    for (const o of Object.values(this.deer)) o.deleteFromScene();
+    this.deer = {};
+    for (const d of this.area.deer || []) this.addDeer(d);
+  }
+  addDeer(d) {
+    const o = SV.paint(this.scene, '', d.x, d.y, 42);
+    o.setRotationCenter(0, 0);
+    this.deer[d.id] = o;
+    this.drawDeer(d, o);
+  }
+  drawDeer(d, o) {
+    o.clear();
+    o.state = d.state;
+    o.hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);
+    const c = (SV.data.animals.deer || {}).Color || '150;104;64';
+    SV.fill(o, '0;0;0', 0.22);
+    o.drawEllipse(4, 7, 70, 34);
+    if (d.state === 'bedded') {
+      // Curled up on the ground.
+      SV.fill(o, c, 1);
+      o.drawEllipse(0, 0, 50, 36);
+      o.drawCircle(18, -12, 10);
+    } else {
+      SV.fill(o, c, 1);
+      o.drawEllipse(0, 0, 64, 28); // body
+      const head = d.state === 'alert' ? 40 : 34;
+      o.setOutlineColor(c);
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(9);
+      o.drawLineV2(22, 0, head, 0, 9); // neck
+      o.setOutlineSize(0);
+      o.drawEllipse(head + 6, 0, 20, 12); // head
+      SV.fill(o, SV.mix(c, '0;0;0', 0.3), 1);
+      o.drawEllipse(head, -8, 9, 5); // ears
+      o.drawEllipse(head, 8, 9, 5);
+      SV.fill(o, '245;240;230', 1);
+      o.drawEllipse(-30, 0, 10, 12); // white tail
+    }
+    if (o.hurt) {
+      SV.fill(o, '150;20;20', 1);
+      o.drawCircle(-6, -6, 5);
+    }
+  }
+  removeDeer(d) {
+    const o = this.deer[d.id];
+    if (o) o.deleteFromScene();
+    delete this.deer[d.id];
+  }
+  updateDeer() {
+    for (const d of this.area.deer || []) {
+      const o = this.deer[d.id];
+      if (!o) continue;
+      const hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);
+      if (o.state !== d.state || o.hurt !== hurt) this.drawDeer(d, o);
+      o.setPosition(d.x, d.y);
+      o.setAngle((d.angle * 180) / Math.PI);
+    }
+  }
+  // ---------- a spear or arrow in flight ----------
+  drawShot(s) {
+    const v = this.shot;
+    if (!s) {
+      v.hide();
+      return;
+    }
+    if (v.kind !== s.kind) {
+      v.kind = s.kind;
+      v.clear();
+      if (s.kind === 'arrow') {
+        v.setOutlineColor('200;170;120');
+        v.setOutlineOpacity(255);
+        v.setOutlineSize(3);
+        v.drawLineV2(-22, 0, 20, 0, 3);
+        v.setOutlineSize(0);
+        SV.fill(v, '150;150;146', 1);
+        v.drawCircle(21, 0, 3.5);
+        SV.fill(v, '240;240;230', 1);
+        v.drawEllipse(-20, 0, 10, 6);
+      } else {
+        v.setOutlineColor('170;120;70');
+        v.setOutlineOpacity(255);
+        v.setOutlineSize(5);
+        v.drawLineV2(-34, 0, 30, 0, 5);
+        v.setOutlineSize(0);
+        SV.fill(v, '160;160;150', 1);
+        v.drawCircle(32, 0, 5);
+      }
+    }
+    v.hide(false);
+    v.setPosition(s.x, s.y);
+    v.setAngle((s.angle * 180) / Math.PI);
+  }
   // ---------- tracks: shown only near the player (further for a Hunter and with Tracking) ----------
   seeRange() {
     const B = SV.B();
@@ -299,11 +436,29 @@ SV.View = class {
       SV.fill(o, '58;42;26', 0.6 * fresh * fade);
       const c = Math.cos(k.a);
       const s = Math.sin(k.a);
+      if (k.k === 'd') {
+        // A deer's split hoof: two slim halves.
+        o.drawEllipse(k.x + c * 4 - s * 3, k.y + s * 4 + c * 3, 7, 4);
+        o.drawEllipse(k.x + c * 4 + s * 3, k.y + s * 4 - c * 3, 7, 4);
+        o.drawEllipse(k.x - c * 16 - s * 3, k.y - s * 16 + c * 3, 7, 4);
+        o.drawEllipse(k.x - c * 16 + s * 3, k.y - s * 16 - c * 3, 7, 4);
+        continue;
+      }
       // Two long hind prints ahead, two small fore prints behind.
       o.drawCircle(k.x + c * 6 - s * 5, k.y + s * 6 + c * 5, 4);
       o.drawCircle(k.x + c * 6 + s * 5, k.y + s * 6 - c * 5, 4);
       o.drawCircle(k.x - c * 6, k.y - s * 6, 2.6);
       o.drawCircle(k.x - c * 11, k.y - s * 11, 2.6);
+    }
+    // Blood from a wounded deer shows from further away.
+    for (const b of this.area.blood || []) {
+      const d = SV.util.dist(b.x, b.y, px, py);
+      if (d > range * 1.6) continue;
+      const fresh = 1 - (now - b.t) / life;
+      if (fresh <= 0) continue;
+      SV.fill(o, '170;20;24', 0.85 * fresh * Math.min(1, (range * 1.6 - d) / 60));
+      o.drawCircle(b.x, b.y, 5);
+      o.drawCircle(b.x + 6, b.y + 3, 3);
     }
   }
   // ---------- traps ----------
@@ -349,6 +504,14 @@ SV.View = class {
       f.drawLineV2(-14, -8, 14, 8, 6);
       f.drawLineV2(-14, 8, 14, -8, 6);
       f.setOutlineSize(0);
+      // Food on the stones round the fire.
+      (a.fire.cook || []).forEach((sl, i) => {
+        const an = -Math.PI / 2 + (i - ((a.fire.cook.length - 1) / 2)) * 0.75;
+        const it = SV.item(sl.id);
+        const st = SV.game && SV.game.cookInfo ? SV.game.cookInfo(sl).state : 'raw';
+        SV.fill(f, st === 'burnt' ? '30;24;20' : st === 'done' ? SV.item(it.Cooks || it.Boils || sl.id).Color || '150;90;50' : it.Color || '200;100;100', 1);
+        f.drawEllipse(Math.cos(an) * 40, Math.sin(an) * 40, 18, 12);
+      });
       if (a.fire.lit) {
         const k = 0.85 + 0.15 * Math.sin(this.flicker * 9) + 0.08 * Math.sin(this.flicker * 23);
         SV.fill(f, '240;110;40', 0.9);
@@ -358,6 +521,23 @@ SV.View = class {
         SV.fill(f, '255;240;180', 1);
         f.drawCircle(1, -3, 4 * k);
       }
+    }
+    const r = this.rack;
+    r.clear();
+    if (a.rack) {
+      r.setOutlineColor('110;76;44');
+      r.setOutlineOpacity(255);
+      r.setOutlineSize(5);
+      r.drawLineV2(-6, -30, -6, 30, 5);
+      r.drawLineV2(34, -30, 34, 30, 5);
+      r.drawLineV2(-10, -24, 38, -24, 4);
+      r.drawLineV2(-10, 24, 38, 24, 4);
+      r.setOutlineSize(0);
+      a.rack.items.forEach((sl, i) => {
+        const done = sl.t >= (SV.B().SmokeHours || 4);
+        SV.fill(r, done ? SV.item(SV.item(sl.id).Smokes).Color || '100;50;34' : SV.item(sl.id).Color || '170;60;60', 1);
+        r.drawEllipse(i % 2 ? 22 : 6, i < 2 ? -12 : 12, 12, 16);
+      });
     }
     const s = this.shelter;
     s.clear();
@@ -373,21 +553,28 @@ SV.View = class {
     }
   }
   // ---------- player ----------
-  drawPlayer(hasSpear) {
+  // weapon: null, 'spear' or 'bow'; draw: 0..1 how far the bow string is pulled
+  drawPlayer(weapon, draw) {
     const o = this.player;
     o.clear();
+    draw = draw || 0;
     SV.fill(o, '0;0;0', 0.25);
     o.drawEllipse(3, 6, 44, 34);
     SV.fill(o, '58;80;120', 1); // jacket
     o.drawEllipse(0, 0, 40, 30);
     SV.fill(o, '72;98;142', 1);
-    o.drawCircle(12, -13, 7); // hands
-    o.drawCircle(12, 13, 7);
+    if (weapon === 'bow') {
+      o.drawCircle(22, -4, 7); // bow hand forward
+      o.drawCircle(14 - draw * 14, 8, 7); // string hand pulls back
+    } else {
+      o.drawCircle(12, -13, 7); // hands
+      o.drawCircle(12, 13, 7);
+    }
     SV.fill(o, '220;184;150', 1);
     o.drawCircle(3, 0, 11); // head
     SV.fill(o, '90;60;40', 1);
     o.drawCircle(0, 0, 8); // hair
-    if (hasSpear) {
+    if (weapon === 'spear') {
       o.setOutlineColor('170;120;70');
       o.setOutlineOpacity(255);
       o.setOutlineSize(4);
@@ -395,11 +582,33 @@ SV.View = class {
       o.setOutlineSize(0);
       SV.fill(o, '160;160;150', 1);
       o.drawCircle(46, 14, 4);
+    } else if (weapon === 'bow') {
+      o.setOutlineColor('150;100;56');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(4);
+      o.setFillOpacity(0);
+      o.drawArc(0, -4, 26, -62, 62, false);
+      // The string, pulled back with the draw.
+      const ex = Math.cos((62 * Math.PI) / 180) * 26;
+      const ey = Math.sin((62 * Math.PI) / 180) * 26;
+      const sx = ex - draw * 20;
+      o.setOutlineColor('230;220;190');
+      o.setOutlineSize(2);
+      o.drawLineV2(ex, -4 - ey, sx, -4, 2);
+      o.drawLineV2(sx, -4, ex, -4 + ey, 2);
+      if (draw > 0) {
+        o.setOutlineColor('200;170;120');
+        o.setOutlineSize(3);
+        o.drawLineV2(sx, -4, sx + 40, -4, 3);
+      }
+      o.setOutlineSize(0);
     }
-    this.playerSpear = !!hasSpear;
+    this.playerWeapon = weapon || null;
+    this.playerDraw = draw;
   }
-  placePlayer(p, hasSpear) {
-    if (!!hasSpear !== this.playerSpear) this.drawPlayer(hasSpear);
+  placePlayer(p, weapon, draw) {
+    const d = Math.round((draw || 0) * 8) / 8;
+    if ((weapon || null) !== this.playerWeapon || d !== this.playerDraw) this.drawPlayer(weapon, d);
     this.player.setPosition(p.x, p.y);
     this.player.setAngle((p.facing * 180) / Math.PI);
   }

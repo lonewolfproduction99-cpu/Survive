@@ -1,8 +1,8 @@
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
 // Left thumb: joystick (light push sneaks, push walks, past the ring runs). Right thumb: the action
-// button, whose label follows what is nearest; with a spear and nothing to pick up, hold it to aim
-// and release to throw. Standing in the camp square opens the camp panel (Forage closes it).
+// button, whose label follows what is nearest; with a spear or a bow, hold it to aim (draw) and
+// release to shoot (src/10_hunt.js). Standing in the camp square opens the camp panel (Forage closes it).
 SV.Area = class {
   constructor(scene) {
     this.scene = scene;
@@ -18,6 +18,11 @@ SV.Area = class {
       return;
     }
     this.area = SV.run.area;
+    // Areas from saves made before deer, cooking slots and the rack.
+    if (!this.area.deer) SV.Deer.populate(this.area);
+    this.area.blood = this.area.blood || [];
+    this.area.fire.cook = this.area.fire.cook || [];
+    if (this.area.rack === undefined) this.area.rack = null;
     this.view = new SV.View(scene, this.area);
     this.view.build();
     this.hud = new SV.Hud(this);
@@ -25,8 +30,9 @@ SV.Area = class {
     this.lastW = this.ui.W();
     this.panel = null;
     this.stick = null; // {id, bx, by, dx, dy, mag, mode}
-    this.aim = null; // {t, angle}
-    this.spearFly = null;
+    this.aim = null; // {t, angle, w: 'spear'|'bow'}
+    this.shot = null; // a spear or arrow in flight
+    SV.Deer.onSpawn = (d) => this.view.addDeer(d);
     this.target = null;
     this.timers = { regrow: 0, track: 0, auto: SV.now() };
     const p = SV.run.player;
@@ -45,7 +51,10 @@ SV.Area = class {
       player: run && run.player, inv: run && run.inv, day: run && run.day, hour: run && run.hour, remaining: run && run.remaining,
       fire: this.area && this.area.fire, shelter: this.area && this.area.shelter, traps: this.area && this.area.traps,
       rabbits: this.area && this.area.rabbits.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), state: r.state })),
-      tracks: this.area && this.area.tracks.length, over: run && run.over, areaNo: run && run.areaNo,
+      tracks: this.area && this.area.tracks.length,
+      deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
+      blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
+      weapon: this.currentWeapon && this.currentWeapon(), aim: this.aim && { w: this.aim.w, t: this.aim.t, draw: this.draw() }, shot: !!this.shot, over: run && run.over, areaNo: run && run.areaNo,
       skills: run && Object.fromEntries(SV.data.skills.map((s) => [s.Id, SV.Run.level(s.Id)])),
     };
   }
@@ -84,6 +93,7 @@ SV.Area = class {
         }
       }
       for (const m of SV.Body.tick(h, act, SV.Body.feltTemp(a, p.x, p.y))) if (!msgs.includes(m)) msgs.push(m);
+      for (const [m, c] of this.cookTick(h)) this.ui.toast(m, c);
       if (SV.Body.dead()) break;
     }
     if (fireOut) msgs.push('Your fire burned out.');
@@ -103,9 +113,11 @@ SV.Area = class {
     const before = { kcal: run.player.kcal, day: run.day };
     const msgs = this.passTime(hours, isSleep ? { sleep: true } : { rest: true });
     const caught = SV.Animals.offline(this.area, hours);
+    SV.Deer.offline(this.area, hours);
     for (const r of Object.values(this.view.rabbits)) r.deleteFromScene();
     this.view.rabbits = {};
     for (const r of this.area.rabbits) this.view.addRabbit(r);
+    this.view.rebuildDeer();
     this.view.drawTraps();
     this.view.drawCamp();
     if (SV.Body.dead()) {
@@ -163,11 +175,13 @@ SV.Area = class {
       else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
+      else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
       if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : 0));
     }
     if (!best && SV.World.nearWater(a, p.x, p.y)) best = { kind: 'water', label: 'Drink' };
     if (!best && SV.World.inCamp(a, p.x, p.y)) best = { kind: 'camp', label: 'Camp' };
-    if (!best && SV.Run.count('spear')) best = { kind: 'throw', label: 'Hold to aim' };
+    const w = this.currentWeapon();
+    if (!best && w) best = { kind: 'throw', label: w === 'bow' ? 'Hold to draw' : 'Hold to aim' };
     return best;
   }
   doAction(t) {
@@ -274,6 +288,9 @@ SV.Area = class {
           SV.Run.add(o.item);
           this.removeObj(o);
           break;
+        case 'carcass':
+          this.butcher(o);
+          break;
         default:
           break;
       }
@@ -282,72 +299,6 @@ SV.Area = class {
   removeObj(o) {
     SV.World.remove(this.area, o);
     this.view.removeObj(o);
-  }
-  // ---------- spear ----------
-  aimCone() {
-    const B = SV.B();
-    const t = this.aim ? Math.min(1, this.aim.t / (B.AimSeconds || 1.3)) : 0;
-    const min = Math.max(1.5, (B.AimMinCone || 4) - SV.Run.level('hunting') * (B.AimConePerLevel || 0.3) * 0.2);
-    const deg = SV.util.lerp(B.AimStartCone || 26, min, t) * SV.Body.shake();
-    return (deg * Math.PI) / 180;
-  }
-  throwSpear() {
-    const B = SV.B();
-    const p = SV.run.player;
-    const cone = this.aimCone();
-    const angle = this.aim.angle + (Math.random() * 2 - 1) * cone;
-    this.aim = null;
-    this.view.drawAim(p, null);
-    SV.Run.remove('spear');
-    this.work(1);
-    this.spearFly = { x: p.x, y: p.y, angle, left: B.SpearRange || 460 };
-    this.view.spear.hide(false);
-  }
-  updateSpear(dt) {
-    const s = this.spearFly;
-    if (!s) return;
-    const B = SV.B();
-    const step = Math.min(s.left, (B.SpearSpeed || 1000) * dt);
-    s.x += Math.cos(s.angle) * step;
-    s.y += Math.sin(s.angle) * step;
-    s.left -= step;
-    let land = s.left <= 0;
-    let hit = null;
-    for (const r of this.area.rabbits) {
-      if (r.state === 'hidden') continue;
-      if (SV.util.dist(s.x, s.y, r.x, r.y) < (SV.Animals.def().Radius || 14) + 12) hit = r;
-    }
-    for (const o of this.area.objs) {
-      if (o.solid && SV.util.dist(s.x, s.y, o.x, o.y) < (o.t === 'tree' ? 16 : o.r)) land = true;
-    }
-    if (s.x < 0 || s.y < 0 || s.x > this.area.size || s.y > this.area.size) land = true;
-    const v = this.view.spear;
-    v.clear();
-    v.setOutlineColor('170;120;70');
-    v.setOutlineOpacity(255);
-    v.setOutlineSize(5);
-    v.drawLineV2(-34, 0, 30, 0, 5);
-    v.setOutlineSize(0);
-    SV.fill(v, '160;160;150', 1);
-    v.drawCircle(32, 0, 5);
-    v.setPosition(s.x, s.y);
-    v.setAngle((s.angle * 180) / Math.PI);
-    if (hit) {
-      const D = SV.Animals.def();
-      SV.Animals.removeRabbit(this.area, hit);
-      this.view.removeRabbit(hit);
-      this.dropItem(D.Drop || 'raw_rabbit', hit.x, hit.y);
-      SV.run.stats.caught++;
-      this.xp('hunting', D.HuntXp || 30);
-      this.ui.toast('Hit! Pick up the rabbit and your spear.', SV.C.good);
-      land = true;
-    }
-    if (land) {
-      this.dropItem('spear', s.x, s.y);
-      this.spearFly = null;
-      v.hide();
-      if (!hit) this.ui.toast('Missed. Go and get your spear.');
-    }
   }
   dropItem(id, x, y) {
     const ob = { id: this.area.nextId++, t: 'item', item: id, x: Math.round(x), y: Math.round(y), r: 12 };
@@ -371,9 +322,7 @@ SV.Area = class {
         this.pressTarget = this.target;
         this.actionPtr = p.id;
         this.pressAt = Date.now();
-        if (this.target && this.target.kind === 'throw') {
-          this.aim = { t: 0, angle: SV.run.player.facing };
-        }
+        if (this.target && this.target.kind === 'throw') this.startAim();
       } else if (h) {
         p.claim = 'ui';
       } else if (!this.stick && p.sx < W * 0.62 && p.sy > 160) {
@@ -389,17 +338,17 @@ SV.Area = class {
         this.hud.pressAction(false);
         this.actionPtr = null;
         SV.tapCount++;
-        if (this.aim) this.throwSpear();
+        if (this.aim) this.release();
         else if (this.target && this.pressTarget && this.target.kind === this.pressTarget.kind) this.doAction(this.target);
       } else if (p.claim === 'stick' && this.stick && this.stick.id === p.id) {
         this.stick = null;
         this.hud.drawStick(null);
       }
     }
-    // With a spear, holding the action button aims, whatever is nearby (a quick tap still picks up).
-    if (this.actionPtr && SV.Input.pointers[this.actionPtr] && !this.aim && SV.Run.count('spear') && !this.spearFly &&
+    // With a weapon, holding the action button aims, whatever is nearby (a quick tap still picks up).
+    if (this.actionPtr && SV.Input.pointers[this.actionPtr] && !this.aim && this.currentWeapon() && !this.shot &&
         Date.now() - this.pressAt > 300 && !(this.pressTarget && this.pressTarget.kind === 'camp')) {
-      this.aim = { t: 0, angle: SV.run.player.facing };
+      this.startAim();
     }
     // Joystick vector.
     if (this.stick) {
@@ -427,10 +376,10 @@ SV.Area = class {
       this.keyMove = null;
     }
     if (K.action && !this.keyAction && !this.panel) {
-      if (this.target && this.target.kind === 'throw') this.aim = { t: 0, angle: SV.run.player.facing };
+      if (this.target && this.target.kind === 'throw') this.startAim();
       else this.doAction(this.target);
     }
-    if (!K.action && this.keyAction && this.aim) this.throwSpear();
+    if (!K.action && this.keyAction && this.aim) this.release();
     this.keyAction = !!K.action;
   }
   // ---------- per frame ----------
@@ -536,6 +485,9 @@ SV.Area = class {
         sprung: () => this.view.drawTraps(),
       };
       SV.Animals.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, events);
+      SV.Deer.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, this.deerEvents());
+      for (const [m, c] of this.cookTick(hours)) this.ui.toast(m, c);
+      this.updateCookPanel();
       this.timers.regrow += hours;
       if (this.timers.regrow >= 0.25) {
         this.timers.regrow = 0;
@@ -552,7 +504,7 @@ SV.Area = class {
         return;
       }
     }
-    this.updateSpear(dt);
+    this.updateShot(dt);
     // Entering the camp square: Normal saves here.
     const p = run.player;
     const inCamp = SV.World.inCamp(a, p.x, p.y);
@@ -561,7 +513,11 @@ SV.Area = class {
     // Action button label.
     if (!this.aim) this.target = this.panel ? null : this.findTarget();
     const t = this.target;
-    this.hud.setAction(this.aim ? 'Release!' : t ? t.label : '', !!t || !!this.aim);
+    this.hud.setAction(this.aim ? this.aimLabel() : t ? t.label : '', !!t || !!this.aim);
+    // Spear or bow: a switch when both are in the bag.
+    const both = SV.Run.count('spear') && SV.Run.count('bow');
+    const cw = this.currentWeapon() || (SV.Run.count('bow') ? 'bow' : 'spear');
+    this.hud.setWeapon(!this.panel && both ? (cw === 'bow' ? 'Bow · ' + SV.Run.count('arrow') + ' arrows' : 'Spear') : null, () => this.toggleWeapon());
     if (!this.panel && t && t.kind === 'water' && SV.Run.count('bottle_empty')) {
       this.hud.setSecond('Fill bottle', () => {
         SV.Run.remove('bottle_empty');
@@ -574,11 +530,12 @@ SV.Area = class {
     // View.
     if (this.shake > 0) this.shake -= dt;
     this.updateCamera();
-    this.view.placePlayer(p, SV.Run.count('spear') > 0 && !this.spearFly);
+    this.view.placePlayer(p, this.aim ? this.aim.w : this.currentWeapon(), this.aim ? this.draw() : 0);
     this.view.updateRabbits();
+    this.view.updateDeer();
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
-    this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), SV.B().SpearRange || 460);
+    this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());
     this.timers.track -= dt;
     if (this.timers.track <= 0) {
       this.timers.track = 0.25;
@@ -589,4 +546,4 @@ SV.Area = class {
     this.ui.updateToasts(dt);
   }
 };
-Object.assign(SV.Area.prototype, SV.Panels);
+Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking);

@@ -1,0 +1,170 @@
+// ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Mixed into SV.Area. Hold the action button to aim and release to shoot.
+// Spear: the cone narrows while you hold; short range; it lands where it stops and you fetch it.
+// Bow: hold to draw. A half-drawn arrow flies short and only wounds a deer; a full draw reaches
+// far and hits hard, but hold it too long and your arm starts to shake (the cone widens again).
+// Arrows can break. Only one shot is in the air at a time.
+SV.Hunt = {
+  // The weapon the action button uses: the chosen one if it can shoot, otherwise whatever can.
+  currentWeapon() {
+    const spear = SV.Run.count('spear') > 0;
+    const bow = SV.Run.count('bow') > 0 && SV.Run.count('arrow') > 0;
+    if (SV.run.weapon === 'bow' && bow) return 'bow';
+    if (spear) return 'spear';
+    if (bow) return 'bow';
+    return null;
+  },
+  // Both weapons in the bag: the HUD shows a switch.
+  toggleWeapon() {
+    SV.run.weapon = this.currentWeapon() === 'bow' ? 'spear' : 'bow';
+    if (SV.run.weapon === 'bow' && !SV.Run.count('arrow')) this.ui.toast('No arrows. Make some at camp (Craft).', SV.C.bad);
+  },
+  startAim() {
+    const w = this.currentWeapon();
+    if (!w || this.shot) return;
+    this.aim = { t: 0, angle: SV.run.player.facing, w };
+  },
+  draw() {
+    if (!this.aim || this.aim.w !== 'bow') return 1;
+    return Math.min(1, this.aim.t / (SV.B().BowDrawSeconds || 1.1));
+  },
+  aimCone() {
+    const B = SV.B();
+    const min = Math.max(1.5, (B.AimMinCone || 4) - SV.Run.level('hunting') * (B.AimConePerLevel || 0.3) * 0.2);
+    let deg;
+    if (this.aim && this.aim.w === 'bow') {
+      deg = SV.util.lerp(B.BowStartCone || 18, min, this.draw());
+      const over = this.aim.t - (B.BowDrawSeconds || 1.1) - (B.BowSteadySeconds || 2.2);
+      if (over > 0) deg += over * (B.BowShakeConePerSec || 8);
+    } else {
+      const t = this.aim ? Math.min(1, this.aim.t / (B.AimSeconds || 1.3)) : 0;
+      deg = SV.util.lerp(B.AimStartCone || 26, min, t);
+    }
+    return (Math.min(40, deg * SV.Body.shake()) * Math.PI) / 180;
+  },
+  aimRange() {
+    const B = SV.B();
+    if (this.aim && this.aim.w === 'bow') return SV.util.lerp(B.BowMinRange || 240, B.BowRange || 760, this.draw());
+    return B.SpearRange || 460;
+  },
+  aimLabel() {
+    if (!this.aim) return '';
+    if (this.aim.w === 'bow' && this.draw() < 1) return 'Drawing...';
+    return 'Release!';
+  },
+  release() {
+    const B = SV.B();
+    const p = SV.run.player;
+    const a = this.aim;
+    if (!a) return;
+    // A quick tap is not a shot (no wasted arrows or thrown spears by mistake).
+    if (a.t < 0.15) {
+      this.aim = null;
+      this.view.drawAim(p, null);
+      this.ui.toast(a.w === 'bow' ? 'Hold to draw the bow, release to shoot.' : 'Hold to aim, release to throw.');
+      return;
+    }
+    const cone = this.aimCone();
+    const range = this.aimRange();
+    const draw = this.draw();
+    this.aim = null;
+    this.view.drawAim(p, null);
+    const angle = a.angle + (Math.random() * 2 - 1) * cone;
+    if (a.w === 'bow') {
+      if (!SV.Run.count('arrow')) return;
+      SV.Run.remove('arrow');
+      this.work(0.5);
+      this.shot = { kind: 'arrow', x: p.x, y: p.y, angle, left: range, speed: (B.ArrowSpeed || 1500) * (0.6 + 0.4 * draw), dmg: draw >= 1 ? 2 : 1 };
+    } else {
+      if (!SV.Run.count('spear')) return;
+      SV.Run.remove('spear');
+      this.work(1);
+      this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1 };
+    }
+    this.view.drawShot(this.shot);
+  },
+  updateShot(dt) {
+    const s = this.shot;
+    if (!s) return;
+    const a = this.area;
+    const step = Math.min(s.left, s.speed * dt);
+    s.x += Math.cos(s.angle) * step;
+    s.y += Math.sin(s.angle) * step;
+    s.left -= step;
+    let land = s.left <= 0;
+    const reach = s.kind === 'arrow' ? 8 : 12;
+    let hitR = null;
+    let hitD = null;
+    for (const r of a.rabbits) {
+      if (r.state !== 'hidden' && SV.util.dist(s.x, s.y, r.x, r.y) < (SV.Animals.def().Radius || 14) + reach) hitR = r;
+    }
+    for (const d of a.deer || []) {
+      if (SV.util.dist(s.x, s.y, d.x, d.y) < (SV.Deer.def().Radius || 26) + reach) hitD = d;
+    }
+    for (const o of a.objs) {
+      if (o.solid && SV.util.dist(s.x, s.y, o.x, o.y) < (o.t === 'tree' ? 16 : o.r)) land = true;
+    }
+    if (s.x < 0 || s.y < 0 || s.x > a.size || s.y > a.size) land = true;
+    this.view.drawShot(s);
+    let kept = true; // the arrow or spear can be picked up again
+    if (hitR) {
+      const D = SV.Animals.def();
+      SV.Animals.removeRabbit(a, hitR);
+      this.view.removeRabbit(hitR);
+      this.dropItem(D.Drop || 'raw_rabbit', hitR.x, hitR.y);
+      SV.run.stats.caught++;
+      this.xp('hunting', D.HuntXp || 30);
+      this.ui.toast('Hit! Pick up the rabbit' + (s.kind === 'spear' ? ' and your spear.' : '.'), SV.C.good);
+      land = true;
+    } else if (hitD) {
+      const D = SV.Deer.def();
+      const res = SV.Deer.hit(a, hitD, s.dmg);
+      if (res === 'dead') {
+        this.view.removeDeer(hitD);
+        this.view.addObj(a.objs[a.objs.length - 1]);
+        SV.run.stats.deer = (SV.run.stats.deer || 0) + 1;
+        this.xp('hunting', D.HuntXp || 70);
+        this.ui.toast('The deer is down! Butcher it with a knife.', SV.C.good);
+      } else {
+        this.xp('hunting', 10);
+        this.ui.toast(s.dmg < 2 && s.kind === 'arrow' ? 'A weak shot: it is wounded. Follow the blood.' : 'Hit! It is wounded. Follow the blood trail.', SV.C.accent);
+        // An arrow in a running deer is gone; a spear shakes loose.
+        if (s.kind === 'arrow') kept = false;
+      }
+      land = true;
+    }
+    if (land) {
+      this.shot = null;
+      this.view.drawShot(null);
+      if (s.kind === 'arrow' && kept && Math.random() < (SV.B().ArrowBreak || 0.25)) {
+        kept = false;
+        this.ui.toast('The arrow broke.');
+      }
+      if (kept) this.dropItem(s.kind === 'arrow' ? 'arrow' : 'spear', s.x, s.y);
+      if (!hitR && !hitD) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : 'Missed. Go and get your spear.');
+    }
+  },
+  butcher(o) {
+    if (!SV.Run.hasFlag('Knife')) {
+      this.ui.toast('You need a knife to butcher it. (Craft a stone knife from 2 stones.)', SV.C.bad);
+      return;
+    }
+    const D = SV.Deer.def();
+    SV.Run.add(D.Drop || 'raw_venison', o.meat || D.DropQty || 3);
+    if (D.Hide) SV.Run.add(D.Hide);
+    this.removeObj(o);
+    this.work(4);
+    SV.Run.advance(0.5);
+    this.xp('hunting', D.ButcherXp || 15);
+    const w = SV.Run.weight();
+    this.ui.toast('+' + (o.meat || 3) + ' raw venison, +1 deer hide (' + SV.util.kg(w) + ' kg carried)', SV.C.good);
+    if (w > SV.Run.carryLimit()) this.ui.toast('Heavy! Too much to carry fast. Cook, smoke or drop some.', SV.C.bad);
+  },
+  deerEvents() {
+    return {
+      flee: () => {},
+      bed: () => {},
+    };
+  },
+};
