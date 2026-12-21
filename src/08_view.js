@@ -114,7 +114,7 @@ SV.View = class {
   // ---------- area objects ----------
   addObj(ob) {
     if (this.objs[ob.id]) this.objs[ob.id].deleteFromScene();
-    const z = ob.t === 'tree' ? 80 : ob.t === 'rock' ? 30 : 20;
+    const z = ob.t === 'tree' ? 80 : ob.t === 'rock' ? 30 : ob.t === 'hill' ? 15 : 20;
     const o = SV.paint(this.scene, '', ob.x, ob.y, z);
     this.objs[ob.id] = o;
     this.drawObj(ob, o);
@@ -145,6 +145,24 @@ SV.View = class {
           SV.fill(o, '210;180;120', 1);
           o.drawCircle(r * 0.6, r * 0.5, 5);
         }
+        break;
+      }
+      case 'hill': {
+        // A rocky hill: wide grassy slopes, a stony top.
+        const r = ob.r || 105;
+        SV.fill(o, '0;0;0', 0.2);
+        o.drawEllipse(14, 18, r * 2.3, r * 1.9);
+        SV.fill(o, '96;116;64', 1);
+        o.drawEllipse(0, 0, r * 2.2, r * 1.8);
+        SV.fill(o, '112;126;74', 1);
+        o.drawEllipse(-6, -8, r * 1.6, r * 1.3);
+        SV.fill(o, '128;124;96', 1);
+        o.drawEllipse(-10, -16, r * 1.0, r * 0.8);
+        SV.fill(o, '150;146;128', 1);
+        o.drawEllipse(-14, -22, r * 0.5, r * 0.4);
+        SV.fill(o, '120;118;104', 1);
+        o.drawCircle(18, -6, 12);
+        o.drawCircle(-36, 4, 9);
         break;
       }
       case 'stump':

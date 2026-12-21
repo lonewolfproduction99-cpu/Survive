@@ -38,12 +38,19 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   Area drains them to toasts. `player.wet` 0-100 (`wetTick` in the Area update, `passTime` and travel);
   `chill()` comes off `Body.feltTemp`. Fire fuel goes through `Area.burnFire` (rain multiplier, storms).
   Drawn by `View.drawSky` on the Night layer (screen space).
+- Difficulty knobs (data `Difficulties`, read with `SV.Run.dif(key, def)`): Drain, Animals, ColdOffset,
+  StartKcal, RegrowMul, WeatherBad, CookWindowMul, SickMul, NoticeMul, ExtraAreas, LostChance,
+  LookoutChance. Hard and Iron Man must keep identical numbers (the owner wants both at the maximum).
+- Navigation (src/07_travel): `area.paths` holds the area's options (each with `look` from `Travel.Vague`
+  and the real `hint`); `run.known` is set only by climbing a hill (`t: 'hill'`, `Panels.climb`, panel
+  `lookout`) and `area.scouted` shows real hints in the travel panel. `LostChance` adds a hidden area on
+  a side path.
 - Recipes may have `Tool` (an item flag), `Hours` (time passes) and `Perk` (a profession perk that skips the level).
 
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|ironman|fps>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

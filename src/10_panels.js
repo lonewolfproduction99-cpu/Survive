@@ -81,7 +81,7 @@ SV.Panels = {
     items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
-    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.run.remaining + ' areas to the road', onTap: () => this.openTravel(), color: '60;80;100' });
+    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
     items.push({ tag: 'camp:menu', label: 'Save & quit', sub: this.quitNote(), onTap: () => this.quit() });
     let y = this.grid(box, items, box.y, items.length > 10 ? 88 : 96);
     this.ui.button('camp:forage', 'Forage', box.x, Math.min(box.bottom - 100, y + 6), box.w, 100, () => this.closePanel(), 'panel', 110,
@@ -346,19 +346,61 @@ SV.Panels = {
     this.view.addObj(ob);
     this.openBag(this.bagPage);
   },
+  // ---------- the hilltop: where am I? ----------
+  climb(o) {
+    const T = SV.data.travel || {};
+    const p = SV.run.player;
+    if (SV.Run.darkness() > 0.6) return this.ui.toast('Too dark to see anything from up there. Wait for daylight.', SV.C.bad);
+    if (SV.Weather.fog()) return this.ui.toast('Fog hides everything. Climb again when it clears.', SV.C.bad);
+    if (p.energy < (T.LookoutEnergy || 8) + 2) return this.ui.toast('Too tired to climb. Rest first.', SV.C.bad);
+    const msgs = this.passTime(T.LookoutHours || 0.75);
+    p.energy = Math.max(0, p.energy - (T.LookoutEnergy || 8) * SV.Run.dif('Drain'));
+    for (const m of msgs) this.ui.toast(m, SV.C.bad);
+    if (SV.Body.dead()) return this.die();
+    const first = !this.area.scouted;
+    this.area.scouted = true;
+    SV.Travel.paths(this.area);
+    const run = SV.run;
+    const n = run.remaining;
+    // On the harder difficulties distances are harder to judge.
+    const fuzzy = SV.Run.dif('LostChance', 0) > 0;
+    const text = n <= 1 ? 'The road is just beyond the next ridge!' : fuzzy ? 'The road looks ' + n + ' to ' + (n + 1) + ' areas away' : 'The road looks about ' + n + ' areas away';
+    run.known = { areaNo: run.areaNo, remaining: n, text };
+    if (first) this.xp('navigation', 30);
+    this.openLookout();
+  },
+  openLookout() {
+    const box = this.openPanel('lookout', 'From the hilltop', 900);
+    let y = box.y;
+    const intro = SV.Weather.raining() ? 'Through the rain you can just make out the land around you.' : 'The whole valley spreads out below you.';
+    let t = this.ui.text(intro, box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 20;
+    t = this.ui.text(SV.run.known.text + '.', box.x, y, 30, SV.C.accent, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 24;
+    for (const o of SV.Travel.paths(this.area)) {
+      const road = o.kind === 'toward';
+      this.ui.rect(box.x, y, box.w, 96, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
+      this.ui.text(o.dir + (road ? ' · the road' : ''), box.x + 16, y + 10, 28, road ? SV.C.good : SV.C.text, 'panel', 110);
+      this.ui.text(o.hint + ' · ' + o.hours + ' h', box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
+      y += 106;
+    }
+    this.ui.button('lookout:down', 'Climb down', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
+  },
   // ---------- travel ----------
   openTravel() {
     const box = this.openPanel('travel', 'Travel on', 1000);
-    if (!this.travelOptions) this.travelOptions = SV.Travel.options();
+    this.travelOptions = SV.Travel.paths(this.area);
+    const scouted = !!this.area.scouted;
     const can = SV.Travel.canTravel();
     let y = box.y;
-    this.ui.text(can ? 'Fire, shelter and traps stay here. Take what you can carry.' :
+    this.ui.text(can ? (scouted ? 'You saw the land from the hill. ' : 'You cannot see far from here: find a hill to get your bearings. ') + 'Fire, shelter and traps stay here.' :
       'Your bag is far too heavy to travel (' + SV.util.kg(SV.Run.weight()) + ' kg). Drop something.', box.x, y, 24,
     can ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w, wrap: true });
     y += 90;
     this.travelOptions.forEach((o, i) => {
-      this.ui.button('travel:' + i, o.dir, box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
-        { size: 32, sub: o.hint + ' · ' + o.hours + ' h', disabled: !can, align: 'left' });
+      const road = scouted && o.kind === 'toward';
+      this.ui.button('travel:' + i, o.dir + (road ? ' · the road' : ''), box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
+        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + o.hours + ' h', disabled: !can, align: 'left', color: road ? '60;84;60' : null });
       y += 166;
     });
     this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });

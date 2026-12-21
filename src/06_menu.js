@@ -182,14 +182,14 @@ SV.Menu = class {
   }
   direction() {
     if (!this.options) this.options = SV.Travel.options();
-    this.header('Which way?', 'Pick a direction. One of them leads towards help.');
+    this.header('Which way?', 'One of them leads towards help. From the lake shore you cannot tell which.');
     const W = this.W();
     const bw = Math.min(600, W - 60);
     const bx = (W - bw) / 2;
     let y = 200;
     this.options.forEach((o, i) => {
       this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,
-        { size: 34, sub: o.hint + ' · about ' + o.hours + ' h walk', align: 'left' });
+        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + o.hours + ' h walk', align: 'left' });
       y += 170;
     });
   }

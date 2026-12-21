@@ -25,7 +25,10 @@ SV.Weather = {
     return h[0] + Math.random() * (h[1] - h[0]);
   },
   pickNext(kind) {
-    const next = this.def(kind).Next || { clear: 1 };
+    // Harder difficulties bring more rain, storms and fog.
+    const bad = SV.run ? SV.Run.dif('WeatherBad') : 1;
+    const next = Object.assign({}, this.def(kind).Next || { clear: 1 });
+    for (const k of ['rain', 'storm', 'fog']) if (next[k]) next[k] *= bad;
     const total = Object.values(next).reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
     for (const [k, w] of Object.entries(next)) {

@@ -11,6 +11,7 @@ SV.Run = {
     const B = SV.B();
     const prof = SV.byId(SV.data.professions, setup.profession) || {};
     const map = SV.byId(SV.data.maps, setup.map) || {};
+    const dif = SV.byId(SV.data.difficulties, setup.difficulty) || {};
     const run = {
       v: SV.SAVE_VERSION,
       seed: Math.floor(Math.random() * 1e9),
@@ -19,11 +20,12 @@ SV.Run = {
       profession: setup.profession,
       day: 1,
       hour: B.StartHour || 9,
-      remaining: map.Areas || 6,
+      remaining: (map.Areas || 6) + (dif.ExtraAreas || 0), // hidden: only a lookout shows how far
+      known: null, // {areaNo, remaining} seen from a hilltop in this area
       areaNo: 0,
       skills: {},
       inv: {},
-      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0, wet: 0 },
+      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: dif.StartKcal || B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0, wet: 0 },
       area: null,
       stats: { caught: 0, speared: 0, trapped: 0, crafted: 0, eaten: 0 },
       over: null, // 'dead' or 'rescued'
@@ -43,6 +45,11 @@ SV.Run = {
   },
   profession() {
     return SV.byId(SV.data.professions, SV.run.profession) || {};
+  },
+  // A difficulty setting (multipliers default to 1).
+  dif(key, def) {
+    const v = this.difficulty()[key];
+    return v === undefined ? (def === undefined ? 1 : def) : v;
   },
   perk(name, def) {
     const p = (this.profession().Perks || {})[name];

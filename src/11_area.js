@@ -51,7 +51,8 @@ SV.Area = class {
       player: run && run.player, inv: run && run.inv, day: run && run.day, hour: run && run.hour, remaining: run && run.remaining,
       fire: this.area && this.area.fire, shelter: this.area && this.area.shelter, traps: this.area && this.area.traps,
       rabbits: this.area && this.area.rabbits.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), state: r.state })),
-      tracks: this.area && this.area.tracks.length,
+      tracks: this.area && this.area.tracks.length, known: run && run.known, scouted: this.area && !!this.area.scouted,
+      paths: this.area && this.area.paths, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
       weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
@@ -163,7 +164,7 @@ SV.Area = class {
     }
     for (const o of a.objs) {
       const d = SV.util.dist(p.x, p.y, o.x, o.y);
-      if (d > R + (o.t === 'tree' ? 40 : 0)) continue;
+      if (d > R + (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0)) continue;
       let label = null;
       if (o.t === 'stick') label = 'Pick up stick';
       else if (o.t === 'stone') label = 'Pick up stone';
@@ -172,8 +173,9 @@ SV.Area = class {
       else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
+      else if (o.t === 'hill') label = 'Climb the hill';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
-      if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : 0));
+      if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0));
     }
     if (!best && SV.World.nearWater(a, p.x, p.y)) best = { kind: 'water', label: 'Drink' };
     if (!best && SV.World.inCamp(a, p.x, p.y)) best = { kind: 'camp', label: 'Camp' };
@@ -234,7 +236,7 @@ SV.Area = class {
     }
     if (t.kind === 'obj') {
       const o = t.obj;
-      this.work(o.t === 'tree' ? 1 : 0.3);
+      if (o.t !== 'hill') this.work(o.t === 'tree' ? 1 : 0.3);
       switch (o.t) {
         case 'stick':
         case 'stone':
@@ -255,7 +257,7 @@ SV.Area = class {
         case 'bush': {
           const n = 1 + SV.Run.perk('BerryBonus', 0) + Math.floor(SV.Run.level('foraging') / 15);
           SV.Run.add('berries', n);
-          if (o.berries === o.max) o.regrowAt = SV.now() + (B.BerryRegrowHours || 8);
+          if (o.berries === o.max) o.regrowAt = SV.now() + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
           o.berries--;
           this.view.drawObj(o);
           this.xp('foraging', 5);
@@ -287,6 +289,9 @@ SV.Area = class {
           break;
         case 'carcass':
           this.butcher(o);
+          break;
+        case 'hill':
+          this.climb(o);
           break;
         default:
           break;
@@ -485,7 +490,7 @@ SV.Area = class {
       return;
     }
     // Time runs while foraging and in camp; the bag, crafting and skills pause it.
-    const paused = this.panel === 'bag' || this.panel === 'craft' || this.panel === 'skills' || this.panel === 'travel';
+    const paused = this.panel === 'bag' || this.panel === 'craft' || this.panel === 'skills' || this.panel === 'travel' || this.panel === 'lookout';
     const act = this.move(dt);
     if (!paused) {
       const hours = SV.Run.hoursFor(dt);

@@ -80,6 +80,8 @@ SV.World = {
     place('grass', map.Grass || 24, 14);
     place('mushroom', map.Mushrooms || 10, 9, (r) => ({ red: r.next() < 0.35 }), trees);
     place('burrow', map.Burrows || 3, 16);
+    // Some areas have a hill: climb it to see where you are and which way the road lies.
+    if (R.next() < SV.Run.dif('LookoutChance', 0.5)) place('hill', 1, 105, (r) => ({ solid: true, size: 1 }));
     // A few sticks and stones right outside camp, so the first fire is in reach.
     for (let i = 0; i < 4; i++) {
       const a = R.range(0, Math.PI * 2);
@@ -152,7 +154,7 @@ SV.World = {
     for (const o of area.objs) {
       if (o.t === 'bush' && o.berries < o.max && now >= o.regrowAt) {
         o.berries++;
-        o.regrowAt = now + (B.BerryRegrowHours || 8);
+        o.regrowAt = now + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
         changed.push(o);
       }
     }
@@ -160,7 +162,7 @@ SV.World = {
     if (span >= 1) {
       area.lastStickHour = now;
       const trees = area.objs.filter((o) => o.t === 'tree');
-      const chance = Math.min(1, span / (B.StickDropHours || 10));
+      const chance = Math.min(1, span / ((B.StickDropHours || 10) * SV.Run.dif('RegrowMul')));
       for (const t of trees) {
         if (Math.random() < chance * 0.25) {
           const a = Math.random() * Math.PI * 2;

@@ -63,7 +63,7 @@ SV.Animals = {
   noticeRange(mode) {
     const d = this.def();
     const base = (d.Notice || {})[mode] || 230;
-    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5)) * SV.Weather.noticeMul();
+    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5)) * SV.Weather.noticeMul() * SV.Run.dif('NoticeMul');
   },
   // Real-time update while the player is in the area. events: callbacks for the scene.
   update(area, dt, player, mode, events) {

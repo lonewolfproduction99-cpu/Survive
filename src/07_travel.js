@@ -12,16 +12,42 @@ SV.Travel = {
     const toward = Math.floor(Math.random() * dirs.length);
     const tw = (T.Toward || []).slice().sort(() => Math.random() - 0.5);
     const sd = (T.Side || []).slice().sort(() => Math.random() - 0.5);
+    const vague = (T.Vague || []).slice().sort(() => Math.random() - 0.5);
     const lo = T.MinHours || 2;
     const hi = T.MaxHours || 4;
     // Navigation shortens every walk a little.
     const nav = Math.max(0.6, 1 - SV.Run.level('navigation') * 0.01);
-    return dirs.map((dir, i) => ({
+    const opts = dirs.map((dir, i) => ({
       dir,
       kind: i === toward ? 'toward' : 'side',
-      hint: (i === toward ? tw.pop() : sd.pop()) || '',
+      hint: (i === toward ? tw.pop() : sd.pop()) || '', // what a lookout shows
+      look: vague.pop() || 'Forest', // all you can tell from the ground
       hours: Math.round((lo + Math.random() * (hi - lo)) * nav * 2) / 2,
     }));
+    // With some Navigation you get a hunch about one way. It is often right, not always.
+    const lvl = SV.Run.level('navigation');
+    if (lvl >= (T.HunchLevel || 5)) {
+      const right = Math.random() < Math.min(0.9, (T.HunchBase || 0.4) + lvl * (T.HunchPerLevel || 0.03));
+      const others = opts.map((o, i) => i).filter((i) => i !== toward);
+      opts[right || !others.length ? toward : others[Math.floor(Math.random() * others.length)]].hunch = true;
+    }
+    return opts;
+  },
+  // The ways out of an area, fixed once looked at (saved with the area).
+  paths(area) {
+    if (!area.paths) area.paths = this.options();
+    return area.paths;
+  },
+  // What the player can tell about a way: the real hint once seen from a hill, else only its look.
+  describe(o, scouted) {
+    if (scouted) return (o.kind === 'toward' ? 'The road lies this way. ' : '') + o.hint;
+    return o.look + (o.hunch ? ' · you have a hunch about this way' : '');
+  },
+  // How far the road is, as far as the player knows.
+  knownText() {
+    const k = SV.run.known;
+    if (!k || k.areaNo !== SV.run.areaNo) return 'You do not know the way';
+    return k.text;
   },
   canTravel() {
     const B = SV.B();
@@ -45,6 +71,8 @@ SV.Travel = {
     if (lvl) msgs.push('Navigation is now level ' + lvl + '.');
     run.cameFrom = this.DIRS[(this.DIRS.indexOf(opt.dir) + 2) % 4];
     if (opt.kind === 'toward') run.remaining = Math.max(0, run.remaining - 1);
+    // On the harder difficulties a wrong turn can take you further from the road (you will not know).
+    else if (Math.random() < SV.Run.dif('LostChance', 0)) run.remaining += 1;
     run.areaNo += 1;
     run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
     run.player.x = run.area.cx;

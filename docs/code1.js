@@ -7,7 +7,7 @@ gdjs.AreaCode.GDUiTextObjects1= [];
 gdjs.AreaCode.GDUiTextObjects2= [];
 
 
-gdjs.AreaCode.userFunc0x9310a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x922908 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -193,7 +193,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0x94c948 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9b15c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -208,6 +208,7 @@ SV.Run = {
     const B = SV.B();
     const prof = SV.byId(SV.data.professions, setup.profession) || {};
     const map = SV.byId(SV.data.maps, setup.map) || {};
+    const dif = SV.byId(SV.data.difficulties, setup.difficulty) || {};
     const run = {
       v: SV.SAVE_VERSION,
       seed: Math.floor(Math.random() * 1e9),
@@ -216,11 +217,12 @@ SV.Run = {
       profession: setup.profession,
       day: 1,
       hour: B.StartHour || 9,
-      remaining: map.Areas || 6,
+      remaining: (map.Areas || 6) + (dif.ExtraAreas || 0), // hidden: only a lookout shows how far
+      known: null, // {areaNo, remaining} seen from a hilltop in this area
       areaNo: 0,
       skills: {},
       inv: {},
-      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0, wet: 0 },
+      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: dif.StartKcal || B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0, wet: 0 },
       area: null,
       stats: { caught: 0, speared: 0, trapped: 0, crafted: 0, eaten: 0 },
       over: null, // 'dead' or 'rescued'
@@ -240,6 +242,11 @@ SV.Run = {
   },
   profession() {
     return SV.byId(SV.data.professions, SV.run.profession) || {};
+  },
+  // A difficulty setting (multipliers default to 1).
+  dif(key, def) {
+    const v = this.difficulty()[key];
+    return v === undefined ? (def === undefined ? 1 : def) : v;
   },
   perk(name, def) {
     const p = (this.profession().Perks || {})[name];
@@ -355,7 +362,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0x930ec8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x91b708 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -439,6 +446,8 @@ SV.World = {
     place('grass', map.Grass || 24, 14);
     place('mushroom', map.Mushrooms || 10, 9, (r) => ({ red: r.next() < 0.35 }), trees);
     place('burrow', map.Burrows || 3, 16);
+    // Some areas have a hill: climb it to see where you are and which way the road lies.
+    if (R.next() < SV.Run.dif('LookoutChance', 0.5)) place('hill', 1, 105, (r) => ({ solid: true, size: 1 }));
     // A few sticks and stones right outside camp, so the first fire is in reach.
     for (let i = 0; i < 4; i++) {
       const a = R.range(0, Math.PI * 2);
@@ -511,7 +520,7 @@ SV.World = {
     for (const o of area.objs) {
       if (o.t === 'bush' && o.berries < o.max && now >= o.regrowAt) {
         o.berries++;
-        o.regrowAt = now + (B.BerryRegrowHours || 8);
+        o.regrowAt = now + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
         changed.push(o);
       }
     }
@@ -519,7 +528,7 @@ SV.World = {
     if (span >= 1) {
       area.lastStickHour = now;
       const trees = area.objs.filter((o) => o.t === 'tree');
-      const chance = Math.min(1, span / (B.StickDropHours || 10));
+      const chance = Math.min(1, span / ((B.StickDropHours || 10) * SV.Run.dif('RegrowMul')));
       for (const t of trees) {
         if (Math.random() < chance * 0.25) {
           const a = Math.random() * Math.PI * 2;
@@ -540,7 +549,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0x950e28 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x96c9d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -607,7 +616,7 @@ SV.Animals = {
   noticeRange(mode) {
     const d = this.def();
     const base = (d.Notice || {})[mode] || 230;
-    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5)) * SV.Weather.noticeMul();
+    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5)) * SV.Weather.noticeMul() * SV.Run.dif('NoticeMul');
   },
   // Real-time update while the player is in the area. events: callbacks for the scene.
   update(area, dt, player, mode, events) {
@@ -802,7 +811,7 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0x930cf0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x95bc10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -848,7 +857,7 @@ SV.Deer = {
   noticeRange(mode) {
     const D = this.def();
     const base = (D.Notice || {})[mode] || 390;
-    return Math.max(100, base - SV.Run.level('hunting') * (D.NoticePerHuntLevel || 3)) * SV.Weather.noticeMul();
+    return Math.max(100, base - SV.Run.level('hunting') * (D.NoticePerHuntLevel || 3)) * SV.Weather.noticeMul() * SV.Run.dif('NoticeMul');
   },
   // Real-time update. events: {flee(d), bed(d), blood()}
   update(area, dt, player, mode, events) {
@@ -994,7 +1003,7 @@ SV.Deer = {
 };
 
 };
-gdjs.AreaCode.userFunc0x930b18 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x91b5d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1090,7 +1099,7 @@ SV.Body = {
       p.sick = Math.max(p.sick, it.Poison);
       p.health = Math.max(1, p.health - 12);
       msgs.push('Your stomach cramps. That mushroom was poisonous!');
-    } else if (it.Raw && Math.random() < it.Raw) {
+    } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul')) {
       p.sick = Math.max(p.sick, 4);
       msgs.push('The raw meat makes you sick.');
     }
@@ -1099,7 +1108,7 @@ SV.Body = {
   drink(amount, unsafeChance) {
     const p = SV.run.player;
     p.water = Math.min(100, p.water + amount);
-    if (unsafeChance && Math.random() < unsafeChance) {
+    if (unsafeChance && Math.random() < unsafeChance * SV.Run.dif('SickMul')) {
       p.sick = Math.max(p.sick, 5);
       return 'The water tasted off... you feel sick.';
     }
@@ -1108,7 +1117,7 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0x958890 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x951660 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1137,7 +1146,10 @@ SV.Weather = {
     return h[0] + Math.random() * (h[1] - h[0]);
   },
   pickNext(kind) {
-    const next = this.def(kind).Next || { clear: 1 };
+    // Harder difficulties bring more rain, storms and fog.
+    const bad = SV.run ? SV.Run.dif('WeatherBad') : 1;
+    const next = Object.assign({}, this.def(kind).Next || { clear: 1 });
+    for (const k of ['rain', 'storm', 'fog']) if (next[k]) next[k] *= bad;
     const total = Object.values(next).reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
     for (const [k, w] of Object.entries(next)) {
@@ -1245,7 +1257,7 @@ SV.Weather = {
 };
 
 };
-gdjs.AreaCode.userFunc0x930a48 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x951340 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1428,7 +1440,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x9abb48 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9780a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1614,14 +1626,14 @@ SV.Menu = class {
   }
   direction() {
     if (!this.options) this.options = SV.Travel.options();
-    this.header('Which way?', 'Pick a direction. One of them leads towards help.');
+    this.header('Which way?', 'One of them leads towards help. From the lake shore you cannot tell which.');
     const W = this.W();
     const bw = Math.min(600, W - 60);
     const bx = (W - bw) / 2;
     let y = 200;
     this.options.forEach((o, i) => {
       this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,
-        { size: 34, sub: o.hint + ' · about ' + o.hours + ' h walk', align: 'left' });
+        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + o.hours + ' h walk', align: 'left' });
       y += 170;
     });
   }
@@ -1651,7 +1663,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x97aa68 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x978268 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1667,16 +1679,42 @@ SV.Travel = {
     const toward = Math.floor(Math.random() * dirs.length);
     const tw = (T.Toward || []).slice().sort(() => Math.random() - 0.5);
     const sd = (T.Side || []).slice().sort(() => Math.random() - 0.5);
+    const vague = (T.Vague || []).slice().sort(() => Math.random() - 0.5);
     const lo = T.MinHours || 2;
     const hi = T.MaxHours || 4;
     // Navigation shortens every walk a little.
     const nav = Math.max(0.6, 1 - SV.Run.level('navigation') * 0.01);
-    return dirs.map((dir, i) => ({
+    const opts = dirs.map((dir, i) => ({
       dir,
       kind: i === toward ? 'toward' : 'side',
-      hint: (i === toward ? tw.pop() : sd.pop()) || '',
+      hint: (i === toward ? tw.pop() : sd.pop()) || '', // what a lookout shows
+      look: vague.pop() || 'Forest', // all you can tell from the ground
       hours: Math.round((lo + Math.random() * (hi - lo)) * nav * 2) / 2,
     }));
+    // With some Navigation you get a hunch about one way. It is often right, not always.
+    const lvl = SV.Run.level('navigation');
+    if (lvl >= (T.HunchLevel || 5)) {
+      const right = Math.random() < Math.min(0.9, (T.HunchBase || 0.4) + lvl * (T.HunchPerLevel || 0.03));
+      const others = opts.map((o, i) => i).filter((i) => i !== toward);
+      opts[right || !others.length ? toward : others[Math.floor(Math.random() * others.length)]].hunch = true;
+    }
+    return opts;
+  },
+  // The ways out of an area, fixed once looked at (saved with the area).
+  paths(area) {
+    if (!area.paths) area.paths = this.options();
+    return area.paths;
+  },
+  // What the player can tell about a way: the real hint once seen from a hill, else only its look.
+  describe(o, scouted) {
+    if (scouted) return (o.kind === 'toward' ? 'The road lies this way. ' : '') + o.hint;
+    return o.look + (o.hunch ? ' · you have a hunch about this way' : '');
+  },
+  // How far the road is, as far as the player knows.
+  knownText() {
+    const k = SV.run.known;
+    if (!k || k.areaNo !== SV.run.areaNo) return 'You do not know the way';
+    return k.text;
   },
   canTravel() {
     const B = SV.B();
@@ -1700,6 +1738,8 @@ SV.Travel = {
     if (lvl) msgs.push('Navigation is now level ' + lvl + '.');
     run.cameFrom = this.DIRS[(this.DIRS.indexOf(opt.dir) + 2) % 4];
     if (opt.kind === 'toward') run.remaining = Math.max(0, run.remaining - 1);
+    // On the harder difficulties a wrong turn can take you further from the road (you will not know).
+    else if (Math.random() < SV.Run.dif('LostChance', 0)) run.remaining += 1;
     run.areaNo += 1;
     run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
     run.player.x = run.area.cx;
@@ -1716,7 +1756,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0x94cc10 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9b1c88 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view (placeholder art drawn by code on the world layer) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1834,7 +1874,7 @@ SV.View = class {
   // ---------- area objects ----------
   addObj(ob) {
     if (this.objs[ob.id]) this.objs[ob.id].deleteFromScene();
-    const z = ob.t === 'tree' ? 80 : ob.t === 'rock' ? 30 : 20;
+    const z = ob.t === 'tree' ? 80 : ob.t === 'rock' ? 30 : ob.t === 'hill' ? 15 : 20;
     const o = SV.paint(this.scene, '', ob.x, ob.y, z);
     this.objs[ob.id] = o;
     this.drawObj(ob, o);
@@ -1865,6 +1905,24 @@ SV.View = class {
           SV.fill(o, '210;180;120', 1);
           o.drawCircle(r * 0.6, r * 0.5, 5);
         }
+        break;
+      }
+      case 'hill': {
+        // A rocky hill: wide grassy slopes, a stony top.
+        const r = ob.r || 105;
+        SV.fill(o, '0;0;0', 0.2);
+        o.drawEllipse(14, 18, r * 2.3, r * 1.9);
+        SV.fill(o, '96;116;64', 1);
+        o.drawEllipse(0, 0, r * 2.2, r * 1.8);
+        SV.fill(o, '112;126;74', 1);
+        o.drawEllipse(-6, -8, r * 1.6, r * 1.3);
+        SV.fill(o, '128;124;96', 1);
+        o.drawEllipse(-10, -16, r * 1.0, r * 0.8);
+        SV.fill(o, '150;146;128', 1);
+        o.drawEllipse(-14, -22, r * 0.5, r * 0.4);
+        SV.fill(o, '120;118;104', 1);
+        o.drawCircle(18, -6, 12);
+        o.drawCircle(-36, 4, 9);
         break;
       }
       case 'stump':
@@ -2455,7 +2513,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x957190 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9b1e50 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2630,7 +2688,7 @@ SV.Hud = class {
     wt.setText(sky + air + '°C' + note);
     wt.setColor(wet >= 60 ? SV.C.water : SV.Weather.raining() ? '200;220;240' : SV.C.text);
     // Shrink to fit between the clock and the weight.
-    const room = this.W() - 2 * Math.max(this.clock.getWidth() + 20, 250) - 20;
+    const room = this.W() - 2 * Math.max(this.clock.getWidth(), this.weight.getWidth()) - 70;
     let size = 28;
     wt.setCharacterSize(size);
     while (size > 18 && wt.getWidth() > room) wt.setCharacterSize(--size);
@@ -2656,7 +2714,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x8ee250 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x922808 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2671,7 +2729,7 @@ SV.Cooking = {
   },
   cookWindow() {
     const B = SV.B();
-    return Math.min(1.5, (B.CookWindowBase || 0.6) + SV.Run.level('cooking') * (B.CookWindowPerLevel || 0.03));
+    return Math.min(1.5, (B.CookWindowBase || 0.6) + SV.Run.level('cooking') * (B.CookWindowPerLevel || 0.03)) * SV.Run.dif('CookWindowMul');
   },
   // {need, burnAt, state: raw|done|burnt, frac: 0..1 along the whole bar}
   cookInfo(slot) {
@@ -2921,7 +2979,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.AreaCode.userFunc0x8ee418 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x955378 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3095,7 +3153,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.AreaCode.userFunc0x930940 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x95d1a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3180,7 +3238,7 @@ SV.Panels = {
     items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
-    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.run.remaining + ' areas to the road', onTap: () => this.openTravel(), color: '60;80;100' });
+    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
     items.push({ tag: 'camp:menu', label: 'Save & quit', sub: this.quitNote(), onTap: () => this.quit() });
     let y = this.grid(box, items, box.y, items.length > 10 ? 88 : 96);
     this.ui.button('camp:forage', 'Forage', box.x, Math.min(box.bottom - 100, y + 6), box.w, 100, () => this.closePanel(), 'panel', 110,
@@ -3445,19 +3503,61 @@ SV.Panels = {
     this.view.addObj(ob);
     this.openBag(this.bagPage);
   },
+  // ---------- the hilltop: where am I? ----------
+  climb(o) {
+    const T = SV.data.travel || {};
+    const p = SV.run.player;
+    if (SV.Run.darkness() > 0.6) return this.ui.toast('Too dark to see anything from up there. Wait for daylight.', SV.C.bad);
+    if (SV.Weather.fog()) return this.ui.toast('Fog hides everything. Climb again when it clears.', SV.C.bad);
+    if (p.energy < (T.LookoutEnergy || 8) + 2) return this.ui.toast('Too tired to climb. Rest first.', SV.C.bad);
+    const msgs = this.passTime(T.LookoutHours || 0.75);
+    p.energy = Math.max(0, p.energy - (T.LookoutEnergy || 8) * SV.Run.dif('Drain'));
+    for (const m of msgs) this.ui.toast(m, SV.C.bad);
+    if (SV.Body.dead()) return this.die();
+    const first = !this.area.scouted;
+    this.area.scouted = true;
+    SV.Travel.paths(this.area);
+    const run = SV.run;
+    const n = run.remaining;
+    // On the harder difficulties distances are harder to judge.
+    const fuzzy = SV.Run.dif('LostChance', 0) > 0;
+    const text = n <= 1 ? 'The road is just beyond the next ridge!' : fuzzy ? 'The road looks ' + n + ' to ' + (n + 1) + ' areas away' : 'The road looks about ' + n + ' areas away';
+    run.known = { areaNo: run.areaNo, remaining: n, text };
+    if (first) this.xp('navigation', 30);
+    this.openLookout();
+  },
+  openLookout() {
+    const box = this.openPanel('lookout', 'From the hilltop', 900);
+    let y = box.y;
+    const intro = SV.Weather.raining() ? 'Through the rain you can just make out the land around you.' : 'The whole valley spreads out below you.';
+    let t = this.ui.text(intro, box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 20;
+    t = this.ui.text(SV.run.known.text + '.', box.x, y, 30, SV.C.accent, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 24;
+    for (const o of SV.Travel.paths(this.area)) {
+      const road = o.kind === 'toward';
+      this.ui.rect(box.x, y, box.w, 96, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
+      this.ui.text(o.dir + (road ? ' · the road' : ''), box.x + 16, y + 10, 28, road ? SV.C.good : SV.C.text, 'panel', 110);
+      this.ui.text(o.hint + ' · ' + o.hours + ' h', box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
+      y += 106;
+    }
+    this.ui.button('lookout:down', 'Climb down', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
+  },
   // ---------- travel ----------
   openTravel() {
     const box = this.openPanel('travel', 'Travel on', 1000);
-    if (!this.travelOptions) this.travelOptions = SV.Travel.options();
+    this.travelOptions = SV.Travel.paths(this.area);
+    const scouted = !!this.area.scouted;
     const can = SV.Travel.canTravel();
     let y = box.y;
-    this.ui.text(can ? 'Fire, shelter and traps stay here. Take what you can carry.' :
+    this.ui.text(can ? (scouted ? 'You saw the land from the hill. ' : 'You cannot see far from here: find a hill to get your bearings. ') + 'Fire, shelter and traps stay here.' :
       'Your bag is far too heavy to travel (' + SV.util.kg(SV.Run.weight()) + ' kg). Drop something.', box.x, y, 24,
     can ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w, wrap: true });
     y += 90;
     this.travelOptions.forEach((o, i) => {
-      this.ui.button('travel:' + i, o.dir, box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
-        { size: 32, sub: o.hint + ' · ' + o.hours + ' h', disabled: !can, align: 'left' });
+      const road = scouted && o.kind === 'toward';
+      this.ui.button('travel:' + i, o.dir + (road ? ' · the road' : ''), box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
+        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + o.hours + ' h', disabled: !can, align: 'left', color: road ? '60;84;60' : null });
       y += 166;
     });
     this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
@@ -3518,7 +3618,7 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0x9478d8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9b1bc8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3573,7 +3673,8 @@ SV.Area = class {
       player: run && run.player, inv: run && run.inv, day: run && run.day, hour: run && run.hour, remaining: run && run.remaining,
       fire: this.area && this.area.fire, shelter: this.area && this.area.shelter, traps: this.area && this.area.traps,
       rabbits: this.area && this.area.rabbits.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), state: r.state })),
-      tracks: this.area && this.area.tracks.length,
+      tracks: this.area && this.area.tracks.length, known: run && run.known, scouted: this.area && !!this.area.scouted,
+      paths: this.area && this.area.paths, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
       weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
@@ -3685,7 +3786,7 @@ SV.Area = class {
     }
     for (const o of a.objs) {
       const d = SV.util.dist(p.x, p.y, o.x, o.y);
-      if (d > R + (o.t === 'tree' ? 40 : 0)) continue;
+      if (d > R + (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0)) continue;
       let label = null;
       if (o.t === 'stick') label = 'Pick up stick';
       else if (o.t === 'stone') label = 'Pick up stone';
@@ -3694,8 +3795,9 @@ SV.Area = class {
       else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
+      else if (o.t === 'hill') label = 'Climb the hill';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
-      if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : 0));
+      if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0));
     }
     if (!best && SV.World.nearWater(a, p.x, p.y)) best = { kind: 'water', label: 'Drink' };
     if (!best && SV.World.inCamp(a, p.x, p.y)) best = { kind: 'camp', label: 'Camp' };
@@ -3756,7 +3858,7 @@ SV.Area = class {
     }
     if (t.kind === 'obj') {
       const o = t.obj;
-      this.work(o.t === 'tree' ? 1 : 0.3);
+      if (o.t !== 'hill') this.work(o.t === 'tree' ? 1 : 0.3);
       switch (o.t) {
         case 'stick':
         case 'stone':
@@ -3777,7 +3879,7 @@ SV.Area = class {
         case 'bush': {
           const n = 1 + SV.Run.perk('BerryBonus', 0) + Math.floor(SV.Run.level('foraging') / 15);
           SV.Run.add('berries', n);
-          if (o.berries === o.max) o.regrowAt = SV.now() + (B.BerryRegrowHours || 8);
+          if (o.berries === o.max) o.regrowAt = SV.now() + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
           o.berries--;
           this.view.drawObj(o);
           this.xp('foraging', 5);
@@ -3809,6 +3911,9 @@ SV.Area = class {
           break;
         case 'carcass':
           this.butcher(o);
+          break;
+        case 'hill':
+          this.climb(o);
           break;
         default:
           break;
@@ -4007,7 +4112,7 @@ SV.Area = class {
       return;
     }
     // Time runs while foraging and in camp; the bag, crafting and skills pause it.
-    const paused = this.panel === 'bag' || this.panel === 'craft' || this.panel === 'skills' || this.panel === 'travel';
+    const paused = this.panel === 'bag' || this.panel === 'craft' || this.panel === 'skills' || this.panel === 'travel' || this.panel === 'lookout';
     const act = this.move(dt);
     if (!paused) {
       const hours = SV.Run.hoursFor(dt);
@@ -4104,7 +4209,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking);
 
 };
-gdjs.AreaCode.userFunc0x931278 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x9b20b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -4116,7 +4221,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0x9310a0(runtimeScene);
+gdjs.AreaCode.userFunc0x922908(runtimeScene);
 
 }
 
@@ -4124,7 +4229,7 @@ gdjs.AreaCode.userFunc0x9310a0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x94c948(runtimeScene);
+gdjs.AreaCode.userFunc0x9b15c0(runtimeScene);
 
 }
 
@@ -4132,7 +4237,7 @@ gdjs.AreaCode.userFunc0x94c948(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x930ec8(runtimeScene);
+gdjs.AreaCode.userFunc0x91b708(runtimeScene);
 
 }
 
@@ -4140,7 +4245,7 @@ gdjs.AreaCode.userFunc0x930ec8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x950e28(runtimeScene);
+gdjs.AreaCode.userFunc0x96c9d0(runtimeScene);
 
 }
 
@@ -4148,7 +4253,7 @@ gdjs.AreaCode.userFunc0x950e28(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x930cf0(runtimeScene);
+gdjs.AreaCode.userFunc0x95bc10(runtimeScene);
 
 }
 
@@ -4156,7 +4261,7 @@ gdjs.AreaCode.userFunc0x930cf0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x930b18(runtimeScene);
+gdjs.AreaCode.userFunc0x91b5d8(runtimeScene);
 
 }
 
@@ -4164,7 +4269,7 @@ gdjs.AreaCode.userFunc0x930b18(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x958890(runtimeScene);
+gdjs.AreaCode.userFunc0x951660(runtimeScene);
 
 }
 
@@ -4172,7 +4277,7 @@ gdjs.AreaCode.userFunc0x958890(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x930a48(runtimeScene);
+gdjs.AreaCode.userFunc0x951340(runtimeScene);
 
 }
 
@@ -4180,7 +4285,7 @@ gdjs.AreaCode.userFunc0x930a48(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x9abb48(runtimeScene);
+gdjs.AreaCode.userFunc0x9780a0(runtimeScene);
 
 }
 
@@ -4188,7 +4293,7 @@ gdjs.AreaCode.userFunc0x9abb48(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x97aa68(runtimeScene);
+gdjs.AreaCode.userFunc0x978268(runtimeScene);
 
 }
 
@@ -4196,7 +4301,7 @@ gdjs.AreaCode.userFunc0x97aa68(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x94cc10(runtimeScene);
+gdjs.AreaCode.userFunc0x9b1c88(runtimeScene);
 
 }
 
@@ -4204,7 +4309,7 @@ gdjs.AreaCode.userFunc0x94cc10(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x957190(runtimeScene);
+gdjs.AreaCode.userFunc0x9b1e50(runtimeScene);
 
 }
 
@@ -4212,7 +4317,7 @@ gdjs.AreaCode.userFunc0x957190(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x8ee250(runtimeScene);
+gdjs.AreaCode.userFunc0x922808(runtimeScene);
 
 }
 
@@ -4220,7 +4325,7 @@ gdjs.AreaCode.userFunc0x8ee250(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x8ee418(runtimeScene);
+gdjs.AreaCode.userFunc0x955378(runtimeScene);
 
 }
 
@@ -4228,7 +4333,7 @@ gdjs.AreaCode.userFunc0x8ee418(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x930940(runtimeScene);
+gdjs.AreaCode.userFunc0x95d1a8(runtimeScene);
 
 }
 
@@ -4236,7 +4341,7 @@ gdjs.AreaCode.userFunc0x930940(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x9478d8(runtimeScene);
+gdjs.AreaCode.userFunc0x9b1bc8(runtimeScene);
 
 }
 
@@ -4244,12 +4349,12 @@ gdjs.AreaCode.userFunc0x9478d8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x931278(runtimeScene);
+gdjs.AreaCode.userFunc0x9b20b8(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0x8ee540 = function GDJSInlineCode(runtimeScene) {
+};gdjs.AreaCode.userFunc0x9b1760 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -4275,7 +4380,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0x8ee540(runtimeScene);
+gdjs.AreaCode.userFunc0x9b1760(runtimeScene);
 
 }
 

@@ -54,6 +54,15 @@ labelled as a prototype on the title screen.
 - **Skills:** 13 skills, levels 1-50 from experience (Foraging, Woodcutting, Firecraft, Building,
   Toolmaking, Tracking, Hunting, Trapping, Cooking, Navigation train now).
 - **Carry weight** and **travel** between areas; one path in each choice leads towards the road.
+- **Getting lost:** you do not know where you are. The paths only say what you can see ("Along a
+  stream", "The ground falls away"); some areas have a hill. Climb it in clear weather (not in fog or
+  the dark, and it costs energy and time) to see the whole valley: which way the road is and roughly how
+  many areas away. From Navigation 5 you also get a hunch about which path is right. On Hard and Iron
+  Man, side paths can lead you astray (an extra area), and the hilltop estimate is vaguer.
+- **Difficulty:** Normal is meant to be fair but tough. Hard and Iron Man share the same harshest
+  numbers: faster hunger and thirst, 5°C colder, fewer animals that notice you sooner, slower regrowth,
+  more bad weather, a narrower cooking window, more sickness, a longer way to the road, fewer hills and
+  more getting lost. They differ only in saving.
 - **Saving:** Normal saves on entering camp; Hard only when you sleep; Iron Man saves by itself and
   deletes the run when you die.
 
@@ -71,7 +80,7 @@ labelled as a prototype on the title screen.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|ironman|fps>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

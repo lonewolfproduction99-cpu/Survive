@@ -86,12 +86,18 @@
   "DeerRespawnHours": 30
  },
  "Difficulties": [
-  {"Id": "normal", "Name": "Normal", "Drain": 1, "Animals": 1, "ColdOffset": 0, "Save": "camp", "Permadeath": false,
-   "Desc": "Stats drain at the normal rate. The game saves whenever you enter camp; dying takes you back to that save."},
-  {"Id": "hard", "Name": "Hard", "Drain": 1.3, "Animals": 0.7, "ColdOffset": -4, "Save": "sleep", "Permadeath": false,
-   "Desc": "Faster drain, colder nights, fewer animals. The game saves only when you sleep."},
-  {"Id": "ironman", "Name": "Iron Man", "Drain": 1.3, "Animals": 0.7, "ColdOffset": -4, "Save": "auto", "Permadeath": true,
-   "Desc": "As Hard, with one life. The game saves by itself and the run is deleted when you die."}
+  {"Id": "normal", "Name": "Normal", "Drain": 1.1, "Animals": 1, "ColdOffset": -1, "StartKcal": 2400, "RegrowMul": 1.2,
+   "WeatherBad": 1.2, "CookWindowMul": 1, "SickMul": 1, "NoticeMul": 1, "ExtraAreas": 0, "LostChance": 0, "LookoutChance": 0.6,
+   "Save": "camp", "Permadeath": false,
+   "Desc": "Fair but tough: you will go hungry and get lost without care. The game saves whenever you enter camp; dying takes you back to that save."},
+  {"Id": "hard", "Name": "Hard", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7,
+   "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 2, "LostChance": 0.35, "LookoutChance": 0.4,
+   "Save": "sleep", "Permadeath": false,
+   "Desc": "As hard as it gets: fast hunger and thirst, cold nights, more storms, scarce and wary animals, a longer way out, and wrong turns can lead you further away. Saves only when you sleep."},
+  {"Id": "ironman", "Name": "Iron Man", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7,
+   "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 2, "LostChance": 0.35, "LookoutChance": 0.4,
+   "Save": "auto", "Permadeath": true,
+   "Desc": "Hard, with one life. The game saves by itself and the run is deleted when you die."}
  ],
  "Maps": [
   {"Id": "pinelake", "Name": "Pine Lake", "Playable": true, "Areas": 6,
@@ -241,6 +247,12 @@
   "TravelWet": 80
  },
  "Travel": {
+  "Vague": ["Dense forest", "The ground rises", "The ground falls away", "Along a stream", "Through tall grass", "Between rocky ridges", "Thin birch woods", "Boggy ground"],
+  "HunchLevel": 5,
+  "HunchBase": 0.4,
+  "HunchPerLevel": 0.03,
+  "LookoutHours": 0.75,
+  "LookoutEnergy": 8,
   "Toward": ["A faint trail with old boot prints", "You hear an engine far away", "A rusty trail marker on a pine", "The valley opens towards distant power lines"],
   "Side": ["Thick berry bushes along a stream", "A rocky slope with good stone", "A quiet meadow full of rabbit runs", "Dense pines and plenty of firewood"],
   "MinHours": 2,

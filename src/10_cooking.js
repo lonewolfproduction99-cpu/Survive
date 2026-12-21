@@ -11,7 +11,7 @@ SV.Cooking = {
   },
   cookWindow() {
     const B = SV.B();
-    return Math.min(1.5, (B.CookWindowBase || 0.6) + SV.Run.level('cooking') * (B.CookWindowPerLevel || 0.03));
+    return Math.min(1.5, (B.CookWindowBase || 0.6) + SV.Run.level('cooking') * (B.CookWindowPerLevel || 0.03)) * SV.Run.dif('CookWindowMul');
   },
   // {need, burnAt, state: raw|done|burnt, frac: 0..1 along the whole bar}
   cookInfo(slot) {

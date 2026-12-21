@@ -92,7 +92,7 @@ SV.Body = {
       p.sick = Math.max(p.sick, it.Poison);
       p.health = Math.max(1, p.health - 12);
       msgs.push('Your stomach cramps. That mushroom was poisonous!');
-    } else if (it.Raw && Math.random() < it.Raw) {
+    } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul')) {
       p.sick = Math.max(p.sick, 4);
       msgs.push('The raw meat makes you sick.');
     }
@@ -101,7 +101,7 @@ SV.Body = {
   drink(amount, unsafeChance) {
     const p = SV.run.player;
     p.water = Math.min(100, p.water + amount);
-    if (unsafeChance && Math.random() < unsafeChance) {
+    if (unsafeChance && Math.random() < unsafeChance * SV.Run.dif('SickMul')) {
       p.sick = Math.max(p.sick, 5);
       return 'The water tasted off... you feel sick.';
     }
