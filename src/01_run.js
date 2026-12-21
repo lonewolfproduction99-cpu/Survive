@@ -1,0 +1,157 @@
+// ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// SV.run is the single source of truth. Everything the Area scene shows is rebuilt from it, so a
+// saved run (localStorage key survive.run) restores the whole game.
+SV.SAVE_KEY = 'survive.run';
+SV.SAVE_VERSION = 1;
+
+SV.Run = {
+  // A new run from the menu picks: {difficulty, map, profession, extras: [{Item, Qty}]}
+  create(setup) {
+    const B = SV.B();
+    const prof = SV.byId(SV.data.professions, setup.profession) || {};
+    const map = SV.byId(SV.data.maps, setup.map) || {};
+    const run = {
+      v: SV.SAVE_VERSION,
+      seed: Math.floor(Math.random() * 1e9),
+      difficulty: setup.difficulty,
+      map: setup.map,
+      profession: setup.profession,
+      day: 1,
+      hour: B.StartHour || 9,
+      remaining: map.Areas || 6,
+      areaNo: 0,
+      skills: {},
+      inv: {},
+      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0 },
+      area: null,
+      stats: { caught: 0, speared: 0, trapped: 0, crafted: 0, eaten: 0 },
+      over: null, // 'dead' or 'rescued'
+    };
+    SV.run = run;
+    for (const s of SV.data.skills) run.skills[s.Id] = 0;
+    for (const [id, lvl] of Object.entries(prof.Skills || {})) run.skills[id] = this.xpFor(lvl);
+    for (const k of prof.Kit || []) this.add(k.Item, k.Qty);
+    for (const e of setup.extras || []) this.add(e.Item, e.Qty);
+    return run;
+  },
+  difficulty() {
+    return SV.byId(SV.data.difficulties, SV.run.difficulty) || SV.data.difficulties[0];
+  },
+  map() {
+    return SV.byId(SV.data.maps, SV.run.map) || SV.data.maps[0];
+  },
+  profession() {
+    return SV.byId(SV.data.professions, SV.run.profession) || {};
+  },
+  perk(name, def) {
+    const p = (this.profession().Perks || {})[name];
+    return p === undefined ? def : p;
+  },
+
+  // ----- Skills: levels from experience, RuneScape style -----
+  xpFor(level) {
+    const B = SV.B();
+    const g = B.XpGrowth || 1.1;
+    return Math.round((B.XpBase || 40) * ((Math.pow(g, level - 1) - 1) / (g - 1)));
+  },
+  level(id) {
+    const xp = SV.run.skills[id] || 0;
+    const max = SV.B().MaxSkillLevel || 50;
+    let l = 1;
+    while (l < max && xp >= this.xpFor(l + 1)) l++;
+    return l;
+  },
+  // Adds experience; returns the new level when the skill levelled up.
+  addXp(id, n) {
+    const before = this.level(id);
+    SV.run.skills[id] = (SV.run.skills[id] || 0) + n;
+    const after = this.level(id);
+    return after > before ? after : 0;
+  },
+
+  // ----- The bag -----
+  count(id) {
+    return SV.run.inv[id] || 0;
+  },
+  has(needs) {
+    return Object.entries(needs || {}).every(([id, n]) => this.count(id) >= n);
+  },
+  add(id, n) {
+    SV.run.inv[id] = (SV.run.inv[id] || 0) + (n === undefined ? 1 : n);
+  },
+  remove(id, n) {
+    n = n === undefined ? 1 : n;
+    SV.run.inv[id] = Math.max(0, (SV.run.inv[id] || 0) - n);
+    if (!SV.run.inv[id]) delete SV.run.inv[id];
+  },
+  spend(needs) {
+    for (const [id, n] of Object.entries(needs || {})) this.remove(id, n);
+  },
+  weight() {
+    let w = 0;
+    for (const [id, n] of Object.entries(SV.run.inv)) w += (SV.item(id).Kg || 0) * n;
+    return w;
+  },
+  carryLimit() {
+    let c = SV.B().CarryBase || 15;
+    for (const id of Object.keys(SV.run.inv)) c += SV.item(id).Carry || 0;
+    return c;
+  },
+  hasFlag(flag) {
+    return Object.keys(SV.run.inv).some((id) => SV.item(id)[flag]);
+  },
+
+  // ----- Time -----
+  // Real seconds -> in-game hours (a whole day lasts Balance.DayMinutes real minutes).
+  hoursFor(seconds) {
+    return (seconds * 24) / ((SV.B().DayMinutes || 10) * 60);
+  },
+  advance(hours) {
+    const r = SV.run;
+    r.hour += hours;
+    while (r.hour >= 24) {
+      r.hour -= 24;
+      r.day += 1;
+    }
+  },
+  isNight() {
+    const B = SV.B();
+    const h = SV.run.hour;
+    return h >= B.DuskHour || h < B.DawnHour;
+  },
+  // 0 at full day, 1 at deep night, with an hour of dusk and dawn
+  darkness() {
+    const B = SV.B();
+    const h = SV.run.hour;
+    if (h >= B.DawnHour + 1 && h < B.DuskHour - 1) return 0;
+    if (h >= B.DuskHour - 1 && h < B.DuskHour + 1) return (h - (B.DuskHour - 1)) / 2;
+    if (h >= B.DawnHour - 1 && h < B.DawnHour + 1) return 1 - (h - (B.DawnHour - 1)) / 2;
+    return 1;
+  },
+  // The air temperature now (°C), from the map's day and night temperatures.
+  airTemp() {
+    const m = this.map();
+    const d = this.darkness();
+    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0);
+  },
+
+  // ----- Saving -----
+  save() {
+    if (!SV.run || SV.run.over) return;
+    SV.Store.set(SV.SAVE_KEY, JSON.stringify(SV.run));
+    SV.run.savedAt = SV.run.day * 24 + SV.run.hour;
+  },
+  load() {
+    try {
+      const r = JSON.parse(SV.Store.get(SV.SAVE_KEY) || 'null');
+      if (r && r.v === SV.SAVE_VERSION && !r.over) return r;
+    } catch (e) {
+      // a broken save is ignored
+    }
+    return null;
+  },
+  clear() {
+    SV.Store.remove(SV.SAVE_KEY);
+  },
+};

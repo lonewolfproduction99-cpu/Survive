@@ -1,0 +1,41 @@
+# Survive: notes for Claude sessions
+
+Top-down wilderness survival for phones held upright, GDevelop 5. Design: the owner's claude.ai doc
+"Wilderness survival game: design". Built the same way as the owner's Last Knight: Depths (RetroKnight repo).
+
+## Architecture
+
+- `game/Survive.json` is **generated** by `python3 tools/build_project.py` from `data/game_data.json`
+  (global variables) and `src/*.js` (external events `Systems`, sorted order). `MyEvents` is the owner's and
+  is preserved. The build refuses to overwrite editor edits (`game/.build_stamp.json`): run
+  `tools/sync_from_gdevelop.py --check`, review, then sync.
+- Each `src/*.js` runs as its own function: every file starts with `const SV = (gdjs.Survive = gdjs.Survive || {});`.
+- Scenes: `Menu` (`SV.Menu`, src/06) and `Area` (`SV.Area`, src/11 plus `SV.Panels` from src/10). Each scene
+  has only two objects, `Shape` (shape painter) and `UiText`. All art is drawn by code and is placeholder.
+  Shape painter antialiasing must stay "none" (its FXAA filter per object cost 4x the frame rate).
+  Shape painters have no opacity: use `SV.alpha(o, a)`.
+- `SV.run` is the single source of truth (setup, clock, skills XP, bag, player stats, the current area as
+  data). Saved as JSON in localStorage `survive.run`. The Area scene rebuilds everything from it.
+- Layers in Area: `""` world (camera follows), `Night` (darkness, a torus hole around a lit fire), `UI`.
+- Input: `SV.Input.poll` tracks every finger (ids from 2; id 1 is the mouse, ignored near touches).
+  Left side starts the joystick, the `action` hit is the action button (hold with a spear = aim).
+  `SV.Input.hold(ms)` drops new touches (used when a panel changes under a tapping finger).
+- Time: `Balance.DayMinutes` real minutes per day; `SV.Run.hoursFor(dt)`. Bag, craft, skills and travel
+  panels pause time; camp and the fire plow do not.
+- Rabbits (src/03): trails between burrow and favourite bushes; tracks every `TrackSpacing`; snares catch on
+  contact; `offline()` handles sleep (catch chance from fresh tracks under the snare).
+
+## Testing
+
+- GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
+- `node tools/test/play.js docs <out> <smoke|loop|systems|ironman|fps>`. Taps and the joystick use CDP
+  touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
+  driven through `game.rub()`; the chase in `systems` can miss on a slow run.
+- Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.
+
+## Rules (same as the owner's other game)
+
+- No generative AI in shipped art or sound. Placeholders must say so in the game.
+- Commit messages end with the Co-Authored-By / Claude-Session lines.
+- Never claim an untested feature works.
+- Link build for claude.ai: `python3 tools/publish/make_link_build.py <dir>`, publish every file in `<dir>/build`.

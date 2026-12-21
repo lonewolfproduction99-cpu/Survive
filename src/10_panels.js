@@ -1,0 +1,403 @@
+// ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Mixed into SV.Area (src/11_area.js). Only one panel is open at a time (this.panel).
+SV.Panels = {
+  closePanel() {
+    this.ui.clear('panel');
+    this.panel = null;
+  },
+  // A panel box filling most of the screen; returns {x, y (content top), w, bottom}.
+  openPanel(name, title, h) {
+    this.closePanel();
+    this.panel = name;
+    const W = this.ui.W();
+    const H = this.ui.H();
+    this.ui.blocker('panel', 100, 0.45);
+    const w = Math.min(680, W - 32);
+    const x = (W - w) / 2;
+    h = Math.min(h || H - 220, H - 200);
+    const y = Math.max(300, (H - h) / 2 + 60);
+    h = Math.min(h, H - y - 20);
+    const top = this.ui.panel('panel', title, x, y, w, h, 101);
+    return { x: x + 20, y: top, w: w - 40, bottom: y + h - 20, px: x, pw: w };
+  },
+  // Buttons in a two-column grid. items: [{tag, label, sub, onTap, disabled, color}]
+  grid(box, items, y, rowH) {
+    rowH = rowH || 100;
+    const gap = 12;
+    const cw = (box.w - gap) / 2;
+    items.forEach((it, i) => {
+      const cx = box.x + (i % 2) * (cw + gap);
+      const cy = y + Math.floor(i / 2) * (rowH + gap);
+      this.ui.button(it.tag, it.label, cx, cy, cw, rowH, it.onTap, 'panel', 110,
+        { size: 26, sub: it.sub, disabled: it.disabled, color: it.color });
+    });
+    return y + Math.ceil(items.length / 2) * (rowH + gap);
+  },
+  needsText(needs) {
+    return Object.entries(needs || {}).map(([id, n]) => SV.Run.count(id) + '/' + n + ' ' + SV.item(id).Name.toLowerCase()).join(', ');
+  },
+  shelterNeeds() {
+    const base = (SV.data.camp.Shelter || {}).Needs || {};
+    const off = SV.Run.perk('ShelterDiscount', 0);
+    const out = {};
+    for (const [k, v] of Object.entries(base)) out[k] = Math.max(1, Math.round(v * (1 - off)));
+    return out;
+  },
+  // ---------- camp ----------
+  openCamp() {
+    const a = this.area;
+    const C = SV.data.camp;
+    const B = SV.B();
+    const box = this.openPanel('camp', 'Camp', 860);
+    const fire = a.fire;
+    const items = [];
+    if (!fire.built) {
+      const n = (C.Fire || {}).Needs || {};
+      items.push({ tag: 'camp:buildfire', label: 'Build fire pit', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildFire() });
+    } else if (!fire.lit) {
+      const m = SV.Run.count('matches');
+      items.push({ tag: 'camp:light', label: 'Light fire', sub: m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)', onTap: () => this.lightFire(), color: '110;70;34' });
+    } else {
+      items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h more · have ' + SV.Run.count('stick'),
+        disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
+    }
+    if (fire.lit && SV.Run.count('log')) {
+      items.push({ tag: 'camp:addlog', label: 'Add a log', sub: '+' + (B.FireLogHours || 4) + ' h · have ' + SV.Run.count('log'),
+        disabled: fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('log') });
+    }
+    if (!a.shelter) {
+      const n = this.shelterNeeds();
+      items.push({ tag: 'camp:shelter', label: 'Build lean-to', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildShelter() });
+    }
+    const cookable = Object.keys(SV.run.inv).filter((id) => SV.item(id).Cooks || SV.item(id).Boils);
+    items.push({ tag: 'camp:cook', label: 'Cook / boil', sub: fire.lit ? (cookable.length ? cookable.map((id) => SV.item(id).Name).join(', ') : 'Nothing to cook') : 'Needs a lit fire',
+      disabled: !fire.lit || !cookable.length, onTap: () => this.cookAll() });
+    items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
+    items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
+    const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
+    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: canSleep ? 'Until morning' : 'Only at night or when tired', disabled: !canSleep,
+      onTap: () => this.sleep(null, true) });
+    items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
+    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.run.remaining + ' areas to the road', onTap: () => this.openTravel(), color: '60;80;100' });
+    items.push({ tag: 'camp:menu', label: 'Save & quit', sub: this.quitNote(), onTap: () => this.quit() });
+    let y = this.grid(box, items, box.y, 96);
+    this.ui.button('camp:forage', 'Forage', box.x, Math.min(box.bottom - 100, y + 6), box.w, 100, () => this.closePanel(), 'panel', 110,
+      { size: 36, color: '90;110;50', sub: 'Leave camp to gather and hunt' });
+  },
+  quitNote() {
+    const s = SV.Run.difficulty().Save;
+    if (s === 'sleep') return 'Keeps your last sleep';
+    return 'Saves now';
+  },
+  quit() {
+    const s = SV.Run.difficulty().Save;
+    if (s !== 'sleep') SV.Run.save();
+    this.leaving = true;
+    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+  },
+  buildFire() {
+    const C = SV.data.camp.Fire || {};
+    if (!SV.Run.has(C.Needs)) return;
+    SV.Run.spend(C.Needs);
+    this.area.fire.built = true;
+    this.work(2);
+    this.view.drawCamp();
+    this.ui.toast('Fire pit ready. Now light it.', SV.C.good);
+    this.openCamp();
+  },
+  lightFire() {
+    if (SV.Run.count('matches')) {
+      SV.Run.remove('matches');
+      this.fireLit(true);
+      return;
+    }
+    this.openFirePlow();
+  },
+  fireLit(match) {
+    const B = SV.B();
+    const f = this.area.fire;
+    f.lit = true;
+    f.fuel = Math.max(f.fuel, (B.FireStickHours || 0.75) * 3);
+    this.xp('firecraft', (SV.data.camp.Fire || {}).Xp || 20);
+    this.ui.toast(match ? 'The match catches. Your fire is burning.' : 'Smoke, then a flame! Your fire is burning.', SV.C.good);
+    this.view.drawCamp();
+    this.openCamp();
+  },
+  addFuel(id) {
+    const B = SV.B();
+    if (!SV.Run.count(id)) return;
+    SV.Run.remove(id);
+    const f = this.area.fire;
+    f.fuel = Math.min(B.FireMaxHours || 10, f.fuel + (id === 'log' ? B.FireLogHours || 4 : B.FireStickHours || 0.75));
+    this.openCamp();
+  },
+  buildShelter() {
+    const n = this.shelterNeeds();
+    if (!SV.Run.has(n)) return;
+    SV.Run.spend(n);
+    this.area.shelter = true;
+    this.work(6);
+    this.xp('building', (SV.data.camp.Shelter || {}).Xp || 40);
+    this.view.drawCamp();
+    this.ui.toast('Your lean-to keeps off the wind (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
+    this.openCamp();
+  },
+  cookAll() {
+    const C = SV.data.camp;
+    const done = [];
+    for (const id of Object.keys(SV.run.inv)) {
+      const it = SV.item(id);
+      const to = it.Cooks || it.Boils;
+      if (!to) continue;
+      const n = SV.Run.count(id);
+      SV.Run.remove(id, n);
+      SV.Run.add(to, n);
+      done.push(n + ' ' + SV.item(to).Name.toLowerCase());
+      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) * n);
+    }
+    this.passTime(0.5 * done.length);
+    this.ui.toast('Ready: ' + done.join(', '), SV.C.good);
+    this.openCamp();
+  },
+  // ---------- fire plow: rub fast enough to make an ember ----------
+  openFirePlow() {
+    const B = SV.B();
+    const box = this.openPanel('fireplow', 'Fire plow', 700);
+    this.plow = { heat: 0, time: B.FirePlowSeconds || 12, box };
+    this.ui.text('Tap Rub! as fast as you can. Keep the heat up until the ember glows.', box.x, box.y, 26, SV.C.text, 'panel', 110,
+      { w: box.w, wrap: true });
+    this.ui.rect(box.x, box.y + 110, box.w, 50, '0;0;0', 0.6, 'panel', 105, 10);
+    this.plowFill = SV.paint(this.scene, 'UI', box.x + 4, box.y + 114, 106, (o) => {
+      SV.fill(o, '240;120;40', 1);
+      o.drawRectangle(0, 0, 100, 42);
+    });
+    this.ui.add(this.plowFill, 'panel');
+    this.plowText = this.ui.text('', box.x, box.y + 180, 26, SV.C.quiet, 'panel', 110);
+    this.ui.button('plow:rub', 'Rub!', box.x + box.w / 2 - 150, box.y + 240, 300, 200, () => this.rub(), 'panel', 110,
+      { size: 48, color: '130;80;36' });
+    this.ui.button('plow:stop', 'Give up', box.x + box.w / 2 - 110, box.y + 470, 220, 80, () => this.openCamp(), 'panel', 110, { size: 26 });
+    this.updatePlow(0);
+  },
+  rub() {
+    const B = SV.B();
+    if (!this.plow) return;
+    this.plow.heat += (B.FirePlowHeatPerTap || 7) + SV.Run.level('firecraft') * (B.FirePlowHeatPerLevel || 0.35);
+    this.work(0.25);
+  },
+  updatePlow(dt) {
+    const B = SV.B();
+    const pl = this.plow;
+    if (!pl || this.panel !== 'fireplow') return;
+    pl.time -= dt;
+    pl.heat = Math.max(0, pl.heat - (B.FirePlowCoolPerSec || 22) * dt * (SV.run.player.energy < 20 ? 1.4 : 1));
+    this.plowFill.setScaleX(Math.max(0.001, (Math.min(100, pl.heat) / 100) * ((pl.box.w - 8) / 100)));
+    this.plowText.setText('Heat ' + Math.round(Math.min(100, pl.heat)) + '%   ·   ' + Math.max(0, Math.ceil(pl.time)) + ' s');
+    if (pl.heat >= 100 || pl.time <= 0) SV.Input.hold(700); // fingers still tapping Rub!
+    if (pl.heat >= 100) {
+      this.plow = null;
+      this.fireLit(false);
+    } else if (pl.time <= 0) {
+      this.plow = null;
+      this.xp('firecraft', 4);
+      this.ui.toast('The ember died. Rest a moment and try again.', SV.C.bad);
+      this.openCamp();
+    }
+  },
+  // ---------- crafting ----------
+  openCraft() {
+    const box = this.openPanel('craft', 'Craft', 1000);
+    let y = box.y;
+    for (const r of SV.data.recipes) {
+      const lvl = SV.Run.level(r.Skill);
+      const known = lvl >= (r.Level || 1);
+      const can = known && SV.Run.has(r.Needs);
+      const skill = (SV.byId(SV.data.skills, r.Skill) || {}).Name || r.Skill;
+      const sub = known ? this.needsText(r.Needs) : 'Needs ' + skill + ' level ' + r.Level;
+      this.ui.button('craft:' + r.Id, SV.item(r.Makes).Name + (r.Qty > 1 ? ' ×' + r.Qty : ''), box.x, y, box.w, 104, () => this.craft(r), 'panel', 110,
+        { size: 30, sub, disabled: !can, align: 'left' });
+      y += 116;
+    }
+    this.ui.button('craft:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  craft(r) {
+    if (!SV.Run.has(r.Needs)) return;
+    SV.Run.spend(r.Needs);
+    SV.Run.add(r.Makes, r.Qty || 1);
+    SV.run.stats.crafted++;
+    this.work(1);
+    this.xp(r.Skill, r.Xp || 10);
+    this.ui.toast('Made: ' + SV.item(r.Makes).Name, SV.C.good);
+    this.openCraft();
+  },
+  // ---------- skills ----------
+  openSkills() {
+    const box = this.openPanel('skills', 'Skills', 1020);
+    let y = box.y;
+    for (const s of SV.data.skills) {
+      const lvl = SV.Run.level(s.Id);
+      const xp = SV.run.skills[s.Id] || 0;
+      const a = SV.Run.xpFor(lvl);
+      const b = SV.Run.xpFor(lvl + 1);
+      const frac = b > a ? (xp - a) / (b - a) : 1;
+      this.ui.text(s.Name, box.x, y, 26, SV.C.text, 'panel', 110);
+      this.ui.text('Lv ' + lvl, box.x + box.w * 0.42, y, 26, SV.C.accent, 'panel', 110);
+      this.ui.rect(box.x + box.w * 0.6, y + 6, box.w * 0.4, 20, '0;0;0', 0.6, 'panel', 105, 6);
+      this.ui.rect(box.x + box.w * 0.6 + 2, y + 8, Math.max(2, (box.w * 0.4 - 4) * frac), 16, '120;180;90', 1, 'panel', 106, 5);
+      y += 56;
+    }
+    this.ui.button('skills:back', 'Back', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  // ---------- bag ----------
+  openBag(page) {
+    this.bagPage = page || 0;
+    const inCamp = SV.World.inCamp(this.area, SV.run.player.x, SV.run.player.y);
+    const box = this.openPanel('bag', 'Bag  ' + SV.util.kg(SV.Run.weight()) + ' / ' + SV.Run.carryLimit() + ' kg', 1060);
+    const ids = Object.keys(SV.run.inv).sort((a, b) => SV.item(a).Name.localeCompare(SV.item(b).Name));
+    const per = 6;
+    const pages = Math.max(1, Math.ceil(ids.length / per));
+    this.bagPage = Math.min(this.bagPage, pages - 1);
+    let y = box.y;
+    if (!ids.length) this.ui.text('Your bag is empty.', box.x, y, 28, SV.C.quiet, 'panel', 110);
+    const knows = SV.Run.perk('KnowsPlants', false) || SV.Run.level('foraging') >= 15;
+    for (const id of ids.slice(this.bagPage * per, this.bagPage * per + per)) {
+      const it = SV.item(id);
+      const n = SV.Run.count(id);
+      this.ui.rect(box.x, y, box.w, 88, SV.C.panel2, 0.9, 'panel', 104, 10);
+      this.ui.add(SV.paint(this.scene, 'UI', box.x + 30, y + 44, 106, (o) => {
+        SV.fill(o, it.Color || '200;200;200', 1);
+        o.drawCircle(0, 0, 16);
+      }), 'panel');
+      let name = it.Name + (n > 1 ? '  ×' + n : '');
+      if (knows && it.Poison) name += ' (poisonous)';
+      this.ui.text(name, box.x + 58, y + 10, 26, SV.C.text, 'panel', 110, { w: box.w * 0.5 });
+      const info = [SV.util.kg((it.Kg || 0) * n) + ' kg'];
+      if (it.Kcal) info.push(it.Kcal + ' kcal');
+      this.ui.text(info.join(' · '), box.x + 58, y + 50, 20, SV.C.quiet, 'panel', 110);
+      const acts = [];
+      if (it.Kcal) acts.push(['Eat', () => this.eat(id)]);
+      if (it.Drink) acts.push(['Drink', () => this.drinkBottle(id)]);
+      if (it.Trap && !inCamp) acts.push(['Set here', () => this.setSnare(id)]);
+      acts.push(['Drop', () => this.drop(id)]);
+      let bx = box.x + box.w;
+      for (const [label, fn] of acts.reverse()) {
+        const bw = label.length > 5 ? 128 : 96;
+        bx -= bw + 8;
+        this.ui.button('bag:' + label.toLowerCase().replace(' ', '') + ':' + id, label, bx, y + 12, bw, 64, fn, 'panel', 110, { size: 22 });
+      }
+      y += 98;
+    }
+    if (pages > 1) {
+      this.ui.button('bag:prev', '<', box.x, box.bottom - 180, 120, 76, () => this.openBag(this.bagPage - 1), 'panel', 110, { disabled: this.bagPage === 0 });
+      this.ui.text((this.bagPage + 1) + ' / ' + pages, box.x + box.w / 2 - 30, box.bottom - 160, 26, SV.C.quiet, 'panel', 110);
+      this.ui.button('bag:next', '>', box.x + box.w - 120, box.bottom - 180, 120, 76, () => this.openBag(this.bagPage + 1), 'panel', 110, { disabled: this.bagPage >= pages - 1 });
+    }
+    this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
+  },
+  eat(id) {
+    for (const m of SV.Body.eat(id)) this.ui.toast(m, m.startsWith('+') ? SV.C.good : SV.C.bad);
+    this.openBag(this.bagPage);
+  },
+  drinkBottle(id) {
+    const it = SV.item(id);
+    SV.Run.remove(id);
+    SV.Run.add(it.Empties || 'bottle_empty');
+    const m = SV.Body.drink(it.Drink || 40, it.Unsafe ? 1 - (SV.Run.map().CreekSafe || 0.85) : 0);
+    this.ui.toast(m || 'Water +' + (it.Drink || 40) + '%', m ? SV.C.bad : SV.C.good);
+    this.openBag(this.bagPage);
+  },
+  setSnare(id) {
+    const p = SV.run.player;
+    if (SV.World.inWater(this.area, p.x, p.y)) {
+      this.ui.toast('Not in the water.', SV.C.bad);
+      return;
+    }
+    SV.Run.remove(id);
+    const x = p.x + Math.cos(p.facing) * 30;
+    const y = p.y + Math.sin(p.facing) * 30;
+    this.area.traps.push({ x: Math.round(x), y: Math.round(y), state: 'set', t: SV.now() });
+    this.view.drawTraps();
+    const fresh = this.area.tracks.filter((k) => SV.util.dist(k.x, k.y, x, y) < 60 && SV.now() - k.t < 6).length;
+    this.ui.toast(fresh >= 3 ? 'Snare set on a busy rabbit run.' : fresh ? 'Snare set. A few tracks pass here.' : 'Snare set. No fresh tracks here...',
+      fresh >= 3 ? SV.C.good : SV.C.text);
+    this.closePanel();
+  },
+  drop(id) {
+    const p = SV.run.player;
+    SV.Run.remove(id);
+    const ob = { id: this.area.nextId++, t: 'item', item: id, x: Math.round(p.x + 20), y: Math.round(p.y + 20), r: 12 };
+    this.area.objs.push(ob);
+    this.view.addObj(ob);
+    this.openBag(this.bagPage);
+  },
+  // ---------- travel ----------
+  openTravel() {
+    const box = this.openPanel('travel', 'Travel on', 1000);
+    if (!this.travelOptions) this.travelOptions = SV.Travel.options();
+    const can = SV.Travel.canTravel();
+    let y = box.y;
+    this.ui.text(can ? 'Fire, shelter and traps stay here. Take what you can carry.' :
+      'Your bag is far too heavy to travel (' + SV.util.kg(SV.Run.weight()) + ' kg). Drop something.', box.x, y, 24,
+    can ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w, wrap: true });
+    y += 90;
+    this.travelOptions.forEach((o, i) => {
+      this.ui.button('travel:' + i, o.dir, box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
+        { size: 32, sub: o.hint + ' · ' + o.hours + ' h', disabled: !can, align: 'left' });
+      y += 166;
+    });
+    this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  travel(opt) {
+    if (!SV.Travel.canTravel()) return;
+    const msgs = SV.Travel.go(opt);
+    SV.pendingMessages = msgs;
+    this.travelOptions = null;
+    if (SV.Body.dead()) SV.run.over = 'dead';
+    else if (!SV.run.over && SV.Run.difficulty().Save !== 'sleep') SV.Run.save();
+    if (SV.run.over === 'rescued') SV.Run.clear();
+    this.leaving = true;
+    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+  },
+  // ---------- the end ----------
+  openEnd(kind) {
+    const run = SV.run;
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);
+    const cause = this.deathCause();
+    const lines = kind === 'rescued'
+      ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + '.']
+      : [cause, 'You survived ' + plural(run.day, 'day') + ' and walked through ' + plural(run.areaNo, 'area') + '.'];
+    lines.push('Food eaten: ' + run.stats.eaten + ' kcal · Rabbits: ' + run.stats.caught + ' · Items made: ' + run.stats.crafted);
+    let y = box.y;
+    for (const l of lines) {
+      const t = this.ui.text(l, box.x, y, 28, SV.C.text, 'panel', 110, { w: box.w, wrap: true });
+      y += t.getHeight() + 18;
+    }
+    const perma = SV.Run.difficulty().Permadeath;
+    if (kind === 'dead' && perma) {
+      this.ui.text('Iron Man: this run is gone.', box.x, y + 10, 26, SV.C.bad, 'panel', 110);
+      y += 60;
+    }
+    const save = kind === 'dead' && !perma ? SV.Run.load() : null;
+    if (save) {
+      this.ui.button('end:load', 'Load last save', box.x, box.bottom - 200, box.w, 90, () => {
+        SV.run = save;
+        this.leaving = true;
+        SV.pendingMessages = ['Back to your last save: day ' + save.day + ', ' + SV.util.fmtHour(save.hour) + '.'];
+        this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+      }, 'panel', 110, { size: 30, color: '70;88;46' });
+    }
+    this.ui.button('end:menu', 'Main menu', box.x, box.bottom - 96, box.w, 90, () => {
+      this.leaving = true;
+      this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+    }, 'panel', 110, { size: 30 });
+  },
+  deathCause() {
+    const p = SV.run.player;
+    if (p.water <= 0) return 'You died of thirst.';
+    if (p.heat <= 15) return 'The cold took you in the night.';
+    if (p.kcal <= 0) return 'You starved.';
+    if (p.sick > 0) return 'Sickness wore you down.';
+    return 'Your body gave out.';
+  },
+};

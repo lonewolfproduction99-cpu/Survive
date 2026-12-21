@@ -1,0 +1,3197 @@
+gdjs.AreaCode = {};
+gdjs.AreaCode.localVariables = [];
+gdjs.AreaCode.idToCallbackMap = new Map();
+gdjs.AreaCode.GDShapeObjects1= [];
+gdjs.AreaCode.GDShapeObjects2= [];
+gdjs.AreaCode.GDUiTextObjects1= [];
+gdjs.AreaCode.GDUiTextObjects2= [];
+
+
+gdjs.AreaCode.userFunc0x96abc8 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
+// Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
+// (tools/build_project.py), linked from every scene. They share the gdjs.Survive namespace.
+const SV = (gdjs.Survive = gdjs.Survive || {});
+
+// ----- Game data: the project's global variables (editable in GDevelop) -----
+SV.loadData = function (scene) {
+  const gv = scene.getGame().getVariables();
+  const read = (name, def) => (gv.has(name) ? gv.get(name).toJSObject() : def);
+  SV.data = {
+    balance: read('Balance', {}),
+    difficulties: read('Difficulties', []),
+    maps: read('Maps', []),
+    professions: read('Professions', []),
+    skills: read('Skills', []),
+    items: read('Items', {}),
+    startChoices: read('StartChoices', { Pick: 0, Items: [] }),
+    recipes: read('Recipes', []),
+    camp: read('Camp', {}),
+    animals: read('Animals', {}),
+    travel: read('Travel', {}),
+  };
+  return SV.data;
+};
+SV.B = () => SV.data.balance;
+SV.item = (id) => SV.data.items[id] || { Name: id, Kg: 0, Color: '255;0;255' };
+SV.byId = (list, id) => (list || []).find((x) => x.Id === id);
+
+SV.util = {
+  clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
+  lerp: (a, b, t) => a + (b - a) * t,
+  dist: (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by),
+  // Seeded random numbers (mulberry32): the same area seed always builds the same area.
+  rng(seed) {
+    let a = seed >>> 0;
+    const next = () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    return {
+      next,
+      range: (lo, hi) => lo + next() * (hi - lo),
+      int: (lo, hi) => Math.floor(lo + next() * (hi - lo + 1)),
+      pick: (arr) => arr[Math.floor(next() * arr.length)],
+    };
+  },
+  angleDiff(a, b) {
+    let d = a - b;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return d;
+  },
+  fmtHour(h) {
+    const hh = Math.floor(h) % 24;
+    const mm = Math.floor((h % 1) * 60);
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  },
+  kg: (v) => (v > 0 && v < 0.1 ? v.toFixed(2) : (Math.round(v * 10) / 10).toFixed(1)),
+};
+
+// ----- Saved data (browser storage) -----
+SV.Store = {
+  get(key) {
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    } catch (e) {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      // private mode / storage full: the game keeps running without saving
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      // ignore
+    }
+  },
+};
+
+// ----- Viewport: always 1280 tall, width follows the phone (portrait, 560-860 wide) -----
+SV.Viewport = {
+  H: 1280,
+  fit(game) {
+    if (typeof window === 'undefined' || !window.innerHeight) return false;
+    if (game.getAdaptGameResolutionAtRuntime()) game.setAdaptGameResolutionAtRuntime(false);
+    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, 860));
+    if (W === game.getGameResolutionWidth() && game.getGameResolutionHeight() === this.H) return false;
+    game.setGameResolutionSize(W, this.H);
+    return true;
+  },
+};
+
+// ----- Touch input: every finger is a pointer with a start and a current position -----
+// GDevelop gives real touches ids from 2 up; id 1 is the mouse. Phones also send an imitation mouse
+// click after a touch, so the mouse is ignored while (and shortly after) any finger is down.
+SV.Input = {
+  pointers: {}, // id -> {id, sx, sy, x, y, t0, claim, ended}
+  lastTouchAt: 0,
+  sceneStarted() {
+    this.pointers = {};
+    this.blockUntil = Date.now() + 300;
+  },
+  // Ignore new touches for ms (a panel that changes under a finger that is still tapping).
+  hold(ms) {
+    this.blockUntil = Math.max(this.blockUntil || 0, Date.now() + ms);
+  },
+  poll(scene) {
+    const im = scene.getGame().getInputManager();
+    const ids = im.getAllTouchIdentifiers().slice();
+    const now = Date.now();
+    const fingers = ids.some((id) => id !== 1);
+    if (fingers) this.lastTouchAt = now;
+    const ui = scene.getLayer('UI');
+    const seen = {};
+    const started = [];
+    for (const id of ids) {
+      if (id === 1 && (fingers || now - this.lastTouchAt < 800)) continue;
+      const [x, y] = ui.convertCoords(im.getTouchX(id), im.getTouchY(id), 0);
+      let p = this.pointers[id];
+      if (!p) {
+        if (this.blockUntil && now < this.blockUntil) continue;
+        p = this.pointers[id] = { id, sx: x, sy: y, x, y, t0: now, claim: null, ended: false };
+        started.push(p);
+      }
+      p.x = x;
+      p.y = y;
+      p.ended = im.hasTouchEnded(id);
+      seen[id] = true;
+    }
+    const ended = [];
+    for (const id of Object.keys(this.pointers)) {
+      const p = this.pointers[id];
+      if (!seen[id]) p.ended = true;
+      if (p.ended) {
+        ended.push(p);
+        delete this.pointers[id];
+      }
+    }
+    // Keyboard (desktop play): WASD / arrows move, Shift runs, Alt sneaks, Space is the action button.
+    const key = (c) => im.isKeyPressed(c);
+    const kx = (key(68) || key(39) ? 1 : 0) - (key(65) || key(37) ? 1 : 0);
+    const ky = (key(83) || key(40) ? 1 : 0) - (key(87) || key(38) ? 1 : 0);
+    this.keys = { x: kx, y: ky, run: key(16), sneak: key(18), action: key(32) };
+    return { started, ended };
+  },
+};
+SV.tapCount = 0; // lets the play-tests confirm a tap was handled
+
+// ----- Drawing: GDevelop shape painters, so no image ships for the placeholder art -----
+SV.paint = function (scene, layer, x, y, z, draw) {
+  const o = scene.createObject('Shape');
+  o.setLayer(layer || '');
+  o.setPosition(x, y);
+  if (z !== undefined) o.setZOrder(z);
+  if (draw) draw(o);
+  return o;
+};
+// See-through shapes (the shape painter has no opacity of its own).
+SV.alpha = function (o, a) {
+  const r = o.getRendererObject && o.getRendererObject();
+  if (r) r.alpha = a;
+};
+// Fill colour helper: c = 'r;g;b', a = 0..1
+SV.fill = function (o, c, a) {
+  o.setFillColor(c);
+  o.setFillOpacity(Math.round(255 * (a === undefined ? 1 : a)));
+};
+SV.mix = function (c1, c2, t) {
+  const a = c1.split(';').map(Number);
+  const b = c2.split(';').map(Number);
+  return a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(';');
+};
+
+};
+gdjs.AreaCode.userFunc0x96ad78 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// SV.run is the single source of truth. Everything the Area scene shows is rebuilt from it, so a
+// saved run (localStorage key survive.run) restores the whole game.
+SV.SAVE_KEY = 'survive.run';
+SV.SAVE_VERSION = 1;
+
+SV.Run = {
+  // A new run from the menu picks: {difficulty, map, profession, extras: [{Item, Qty}]}
+  create(setup) {
+    const B = SV.B();
+    const prof = SV.byId(SV.data.professions, setup.profession) || {};
+    const map = SV.byId(SV.data.maps, setup.map) || {};
+    const run = {
+      v: SV.SAVE_VERSION,
+      seed: Math.floor(Math.random() * 1e9),
+      difficulty: setup.difficulty,
+      map: setup.map,
+      profession: setup.profession,
+      day: 1,
+      hour: B.StartHour || 9,
+      remaining: map.Areas || 6,
+      areaNo: 0,
+      skills: {},
+      inv: {},
+      player: { x: 0, y: 0, facing: -Math.PI / 2, kcal: B.StartKcal, water: 80, heat: 80, energy: 85, health: 100, sick: 0 },
+      area: null,
+      stats: { caught: 0, speared: 0, trapped: 0, crafted: 0, eaten: 0 },
+      over: null, // 'dead' or 'rescued'
+    };
+    SV.run = run;
+    for (const s of SV.data.skills) run.skills[s.Id] = 0;
+    for (const [id, lvl] of Object.entries(prof.Skills || {})) run.skills[id] = this.xpFor(lvl);
+    for (const k of prof.Kit || []) this.add(k.Item, k.Qty);
+    for (const e of setup.extras || []) this.add(e.Item, e.Qty);
+    return run;
+  },
+  difficulty() {
+    return SV.byId(SV.data.difficulties, SV.run.difficulty) || SV.data.difficulties[0];
+  },
+  map() {
+    return SV.byId(SV.data.maps, SV.run.map) || SV.data.maps[0];
+  },
+  profession() {
+    return SV.byId(SV.data.professions, SV.run.profession) || {};
+  },
+  perk(name, def) {
+    const p = (this.profession().Perks || {})[name];
+    return p === undefined ? def : p;
+  },
+
+  // ----- Skills: levels from experience, RuneScape style -----
+  xpFor(level) {
+    const B = SV.B();
+    const g = B.XpGrowth || 1.1;
+    return Math.round((B.XpBase || 40) * ((Math.pow(g, level - 1) - 1) / (g - 1)));
+  },
+  level(id) {
+    const xp = SV.run.skills[id] || 0;
+    const max = SV.B().MaxSkillLevel || 50;
+    let l = 1;
+    while (l < max && xp >= this.xpFor(l + 1)) l++;
+    return l;
+  },
+  // Adds experience; returns the new level when the skill levelled up.
+  addXp(id, n) {
+    const before = this.level(id);
+    SV.run.skills[id] = (SV.run.skills[id] || 0) + n;
+    const after = this.level(id);
+    return after > before ? after : 0;
+  },
+
+  // ----- The bag -----
+  count(id) {
+    return SV.run.inv[id] || 0;
+  },
+  has(needs) {
+    return Object.entries(needs || {}).every(([id, n]) => this.count(id) >= n);
+  },
+  add(id, n) {
+    SV.run.inv[id] = (SV.run.inv[id] || 0) + (n === undefined ? 1 : n);
+  },
+  remove(id, n) {
+    n = n === undefined ? 1 : n;
+    SV.run.inv[id] = Math.max(0, (SV.run.inv[id] || 0) - n);
+    if (!SV.run.inv[id]) delete SV.run.inv[id];
+  },
+  spend(needs) {
+    for (const [id, n] of Object.entries(needs || {})) this.remove(id, n);
+  },
+  weight() {
+    let w = 0;
+    for (const [id, n] of Object.entries(SV.run.inv)) w += (SV.item(id).Kg || 0) * n;
+    return w;
+  },
+  carryLimit() {
+    let c = SV.B().CarryBase || 15;
+    for (const id of Object.keys(SV.run.inv)) c += SV.item(id).Carry || 0;
+    return c;
+  },
+  hasFlag(flag) {
+    return Object.keys(SV.run.inv).some((id) => SV.item(id)[flag]);
+  },
+
+  // ----- Time -----
+  // Real seconds -> in-game hours (a whole day lasts Balance.DayMinutes real minutes).
+  hoursFor(seconds) {
+    return (seconds * 24) / ((SV.B().DayMinutes || 10) * 60);
+  },
+  advance(hours) {
+    const r = SV.run;
+    r.hour += hours;
+    while (r.hour >= 24) {
+      r.hour -= 24;
+      r.day += 1;
+    }
+  },
+  isNight() {
+    const B = SV.B();
+    const h = SV.run.hour;
+    return h >= B.DuskHour || h < B.DawnHour;
+  },
+  // 0 at full day, 1 at deep night, with an hour of dusk and dawn
+  darkness() {
+    const B = SV.B();
+    const h = SV.run.hour;
+    if (h >= B.DawnHour + 1 && h < B.DuskHour - 1) return 0;
+    if (h >= B.DuskHour - 1 && h < B.DuskHour + 1) return (h - (B.DuskHour - 1)) / 2;
+    if (h >= B.DawnHour - 1 && h < B.DawnHour + 1) return 1 - (h - (B.DawnHour - 1)) / 2;
+    return 1;
+  },
+  // The air temperature now (°C), from the map's day and night temperatures.
+  airTemp() {
+    const m = this.map();
+    const d = this.darkness();
+    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0);
+  },
+
+  // ----- Saving -----
+  save() {
+    if (!SV.run || SV.run.over) return;
+    SV.Store.set(SV.SAVE_KEY, JSON.stringify(SV.run));
+    SV.run.savedAt = SV.run.day * 24 + SV.run.hour;
+  },
+  load() {
+    try {
+      const r = JSON.parse(SV.Store.get(SV.SAVE_KEY) || 'null');
+      if (r && r.v === SV.SAVE_VERSION && !r.over) return r;
+    } catch (e) {
+      // a broken save is ignored
+    }
+    return null;
+  },
+  clear() {
+    SV.Store.remove(SV.SAVE_KEY);
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x96afd8 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: areas (generation, objects, creek, regrowth) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// An area is a square map (Balance.AreaSize units) with the camp square in its centre. It is plain
+// data in SV.run.area, so it is saved with the run; the Area scene draws it.
+SV.now = () => SV.run.day * 24 + SV.run.hour; // absolute in-game hour
+
+SV.World = {
+  // kind: 'toward' (closer to rescue) or 'side' (a detour); hint biases what grows there
+  generate(no, kind, hint) {
+    const B = SV.B();
+    const map = SV.Run.map();
+    const seed = (SV.run.seed + no * 7919) >>> 0;
+    const R = SV.util.rng(seed);
+    const S = B.AreaSize || 2000;
+    const cx = S / 2;
+    const cy = S / 2;
+    const half = (B.CampSize || 280) / 2;
+    const area = { seed, no, kind, hint: hint || '', size: S, cx, cy, objs: [], rabbits: [], tracks: [], traps: [],
+      fire: { built: false, lit: false, fuel: 0 }, shelter: false, nextId: 1, lastHour: SV.now(), drops: [] };
+    // Hints change the mix: a "berry" area has more bushes, a "stone" area more rocks...
+    const h = (hint || '').toLowerCase();
+    const mul = { trees: 1, bushes: 1, rocks: 1, rabbits: 1 };
+    if (h.includes('berr')) mul.bushes = 1.8;
+    if (h.includes('stone') || h.includes('rock')) mul.rocks = 1.8;
+    if (h.includes('rabbit') || h.includes('meadow')) mul.rabbits = 1.8;
+    if (h.includes('pine') || h.includes('firewood')) mul.trees = 1.5;
+
+    // The creek: a wandering line across the area, kept away from the camp.
+    const vertical = R.next() < 0.5;
+    const side = R.next() < 0.5 ? -1 : 1;
+    const off = side * R.range(380, 700);
+    const pts = [];
+    let drift = 0;
+    for (let t = -100; t <= S + 100; t += 160) {
+      drift += R.range(-60, 60);
+      drift = SV.util.clamp(drift, -160, 160);
+      pts.push(vertical ? [cx + off + drift, t] : [t, cy + off + drift]);
+    }
+    area.creek = { pts, w: 74 };
+
+    const free = (x, y, r) => {
+      if (x < 40 || y < 40 || x > S - 40 || y > S - 40) return false;
+      if (Math.abs(x - cx) < half + 50 + r && Math.abs(y - cy) < half + 50 + r) return false;
+      if (this.creekDist(area, x, y) < area.creek.w / 2 + r + 10) return false;
+      for (const o of area.objs) {
+        if (o.solid && SV.util.dist(x, y, o.x, o.y) < o.r + r + 18) return false;
+      }
+      return true;
+    };
+    const place = (t, n, r, extra, near) => {
+      let made = 0;
+      for (let tries = 0; tries < n * 30 && made < n; tries++) {
+        let x;
+        let y;
+        if (near && near.length && R.next() < 0.75) {
+          const c = R.pick(near);
+          const a = R.range(0, Math.PI * 2);
+          const d = R.range(c.r + 10, c.r + 90);
+          x = c.x + Math.cos(a) * d;
+          y = c.y + Math.sin(a) * d;
+        } else {
+          x = R.range(60, S - 60);
+          y = R.range(60, S - 60);
+        }
+        if (!free(x, y, r)) continue;
+        area.objs.push(Object.assign({ id: area.nextId++, t, x: Math.round(x), y: Math.round(y), r }, extra ? extra(R) : {}));
+        made++;
+      }
+    };
+    // Trees grow in clumps.
+    const clumps = [];
+    for (let i = 0; i < 7; i++) clumps.push({ x: R.range(150, S - 150), y: R.range(150, S - 150), r: 0 });
+    place('tree', Math.round((map.Trees || 50) * mul.trees), 34, (r) => ({ solid: true, size: r.range(0.85, 1.25), chops: 0 }), clumps);
+    const trees = area.objs.filter((o) => o.t === 'tree');
+    place('rock', Math.round((map.Rocks || 20) * mul.rocks * 0.45), 26, (r) => ({ solid: true, size: r.range(0.8, 1.3) }));
+    const maxB = 4;
+    place('bush', Math.round((map.Bushes || 24) * mul.bushes), 24, () => ({ berries: maxB, max: maxB, regrowAt: 0 }));
+    place('stick', map.Sticks || 30, 10, (r) => ({ a: r.range(0, Math.PI) }), trees);
+    place('stone', Math.round((map.Rocks || 20) * mul.rocks * 0.7), 9);
+    place('grass', map.Grass || 24, 14);
+    place('mushroom', map.Mushrooms || 10, 9, (r) => ({ red: r.next() < 0.35 }), trees);
+    place('burrow', map.Burrows || 3, 16);
+    // A few sticks and stones right outside camp, so the first fire is in reach.
+    for (let i = 0; i < 4; i++) {
+      const a = R.range(0, Math.PI * 2);
+      const x = cx + Math.cos(a) * (half + 90);
+      const y = cy + Math.sin(a) * (half + 90);
+      if (free(x, y, 10)) area.objs.push({ id: area.nextId++, t: i < 3 ? 'stick' : 'grass', x: Math.round(x), y: Math.round(y), r: 10, a: R.range(0, 3) });
+    }
+    // Rabbits live around the burrows.
+    const burrows = area.objs.filter((o) => o.t === 'burrow');
+    const nRabbits = Math.max(1, Math.round((map.Rabbits || 5) * mul.rabbits * (SV.Run.difficulty().Animals || 1)));
+    for (let i = 0; i < nRabbits && burrows.length; i++) {
+      const b = burrows[i % burrows.length];
+      area.rabbits.push(SV.Animals.newRabbit(area, b, R));
+    }
+    // Fresh tracks already on the ground from the morning, so the runs between burrows and bushes show.
+    SV.Animals.seedTracks(area, R);
+    return area;
+  },
+
+  // Distance from (x, y) to the creek's middle line.
+  creekDist(area, x, y) {
+    const p = area.creek && area.creek.pts;
+    if (!p) return 1e9;
+    let best = 1e9;
+    for (let i = 0; i < p.length - 1; i++) {
+      const [ax, ay] = p[i];
+      const [bx, by] = p[i + 1];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = SV.util.clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1);
+      best = Math.min(best, Math.hypot(x - (ax + dx * t), y - (ay + dy * t)));
+    }
+    return best;
+  },
+  inWater(area, x, y) {
+    return this.creekDist(area, x, y) < area.creek.w / 2;
+  },
+  nearWater(area, x, y) {
+    return this.creekDist(area, x, y) < area.creek.w / 2 + (SV.B().InteractRange || 70);
+  },
+  inCamp(area, x, y) {
+    const half = (SV.B().CampSize || 280) / 2;
+    return Math.abs(x - area.cx) <= half && Math.abs(y - area.cy) <= half;
+  },
+  remove(area, obj) {
+    const i = area.objs.indexOf(obj);
+    if (i >= 0) area.objs.splice(i, 1);
+  },
+  // Solid things the player walks around: tree trunks and rocks.
+  collide(area, x, y, r) {
+    for (const o of area.objs) {
+      if (!o.solid) continue;
+      const rr = (o.t === 'tree' ? 14 : o.r * (o.size || 1) * 0.9) + r;
+      const d = SV.util.dist(x, y, o.x, o.y);
+      if (d < rr && d > 0.001) {
+        x = o.x + ((x - o.x) / d) * rr;
+        y = o.y + ((y - o.y) / d) * rr;
+      }
+    }
+    const S = area.size;
+    return [SV.util.clamp(x, 20, S - 20), SV.util.clamp(y, 20, S - 20)];
+  },
+  // Time passing in the area: berries regrow, sticks fall under trees, old tracks fade.
+  // Returns the objects that changed (so the scene can redraw them).
+  regrow(area, now) {
+    const B = SV.B();
+    const changed = [];
+    for (const o of area.objs) {
+      if (o.t === 'bush' && o.berries < o.max && now >= o.regrowAt) {
+        o.berries++;
+        o.regrowAt = now + (B.BerryRegrowHours || 8);
+        changed.push(o);
+      }
+    }
+    const span = now - (area.lastStickHour || area.lastHour || now);
+    if (span >= 1) {
+      area.lastStickHour = now;
+      const trees = area.objs.filter((o) => o.t === 'tree');
+      const chance = Math.min(1, span / (B.StickDropHours || 10));
+      for (const t of trees) {
+        if (Math.random() < chance * 0.25) {
+          const a = Math.random() * Math.PI * 2;
+          const x = t.x + Math.cos(a) * 46;
+          const y = t.y + Math.sin(a) * 46;
+          if (!this.inWater(area, x, y) && !this.inCamp(area, x, y)) {
+            const o = { id: area.nextId++, t: 'stick', x: Math.round(x), y: Math.round(y), r: 10, a: Math.random() * 3 };
+            area.objs.push(o);
+            changed.push(o);
+          }
+        }
+      }
+    }
+    const life = B.TrackLifeHours || 10;
+    area.tracks = area.tracks.filter((k) => now - k.t < life);
+    return changed;
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x96b1b0 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: animals (rabbits), tracks and snares =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Rabbits run between their burrow and a few favourite bushes, so their tracks wear real trails.
+// A snare set on a trail catches rabbits that actually run over it: placement matters, not dice.
+SV.Animals = {
+  def() {
+    return SV.data.animals.rabbit || {};
+  },
+  newRabbit(area, burrow, R) {
+    const rnd = R ? R.next : Math.random;
+    const bushes = area.objs.filter((o) => o.t === 'bush' && SV.util.dist(o.x, o.y, burrow.x, burrow.y) < 700);
+    const fav = [];
+    for (let i = 0; i < 3 && bushes.length; i++) fav.push(bushes[Math.floor(rnd() * bushes.length)].id);
+    return { id: area.nextId++, x: burrow.x, y: burrow.y, home: burrow.id, fav, state: 'graze', tx: burrow.x, ty: burrow.y,
+      wait: rnd() * 3, fleeT: 0, angle: 0, lastTx: burrow.x, lastTy: burrow.y, hiddenUntil: 0 };
+  },
+  burrow(area, r) {
+    return area.objs.find((o) => o.id === r.home) || { x: area.cx, y: area.cy };
+  },
+  // A rabbit's next stop: one of its bushes, or home.
+  pickTarget(area, r) {
+    const b = this.burrow(area, r);
+    let tgt = b;
+    if (Math.random() < 0.75 && r.fav.length) {
+      const bush = area.objs.find((o) => o.id === r.fav[Math.floor(Math.random() * r.fav.length)]);
+      if (bush) tgt = bush;
+    }
+    const a = Math.random() * Math.PI * 2;
+    r.tx = tgt.x + Math.cos(a) * 20;
+    r.ty = tgt.y + Math.sin(a) * 20;
+  },
+  addTrack(area, x, y, a, t) {
+    area.tracks.push({ x: Math.round(x), y: Math.round(y), a: Math.round(a * 100) / 100, t });
+    const max = SV.B().MaxTracks || 400;
+    if (area.tracks.length > max) area.tracks.splice(0, area.tracks.length - max);
+  },
+  // Tracks along the trails, as if the rabbits had run them over the last hours.
+  seedTracks(area, R, hours) {
+    hours = hours || 8;
+    const rnd = R ? R.next : Math.random;
+    const now = SV.now();
+    const sp = SV.B().TrackSpacing || 46;
+    for (const r of area.rabbits) {
+      const b = this.burrow(area, r);
+      const trips = Math.max(1, Math.round(hours / 4));
+      for (let k = 0; k < trips; k++) {
+        const bush = area.objs.find((o) => o.id === r.fav[Math.floor(rnd() * r.fav.length)]);
+        if (!bush) continue;
+        const age = rnd() * hours;
+        const d = SV.util.dist(b.x, b.y, bush.x, bush.y);
+        const a = Math.atan2(bush.y - b.y, bush.x - b.x);
+        const wob = (rnd() - 0.5) * 30;
+        for (let s = sp; s < d; s += sp) {
+          const t = s / d;
+          const sway = Math.sin(t * Math.PI) * wob;
+          const x = b.x + (bush.x - b.x) * t - Math.sin(a) * sway;
+          const y = b.y + (bush.y - b.y) * t + Math.cos(a) * sway;
+          this.addTrack(area, x, y, a, now - age);
+        }
+      }
+    }
+  },
+  noticeRange(mode) {
+    const d = this.def();
+    const base = (d.Notice || {})[mode] || 230;
+    return Math.max(60, base - SV.Run.level('hunting') * (d.NoticePerHuntLevel || 2.5));
+  },
+  // Real-time update while the player is in the area. events: callbacks for the scene.
+  update(area, dt, player, mode, events) {
+    const d = this.def();
+    const B = SV.B();
+    const now = SV.now();
+    const sp = B.TrackSpacing || 46;
+    for (const r of area.rabbits.slice()) {
+      if (r.state === 'hidden') {
+        if (now >= r.hiddenUntil) {
+          const b = this.burrow(area, r);
+          r.x = b.x;
+          r.y = b.y;
+          r.state = 'graze';
+          r.wait = 1;
+          events.show(r);
+        }
+        continue;
+      }
+      const pd = SV.util.dist(r.x, r.y, player.x, player.y);
+      if (r.state === 'graze') {
+        if (pd < this.noticeRange(mode)) {
+          r.state = 'alert';
+          r.alertT = 0.35;
+        } else if (r.wait > 0) {
+          r.wait -= dt;
+        } else {
+          const dx = r.tx - r.x;
+          const dy = r.ty - r.y;
+          const dd = Math.hypot(dx, dy);
+          if (dd < 6) {
+            r.wait = 1.5 + Math.random() * 4;
+            const b = this.burrow(area, r);
+            if (SV.util.dist(r.x, r.y, b.x, b.y) < 30 && Math.random() < 0.3) {
+              r.state = 'hidden';
+              r.hiddenUntil = now + 0.5 + Math.random();
+              events.hide(r);
+              continue;
+            }
+            this.pickTarget(area, r);
+          } else {
+            const step = Math.min(dd, (d.Speed || 70) * dt);
+            r.angle = Math.atan2(dy, dx);
+            r.x += (dx / dd) * step;
+            r.y += (dy / dd) * step;
+          }
+        }
+      } else if (r.state === 'alert') {
+        r.alertT -= dt;
+        r.angle = Math.atan2(player.y - r.y, player.x - r.x);
+        if (r.alertT <= 0) {
+          r.state = 'flee';
+          r.fleeT = 0;
+          r.zig = 0;
+          events.flee(r);
+        }
+      } else if (r.state === 'flee') {
+        r.fleeT += dt;
+        r.zig -= dt;
+        if (r.zig <= 0) {
+          r.zig = 0.45 + Math.random() * 0.4;
+          r.jink = (Math.random() - 0.5) * 1.4;
+        }
+        const away = Math.atan2(r.y - player.y, r.x - player.x) + r.jink;
+        const tired = r.fleeT > (d.TiredAfter || 3.5);
+        const speed = tired ? d.TiredSpeed || 190 : d.FleeSpeed || 390;
+        r.angle = away;
+        let nx = r.x + Math.cos(away) * speed * dt;
+        let ny = r.y + Math.sin(away) * speed * dt;
+        // Edges and rocks turn it along the obstacle: a rabbit can be cornered.
+        [nx, ny] = SV.World.collide(area, nx, ny, d.Radius || 14);
+        r.x = nx;
+        r.y = ny;
+        if (pd > 560) {
+          // Lost you: back home to hide for a while.
+          r.state = 'home';
+        }
+      } else if (r.state === 'home') {
+        const b = this.burrow(area, r);
+        const dx = b.x - r.x;
+        const dy = b.y - r.y;
+        const dd = Math.hypot(dx, dy);
+        if (pd < this.noticeRange(mode) * 0.8) {
+          r.state = 'flee'; // still tired from the last run
+        } else if (dd < 10) {
+          r.state = 'hidden';
+          r.hiddenUntil = now + (d.RestAfterFlee || 1);
+          events.hide(r);
+          continue;
+        } else {
+          r.angle = Math.atan2(dy, dx);
+          r.x += (dx / dd) * Math.min(dd, 160 * dt);
+          r.y += (dy / dd) * Math.min(dd, 160 * dt);
+        }
+      }
+      // Tracks behind it.
+      if (SV.util.dist(r.x, r.y, r.lastTx, r.lastTy) >= sp) {
+        this.addTrack(area, r.x, r.y, r.angle, now);
+        r.lastTx = r.x;
+        r.lastTy = r.y;
+        events.track();
+      }
+      // Snares on its way.
+      for (const trap of area.traps) {
+        if (trap.state !== 'set' || SV.util.dist(r.x, r.y, trap.x, trap.y) > (B.SnareRadius || 20)) continue;
+        if (Math.random() < this.snareChance()) {
+          trap.state = 'caught';
+          trap.t = now;
+          this.removeRabbit(area, r);
+          events.trapped(trap, r);
+        } else {
+          trap.state = 'sprung';
+          r.state = 'flee';
+          r.fleeT = 0;
+          events.sprung(trap, r);
+        }
+        break;
+      }
+    }
+    this.respawn(area, now, events);
+  },
+  snareChance() {
+    const B = SV.B();
+    return SV.util.clamp((B.SnareCatchBase || 0.55) + SV.Run.level('trapping') * (B.SnareCatchPerLevel || 0.015) +
+      SV.Run.perk('SnareBonus', 0), 0, 0.95);
+  },
+  // Can the player grab this rabbit? Only one that has not seen you, or one worn out from running.
+  catchable(r) {
+    const d = this.def();
+    return r.state === 'graze' || r.state === 'home' || (r.state === 'flee' && r.fleeT > (d.TiredAfter || 3.5));
+  },
+  removeRabbit(area, r) {
+    const i = area.rabbits.indexOf(r);
+    if (i >= 0) area.rabbits.splice(i, 1);
+    area.respawns = area.respawns || [];
+    area.respawns.push({ home: r.home, at: SV.now() + 12 + Math.random() * 12 });
+  },
+  respawn(area, now, events) {
+    if (!area.respawns || !area.respawns.length) return;
+    for (const s of area.respawns.slice()) {
+      if (now < s.at) continue;
+      area.respawns.splice(area.respawns.indexOf(s), 1);
+      const b = area.objs.find((o) => o.id === s.home);
+      if (!b) continue;
+      const r = this.newRabbit(area, b);
+      r.state = 'hidden';
+      r.hiddenUntil = now;
+      area.rabbits.push(r);
+      if (events && events.spawn) events.spawn(r);
+    }
+  },
+  // Time passing while the player sleeps, rests or is away: the rabbits keep running their trails,
+  // and a snare catches in proportion to the fresh tracks under it.
+  offline(area, hours) {
+    const B = SV.B();
+    const now = SV.now();
+    this.respawn(area, now, null);
+    if (hours <= 0) return [];
+    this.seedTracks(area, null, hours);
+    const caught = [];
+    for (const trap of area.traps) {
+      if (trap.state !== 'set' || !area.rabbits.length) continue;
+      const near = area.tracks.filter((k) => SV.util.dist(k.x, k.y, trap.x, trap.y) < 60).length;
+      const pHour = Math.min(0.6, near * (B.SnareOfflinePerTrack || 0.045)) * (1 + SV.Run.perk('SnareBonus', 0));
+      const p = 1 - Math.pow(1 - pHour, hours);
+      if (Math.random() < p) {
+        if (Math.random() < this.snareChance()) {
+          trap.state = 'caught';
+          trap.t = now;
+          const r = area.rabbits[Math.floor(Math.random() * area.rabbits.length)];
+          this.removeRabbit(area, r);
+          caught.push(trap);
+        } else {
+          trap.state = 'sprung';
+        }
+      }
+    }
+    // The rabbits are somewhere on their trails again.
+    for (const r of area.rabbits) {
+      const b = this.burrow(area, r);
+      r.state = 'graze';
+      r.x = b.x + (Math.random() - 0.5) * 60;
+      r.y = b.y + (Math.random() - 0.5) * 60;
+      r.lastTx = r.x;
+      r.lastTy = r.y;
+      this.pickTarget(area, r);
+    }
+    return caught;
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x96b388 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// tick() moves the stats on by some in-game hours. The Area scene calls it every frame with the
+// hours that passed and what the player is doing; sleeping, resting and travel call it in steps.
+SV.Body = {
+  // How warm it feels here (°C): air, plus a lit fire close by, plus the shelter when in camp.
+  feltTemp(area, x, y) {
+    const B = SV.B();
+    let t = SV.Run.airTemp();
+    if (area && area.fire.lit && SV.util.dist(x, y, area.cx, area.cy) < (B.FireRadius || 230)) t += B.FireWarmth || 14;
+    if (area && area.shelter && SV.World.inCamp(area, x, y)) t += B.ShelterWarmth || 7;
+    if (area && SV.World.inWater(area, x, y)) t -= 6;
+    return t;
+  },
+  // act: {kcal, water, energy} extra costs already summed for this step; temp: felt temperature
+  tick(hours, act, temp) {
+    const B = SV.B();
+    const p = SV.run.player;
+    const drain = SV.Run.difficulty().Drain || 1;
+    act = act || {};
+    const before = { kcal: p.kcal, water: p.water, heat: p.heat, energy: p.energy };
+    p.kcal -= ((B.KcalPerHour || 85) * hours + (act.kcal || 0)) * drain;
+    p.water -= ((B.WaterPerHour || 3.2) * hours + (act.water || 0)) * drain;
+    if (p.sick > 0) {
+      p.water -= (B.SickWaterPerHour || 3) * hours;
+      p.sick = Math.max(0, p.sick - hours);
+    }
+    if (act.sleep) p.energy += (B.SleepEnergyPerHour || 11) * hours;
+    else if (act.rest) p.energy += (B.RestEnergyPerHour || 8) * hours;
+    else p.energy -= ((B.EnergyPerHour || 4.5) * hours + (act.energy || 0)) * drain;
+    const comfort = B.ComfortTemp || 16;
+    if (temp < comfort) p.heat -= (comfort - temp) * (B.HeatLossPerDegreeHour || 0.9) * hours * drain;
+    else p.heat += (B.HeatGainPerHour || 14) * hours * Math.min(1, 0.3 + (temp - comfort) / 6);
+    p.kcal = SV.util.clamp(p.kcal, 0, B.MaxKcal || 3000);
+    p.water = SV.util.clamp(p.water, 0, 100);
+    p.heat = SV.util.clamp(p.heat, 0, 100);
+    p.energy = SV.util.clamp(p.energy, 0, 100);
+    // Health: hurt by anything at its limit, healed slowly when everything is fine.
+    let hurt = 0;
+    if (p.kcal <= 0) hurt += 0.5;
+    if (p.water <= 0) hurt += 1;
+    if (p.heat <= 15) hurt += p.heat <= 5 ? 1.5 : 0.7;
+    if (p.energy <= 0) hurt += 0.4;
+    let dh = -hurt * (B.HealthLossPerHour || 6) * hours;
+    if (p.sick > 0) dh -= (B.SickHealthPerHour || 2) * hours;
+    if (!hurt && p.sick <= 0 && p.kcal > 300 && p.water > 25 && p.heat > 40) dh += (B.HealthRegenPerHour || 1.5) * hours * (act.sleep ? 2 : 1);
+    p.health = SV.util.clamp(p.health + dh, 0, 100);
+    // Warnings when a stat crosses a line.
+    const warn = [];
+    const crossed = (k, line) => before[k] > line && p[k] <= line;
+    if (crossed('kcal', 500)) warn.push('You are getting very hungry.');
+    if (crossed('kcal', 0)) warn.push('You are starving.');
+    if (crossed('water', 25)) warn.push('You are thirsty.');
+    if (crossed('water', 0)) warn.push('You are dehydrated!');
+    if (crossed('heat', 35)) warn.push('You are getting cold. Find a fire or shelter.');
+    if (crossed('heat', 15)) warn.push('Hypothermia is setting in!');
+    if (crossed('energy', 20)) warn.push('You are exhausted. Rest or sleep soon.');
+    return warn;
+  },
+  dead() {
+    return SV.run.player.health <= 0;
+  },
+  // Shivering, exhaustion and wounds make the hands shaky: a wider aiming cone.
+  shake() {
+    const p = SV.run.player;
+    let s = 1;
+    if (p.heat < 35) s += 0.6;
+    if (p.energy < 25) s += 0.4;
+    if (p.sick > 0) s += 0.3;
+    return s;
+  },
+  // Walking speed factor: tired and overloaded players are slow.
+  speedFactor() {
+    const B = SV.B();
+    const p = SV.run.player;
+    let f = 1;
+    if (p.energy < 20) f *= B.SlowWhenTired || 0.7;
+    if (SV.Run.weight() > SV.Run.carryLimit()) f *= B.CarryOverSlow || 0.6;
+    return f;
+  },
+  eat(id) {
+    const it = SV.item(id);
+    const p = SV.run.player;
+    const msgs = [];
+    if (!it.Kcal || !SV.Run.count(id)) return msgs;
+    SV.Run.remove(id);
+    p.kcal = Math.min(SV.B().MaxKcal || 3000, p.kcal + it.Kcal);
+    SV.run.stats.eaten += it.Kcal;
+    msgs.push('+' + it.Kcal + ' kcal');
+    if (it.Poison) {
+      p.sick = Math.max(p.sick, it.Poison);
+      p.health = Math.max(1, p.health - 12);
+      msgs.push('Your stomach cramps. That mushroom was poisonous!');
+    } else if (it.Raw && Math.random() < it.Raw) {
+      p.sick = Math.max(p.sick, 4);
+      msgs.push('The raw meat makes you sick.');
+    }
+    return msgs;
+  },
+  drink(amount, unsafeChance) {
+    const p = SV.run.player;
+    p.water = Math.min(100, p.water + amount);
+    if (unsafeChance && Math.random() < unsafeChance) {
+      p.sick = Math.max(p.sick, 5);
+      return 'The water tasted off... you feel sick.';
+    }
+    return '';
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x96b560 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Everything is drawn by code. Every button has a tag (tests tap them with ui.findHit(tag)).
+SV.C = {
+  white: '255;255;255',
+  text: '238;236;222',
+  quiet: '176;184;164',
+  dim: '120;128;112',
+  panel: '22;28;20',
+  panel2: '36;44;32',
+  line: '84;96;72',
+  accent: '232;176;84',
+  accentDark: '120;84;30',
+  good: '120;200;110',
+  bad: '226;92;72',
+  water: '96;170;230',
+  heat: '240;132;64',
+  energy: '236;214;96',
+  kcal: '200;140;80',
+  health: '214;72;72',
+};
+
+SV.UI = class {
+  constructor(scene) {
+    this.scene = scene;
+    this.groups = {};
+    this.hits = [];
+    this.toasts = [];
+  }
+  W() {
+    return this.scene.getGame().getGameResolutionWidth();
+  }
+  H() {
+    return this.scene.getGame().getGameResolutionHeight();
+  }
+  add(o, group) {
+    (this.groups[group] = this.groups[group] || []).push(o);
+    return o;
+  }
+  clear(group) {
+    for (const o of this.groups[group] || []) o.deleteFromScene();
+    delete this.groups[group];
+    this.hits = this.hits.filter((h) => h.group !== group);
+  }
+  has(group) {
+    return !!this.groups[group];
+  }
+  rect(x, y, w, h, color, alpha, group, z, radius) {
+    return this.add(SV.paint(this.scene, 'UI', x, y, z || 10, (o) => {
+      SV.fill(o, color, alpha);
+      if (radius) o.drawFilletRectangle(0, 0, w, h, radius);
+      else o.drawRectangle(0, 0, w, h);
+    }), group);
+  }
+  // opts: {align: 'left'|'center'|'right', w: wrap/align width, bold}
+  text(str, x, y, size, color, group, z, opts) {
+    opts = opts || {};
+    const o = this.scene.createObject('UiText');
+    o.setLayer('UI');
+    o.setZOrder(z || 20);
+    o.setText(String(str));
+    o.setCharacterSize(size);
+    o.setColor(color || SV.C.text);
+    o.setOutlineThickness(Math.max(2, Math.round(size / 9)));
+    if (opts.w && opts.wrap) {
+      o.setWrapping(true);
+      o.setWrappingWidth(opts.w);
+      o.setTextAlignment(opts.align || 'left');
+      o.setPosition(x, y);
+    } else {
+      // Shrink a one-line label until it fits its width.
+      if (opts.w) {
+        while (size > 14 && o.getWidth() > opts.w) {
+          size -= 1;
+          o.setCharacterSize(size);
+        }
+      }
+      let px = x;
+      if (opts.align === 'center') px = x + ((opts.w || 0) - o.getWidth()) / 2;
+      if (opts.align === 'right') px = x + (opts.w || 0) - o.getWidth();
+      o.setPosition(px, y);
+    }
+    return this.add(o, group);
+  }
+  hit(tag, x, y, w, h, onTap, group, z, extra) {
+    const hh = Object.assign({ tag, x, y, w, h, onTap, group, z: z || 10 }, extra || {});
+    this.hits.push(hh);
+    return hh;
+  }
+  // A full-screen tap eater under a panel, so taps do not fall through to the game.
+  blocker(group, z, alpha) {
+    this.rect(0, 0, this.W(), this.H(), '0;0;0', alpha === undefined ? 0.55 : alpha, group, z);
+    this.hit('blocker:' + group, 0, 0, this.W(), this.H(), null, group, z);
+  }
+  // opts: {color, textColor, disabled, size, sub (second line), radius}
+  button(tag, label, x, y, w, h, onTap, group, z, opts) {
+    opts = opts || {};
+    z = z || 30;
+    const dis = !!opts.disabled;
+    const col = dis ? '58;62;54' : opts.color || SV.C.panel2;
+    this.rect(x, y, w, h, col, 0.96, group, z, opts.radius === undefined ? 14 : opts.radius);
+    this.add(SV.paint(this.scene, 'UI', x, y, z + 1, (o) => {
+      o.setFillOpacity(0);
+      o.setOutlineColor(dis ? '80;84;76' : opts.outline || SV.C.line);
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(3);
+      o.drawFilletRectangle(0, 0, w, h, opts.radius === undefined ? 14 : opts.radius);
+    }), group);
+    const size = opts.size || 30;
+    const tc = dis ? SV.C.dim : opts.textColor || SV.C.text;
+    if (opts.sub) {
+      this.text(label, x + 16, y + h / 2 - size - 2, size, tc, group, z + 2, { w: w - 32, align: opts.align || 'center' });
+      this.text(opts.sub, x + 16, y + h / 2 + 4, Math.round(size * 0.7), dis ? SV.C.dim : SV.C.quiet, group, z + 2,
+        { w: w - 32, align: opts.align || 'center' });
+    } else {
+      this.text(label, x + 12, y + (h - size * 1.2) / 2, size, tc, group, z + 2, { w: w - 24, align: opts.align || 'center' });
+    }
+    return this.hit(tag, x, y, w, h, dis ? null : onTap, group, z + 3, { disabled: dis });
+  }
+  hitAt(x, y) {
+    let best = null;
+    for (const h of this.hits) {
+      if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h && (!best || h.z >= best.z)) best = h;
+    }
+    return best;
+  }
+  findHit(tag) {
+    const h = this.hits.find((x) => x.tag === tag);
+    return h ? { x: h.x, y: h.y, w: h.w, h: h.h, disabled: !!h.disabled } : null;
+  }
+  // A tap ended at (x, y), having started at (sx, sy): fire the button under both points.
+  tap(sx, sy, x, y) {
+    const h = this.hitAt(sx, sy);
+    if (!h) return false;
+    if (x < h.x - 20 || x > h.x + h.w + 20 || y < h.y - 20 || y > h.y + h.h + 20) return true;
+    SV.tapCount++;
+    if (h.onTap) h.onTap();
+    return true;
+  }
+  // Short messages at the top of the screen.
+  toast(msg, color) {
+    if (!msg) return;
+    this.toasts.push({ msg, color: color || SV.C.text, t: 3.2 });
+    if (this.toasts.length > 3) this.toasts.shift();
+    this.drawToasts();
+  }
+  drawToasts() {
+    this.clear('toast');
+    let y = 158;
+    for (const t of this.toasts) {
+      const o = this.text(t.msg, 40, y + 6, 24, t.color, 'toast', 201, { w: this.W() - 80, align: 'center' });
+      const a = Math.min(1, t.t);
+      o.setOpacity(Math.round(255 * a));
+      const w = o.getWidth() + 36;
+      const bg = this.rect((this.W() - w) / 2, y, w, 40, '0;0;0', 0.6 * a, 'toast', 200, 12);
+      y += 46;
+    }
+  }
+  updateToasts(dt) {
+    if (!this.toasts.length) return;
+    for (const t of this.toasts) t.t -= dt;
+    const before = this.toasts.length;
+    this.toasts = this.toasts.filter((t) => t.t > 0);
+    if (this.toasts.length !== before || this.toasts.some((t) => t.t < 1)) this.drawToasts();
+  }
+  // A titled panel; returns the inner top y.
+  panel(group, title, x, y, w, h, z) {
+    this.rect(x, y, w, h, SV.C.panel, 0.97, group, z, 20);
+    this.add(SV.paint(this.scene, 'UI', x, y, z + 1, (o) => {
+      o.setFillOpacity(0);
+      o.setOutlineColor(SV.C.accentDark);
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(4);
+      o.drawFilletRectangle(0, 0, w, h, 20);
+    }), group);
+    this.text(title, x + 24, y + 20, 38, SV.C.accent, group, z + 2, { w: w - 48, align: 'center' });
+    return y + 80;
+  }
+};
+
+};
+gdjs.AreaCode.userFunc0x96b738 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+SV.Menu = class {
+  constructor(scene) {
+    this.scene = scene;
+    SV.loadData(scene);
+    SV.game = this;
+    SV.run = null; // the menu starts from the saved run (Continue) or a new one
+    SV.Viewport.fit(scene.getGame());
+    SV.Input.sceneStarted();
+    this.ui = new SV.UI(scene);
+    this.setup = { difficulty: null, map: null, profession: null, extras: [] };
+    this.lastW = 0;
+    this.screen = 'title';
+    this.searched = false;
+  }
+  debugState() {
+    return { scene: 'Menu', screen: this.screen, setup: this.setup, hasSave: !!SV.Run.load(), run: SV.run || null };
+  }
+  W() {
+    return this.ui.W();
+  }
+  H() {
+    return this.ui.H();
+  }
+  go(screen) {
+    this.screen = screen;
+    this.draw();
+  }
+  // Placeholder backdrop: a dusk sky and layered pine silhouettes, drawn by code.
+  drawBackdrop() {
+    this.ui.clear('bg');
+    const W = this.W();
+    const H = this.H();
+    const bands = ['38;52;64', '52;70;74', '74;90;84', '104;110;92'];
+    bands.forEach((c, i) => this.ui.rect(0, (i * H) / 8, W, H / 8 + 2, c, 1, 'bg', 1));
+    this.ui.rect(0, H / 2, W, H / 2, '30;40;28', 1, 'bg', 1);
+    const R = SV.util.rng(42);
+    const rows = [['46;62;44', 0.42, 0.9], ['36;50;34', 0.5, 1.1], ['26;36;24', 0.6, 1.4]];
+    rows.forEach(([c, yy, s], i) => {
+      this.ui.add(SV.paint(this.scene, 'UI', 0, 0, 2 + i, (o) => {
+        SV.fill(o, c, 1);
+        for (let x = -40; x < W + 40; x += R.range(34, 70) * s) {
+          const h = R.range(110, 220) * s;
+          const by = H * yy + R.range(0, 30);
+          o.drawPathMoveTo(x, by);
+          o.beginFillPath();
+          o.drawPathMoveTo(x - 34 * s, by);
+          o.drawPathLineTo(x, by - h);
+          o.drawPathLineTo(x + 34 * s, by);
+          o.closePath();
+          o.endFillPath();
+        }
+        o.drawRectangle(0, H * yy + 20, W, H);
+      }), 'bg');
+    });
+  }
+  header(title, sub) {
+    const W = this.W();
+    this.ui.rect(0, 0, W, 150, '0;0;0', 0.45, 'screen', 5);
+    this.ui.text(title, 30, 34, 46, SV.C.accent, 'screen', 20, { w: W - 60, align: 'center' });
+    if (sub) this.ui.text(sub, 30, 96, 24, SV.C.quiet, 'screen', 20, { w: W - 60, align: 'center' });
+  }
+  backButton(to) {
+    this.ui.button('back', 'Back', 24, this.H() - 110, 180, 80, () => this.go(to), 'screen', 40, { size: 28 });
+  }
+  draw() {
+    this.ui.clear('screen');
+    this[this.screen]();
+  }
+  title() {
+    const W = this.W();
+    const H = this.H();
+    this.ui.text('SURVIVE', 0, H * 0.14, 96, SV.C.accent, 'screen', 20, { w: W, align: 'center' });
+    this.ui.text('working title', 0, H * 0.14 + 110, 26, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });
+    const save = SV.Run.load();
+    let y = H * 0.56;
+    const bw = Math.min(520, W - 80);
+    const bx = (W - bw) / 2;
+    if (save) {
+      const map = SV.byId(SV.data.maps, save.map) || {};
+      const prof = SV.byId(SV.data.professions, save.profession) || {};
+      this.ui.button('continue', 'Continue', bx, y, bw, 120, () => this.continueRun(save), 'screen', 30,
+        { size: 36, sub: 'Day ' + save.day + ' · ' + (map.Name || '') + ' · ' + (prof.Name || ''), color: '70;88;46' });
+      y += 140;
+    }
+    this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
+    this.ui.text('Prototype build · placeholder art drawn by code', 0, H - 70, 22, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });
+  }
+  cards(list, pick, tagPrefix, subFn) {
+    const W = this.W();
+    const bw = Math.min(600, W - 60);
+    const bx = (W - bw) / 2;
+    let y = 190;
+    const h = list.length > 5 ? 118 : 150;
+    for (const it of list) {
+      const locked = it.Playable === false;
+      this.ui.button(tagPrefix + it.Id, it.Name + (locked ? '  (coming later)' : ''), bx, y, bw, h, () => pick(it),
+        'screen', 30, { size: 32, sub: subFn ? subFn(it) : it.Desc, disabled: locked, align: 'left' });
+      y += h + 14;
+    }
+  }
+  difficulty() {
+    this.header('Difficulty', 'How hard should the wilderness be?');
+    this.cards(SV.data.difficulties, (d) => {
+      this.setup.difficulty = d.Id;
+      this.go('map');
+    }, 'difficulty:');
+    this.backButton('title');
+  }
+  map() {
+    this.header('Map', 'Where did you go down?');
+    this.cards(SV.data.maps, (m) => {
+      this.setup.map = m.Id;
+      this.go('profession');
+    }, 'map:');
+    this.backButton('difficulty');
+  }
+  profession() {
+    this.header('Profession', 'Who were you before the crash?');
+    const skillName = (id) => (SV.byId(SV.data.skills, id) || { Name: id }).Name;
+    this.cards(SV.data.professions, (p) => {
+      this.setup.profession = p.Id;
+      this.setup.extras = [];
+      this.go('extras');
+    }, 'profession:', (p) => {
+      if (p.Playable === false) return p.Desc;
+      const sk = Object.entries(p.Skills || {}).map(([k, v]) => skillName(k) + ' ' + v).join(', ');
+      const kit = (p.Kit || []).map((k) => (k.Qty > 1 ? k.Qty + ' ' : '') + SV.item(k.Item).Name).join(', ');
+      return sk + ' · ' + kit;
+    });
+    this.backButton('map');
+  }
+  extras() {
+    const C = SV.data.startChoices;
+    const need = C.Pick || 2;
+    this.header('Pack two extras', 'You grabbed these from the plane before it sank. Pick ' + need + '.');
+    const W = this.W();
+    const bw = Math.min(600, W - 60);
+    const bx = (W - bw) / 2;
+    let y = 190;
+    (C.Items || []).forEach((e, i) => {
+      const on = this.setup.extras.includes(e);
+      this.ui.button('extra:' + e.Item, (on ? '[x] ' : '[  ] ') + (e.Qty > 1 ? e.Qty + ' × ' : '') + SV.item(e.Item).Name, bx, y, bw, 100, () => {
+        const list = this.setup.extras;
+        if (on) list.splice(list.indexOf(e), 1);
+        else if (list.length < need) list.push(e);
+        this.draw();
+      }, 'screen', 30, { size: 30, align: 'left', color: on ? '70;88;46' : SV.C.panel2 });
+      y += 114;
+    });
+    const ok = this.setup.extras.length === need;
+    this.ui.button('start', 'Start', W - 260, this.H() - 110, 236, 80, () => this.startRun(), 'screen', 40,
+      { size: 32, disabled: !ok, color: '90;110;50' });
+    this.backButton('profession');
+  }
+  startRun() {
+    SV.Run.clear();
+    SV.Run.create(this.setup);
+    this.searched = false;
+    this.go('crash');
+  }
+  crash() {
+    const W = this.W();
+    const map = SV.Run.map();
+    this.header('The crash', map.Name);
+    this.ui.rect(30, 190, W - 60, 420, '0;0;0', 0.55, 'screen', 10, 18);
+    this.ui.text(map.Crash || '', 56, 216, 30, SV.C.text, 'screen', 20, { w: W - 112, wrap: true });
+    const bw = Math.min(520, W - 80);
+    const bx = (W - bw) / 2;
+    this.ui.button('search', this.searched ? 'Wreck searched' : 'Search the wreck', bx, 660, bw, 100, () => {
+      this.searched = true;
+      const got = {};
+      for (const id of map.Wreck || []) {
+        SV.Run.add(id);
+        got[id] = (got[id] || 0) + 1;
+      }
+      this.ui.toast('Found: ' + Object.entries(got).map(([k, n]) => n + ' ' + SV.item(k).Name).join(', '), SV.C.good);
+      this.draw();
+    }, 'screen', 30, { size: 32, disabled: this.searched });
+    this.ui.button('headout', 'Head out', bx, 780, bw, 100, () => this.go('direction'), 'screen', 30, { size: 32, color: '90;110;50' });
+  }
+  direction() {
+    if (!this.options) this.options = SV.Travel.options();
+    this.header('Which way?', 'Pick a direction. One of them leads towards help.');
+    const W = this.W();
+    const bw = Math.min(600, W - 60);
+    const bx = (W - bw) / 2;
+    let y = 200;
+    this.options.forEach((o, i) => {
+      this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,
+        { size: 34, sub: o.hint + ' · about ' + o.hours + ' h walk', align: 'left' });
+      y += 170;
+    });
+  }
+  leave(opt) {
+    const msgs = SV.Travel.go(opt);
+    SV.pendingMessages = msgs;
+    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+  }
+  continueRun(save) {
+    SV.run = save;
+    SV.pendingMessages = ['Welcome back. Day ' + save.day + ', ' + SV.util.fmtHour(save.hour) + '.'];
+    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+  }
+  update() {
+    const g = this.scene.getGame();
+    SV.Viewport.fit(g);
+    if (this.W() !== this.lastW) {
+      this.lastW = this.W();
+      this.drawBackdrop();
+      this.draw();
+    }
+    const dt = this.scene.getElapsedTime() / 1000;
+    const ev = SV.Input.poll(this.scene);
+    for (const p of ev.ended) this.ui.tap(p.sx, p.sy, p.x, p.y);
+    this.ui.updateToasts(dt);
+  }
+};
+
+};
+gdjs.AreaCode.userFunc0x96b910 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: travel between areas =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Each choice shows a direction, a hint and a walk time. One of the paths leads towards rescue; the
+// others are detours that may hold what you need. Walking costs time, calories, water and energy.
+SV.Travel = {
+  DIRS: ['North', 'East', 'South', 'West'],
+  options() {
+    const T = SV.data.travel || {};
+    const n = T.Paths || 3;
+    const came = SV.run.cameFrom;
+    const dirs = this.DIRS.filter((d) => d !== came).sort(() => Math.random() - 0.5).slice(0, n);
+    const toward = Math.floor(Math.random() * dirs.length);
+    const tw = (T.Toward || []).slice().sort(() => Math.random() - 0.5);
+    const sd = (T.Side || []).slice().sort(() => Math.random() - 0.5);
+    const lo = T.MinHours || 2;
+    const hi = T.MaxHours || 4;
+    // Navigation shortens every walk a little.
+    const nav = Math.max(0.6, 1 - SV.Run.level('navigation') * 0.01);
+    return dirs.map((dir, i) => ({
+      dir,
+      kind: i === toward ? 'toward' : 'side',
+      hint: (i === toward ? tw.pop() : sd.pop()) || '',
+      hours: Math.round((lo + Math.random() * (hi - lo)) * nav * 2) / 2,
+    }));
+  },
+  canTravel() {
+    const B = SV.B();
+    return SV.Run.weight() <= SV.Run.carryLimit() * (B.CarryTravelMax || 1.5);
+  },
+  // Walk to a new area. Returns messages for the scene to show.
+  go(opt) {
+    const run = SV.run;
+    const msgs = [];
+    const over = SV.Run.weight() > SV.Run.carryLimit();
+    const steps = Math.max(1, Math.round(opt.hours * 4));
+    const h = opt.hours / steps;
+    for (let i = 0; i < steps; i++) {
+      SV.Run.advance(h);
+      const w = SV.Body.tick(h, { kcal: 100 * h * (over ? 1.6 : 1), water: 1.5 * h, energy: 3 * h }, SV.Run.airTemp());
+      for (const m of w) if (!msgs.includes(m)) msgs.push(m);
+      if (SV.Body.dead()) break;
+    }
+    const lvl = SV.Run.addXp('navigation', Math.round(10 * opt.hours));
+    if (lvl) msgs.push('Navigation is now level ' + lvl + '.');
+    run.cameFrom = this.DIRS[(this.DIRS.indexOf(opt.dir) + 2) % 4];
+    if (opt.kind === 'toward') run.remaining = Math.max(0, run.remaining - 1);
+    run.areaNo += 1;
+    run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
+    run.player.x = run.area.cx;
+    run.player.y = run.area.cy + 40;
+    if (run.remaining <= 0) {
+      run.over = 'rescued';
+      msgs.push('You step out of the trees onto a gravel road. A truck slows down...');
+    } else {
+      msgs.unshift('After ' + opt.hours + ' h walking ' + opt.dir.toLowerCase() + ' you make a new camp.');
+    }
+    return msgs;
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x96bae8 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: the world view (placeholder art drawn by code on the world layer) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Every look here is a placeholder until real top-down sprites arrive. Z order: ground 1, creek 2,
+// camp 3, tracks 5, small things 20, rabbits 40, player 60, trees 80, projectiles 90.
+SV.View = class {
+  constructor(scene, area) {
+    this.scene = scene;
+    this.area = area;
+    this.objs = {}; // area object id -> shape
+    this.rabbits = {}; // rabbit id -> shape
+    this.trapShapes = [];
+    this.flicker = 0;
+    this.trackTimer = 0;
+  }
+  build() {
+    const a = this.area;
+    const map = SV.Run.map();
+    const S = a.size;
+    const R = SV.util.rng(a.seed + 17);
+    // Ground with darker and lighter patches.
+    SV.paint(this.scene, '', 0, 0, 1, (o) => {
+      SV.fill(o, map.Ground || '74;104;58', 1);
+      o.drawRectangle(-600, -600, S + 600, S + 600);
+      for (let i = 0; i < 70; i++) {
+        SV.fill(o, R.next() < 0.5 ? map.GroundDark : map.GroundLight, 0.55);
+        o.drawEllipse(R.range(0, S), R.range(0, S), R.range(120, 340), R.range(80, 220));
+      }
+      // The edge of the area: thick forest you cannot pass.
+      SV.fill(o, '28;44;26', 1);
+      o.drawRectangle(-600, -600, S + 600, 0);
+      o.drawRectangle(-600, S, S + 600, S + 600);
+      o.drawRectangle(-600, 0, 0, S);
+      o.drawRectangle(S, 0, S + 600, S);
+      SV.fill(o, '40;60;36', 1);
+      for (let t = 0; t < S; t += 60) {
+        o.drawCircle(t, -10, 46);
+        o.drawCircle(t + 30, S + 10, 46);
+        o.drawCircle(-10, t, 46);
+        o.drawCircle(S + 10, t + 30, 46);
+      }
+    });
+    // The creek: a band along its line (round joints), with a lighter middle.
+    SV.paint(this.scene, '', 0, 0, 2, (o) => {
+      const p = a.creek.pts;
+      const band = (w, c, al) => {
+        SV.fill(o, c, al);
+        for (let i = 0; i < p.length - 1; i++) {
+          const [ax, ay] = p[i];
+          const [bx, by] = p[i + 1];
+          const len = Math.hypot(bx - ax, by - ay);
+          const nx = (-(by - ay) / len) * (w / 2);
+          const ny = ((bx - ax) / len) * (w / 2);
+          o.beginFillPath();
+          o.drawPathMoveTo(ax + nx, ay + ny);
+          o.drawPathLineTo(bx + nx, by + ny);
+          o.drawPathLineTo(bx - nx, by - ny);
+          o.drawPathLineTo(ax - nx, ay - ny);
+          o.closePath();
+          o.endFillPath();
+          o.drawCircle(bx, by, w / 2);
+        }
+        o.drawCircle(p[0][0], p[0][1], w / 2);
+      };
+      band(a.creek.w + 22, '110;98;70', 1);
+      band(a.creek.w, '58;110;150', 1);
+      band(a.creek.w * 0.45, '92;150;190', 0.8);
+    });
+    // The camp square: a trodden clearing with a dashed outline.
+    const half = (SV.B().CampSize || 280) / 2;
+    SV.paint(this.scene, '', a.cx, a.cy, 3, (o) => {
+      SV.fill(o, '120;108;76', 0.55);
+      o.drawFilletRectangle(-half, -half, half, half, 30);
+      SV.fill(o, '230;210;150', 0.85);
+      const dash = 26;
+      for (let t = -half; t < half; t += dash * 2) {
+        const e = Math.min(half, t + dash);
+        o.drawRectangle(t, -half - 3, e, -half + 3);
+        o.drawRectangle(t, half - 3, e, half + 3);
+        o.drawRectangle(-half - 3, t, -half + 3, e);
+        o.drawRectangle(half - 3, t, half + 3, e);
+      }
+    });
+    this.campLabel = this.scene.createObject('UiText');
+    this.campLabel.setLayer('');
+    this.campLabel.setText('CAMP');
+    this.campLabel.setCharacterSize(26);
+    this.campLabel.setColor('240;226;180');
+    this.campLabel.setZOrder(4);
+    this.campLabel.setPosition(a.cx - this.campLabel.getWidth() / 2, a.cy - half + 10);
+    this.fire = SV.paint(this.scene, '', a.cx, a.cy, 25);
+    this.shelter = SV.paint(this.scene, '', a.cx - 70, a.cy - 70, 24);
+    this.tracks = SV.paint(this.scene, '', 0, 0, 5);
+    this.aim = SV.paint(this.scene, '', 0, 0, 58);
+    this.player = SV.paint(this.scene, '', 0, 0, 60);
+    this.player.setRotationCenter(0, 0);
+    this.spear = SV.paint(this.scene, '', 0, 0, 90);
+    this.spear.setRotationCenter(0, 0);
+    this.spear.hide();
+    for (const ob of a.objs) this.addObj(ob);
+    for (const r of a.rabbits) this.addRabbit(r);
+    this.drawPlayer();
+    this.drawCamp();
+    this.drawTraps();
+    // Night: a dark layer with a lit circle around the camp fire.
+    this.night = SV.paint(this.scene, 'Night', 0, 0, 1);
+  }
+  // ---------- area objects ----------
+  addObj(ob) {
+    if (this.objs[ob.id]) this.objs[ob.id].deleteFromScene();
+    const z = ob.t === 'tree' ? 80 : ob.t === 'rock' ? 30 : 20;
+    const o = SV.paint(this.scene, '', ob.x, ob.y, z);
+    this.objs[ob.id] = o;
+    this.drawObj(ob, o);
+    return o;
+  }
+  removeObj(ob) {
+    const o = this.objs[ob.id];
+    if (o) o.deleteFromScene();
+    delete this.objs[ob.id];
+  }
+  drawObj(ob, o) {
+    o = o || this.objs[ob.id];
+    if (!o) return;
+    o.clear();
+    const s = ob.size || 1;
+    switch (ob.t) {
+      case 'tree': {
+        const r = 46 * s;
+        SV.fill(o, '0;0;0', 0.25);
+        o.drawEllipse(10, 14, r * 2.1, r * 1.6);
+        SV.fill(o, '34;68;38', 1);
+        o.drawCircle(0, 0, r);
+        SV.fill(o, '44;86;46', 1);
+        o.drawCircle(-r * 0.25, -r * 0.2, r * 0.7);
+        SV.fill(o, '60;108;56', 1);
+        o.drawCircle(-r * 0.35, -r * 0.35, r * 0.38);
+        if (ob.chops) {
+          SV.fill(o, '210;180;120', 1);
+          o.drawCircle(r * 0.6, r * 0.5, 5);
+        }
+        break;
+      }
+      case 'stump':
+        SV.fill(o, '96;66;40', 1);
+        o.drawCircle(0, 0, 16);
+        SV.fill(o, '170;130;84', 1);
+        o.drawCircle(0, 0, 11);
+        SV.fill(o, '130;96;60', 1);
+        o.drawCircle(0, 0, 5);
+        break;
+      case 'bush': {
+        SV.fill(o, '0;0;0', 0.2);
+        o.drawEllipse(5, 8, 56, 40);
+        SV.fill(o, '58;110;52', 1);
+        o.drawCircle(-9, 0, 16);
+        o.drawCircle(9, -3, 17);
+        o.drawCircle(0, 9, 15);
+        SV.fill(o, '76;134;62', 1);
+        o.drawCircle(-4, -5, 9);
+        SV.fill(o, '200;40;80', 1);
+        const spots = [[-10, -6], [8, -9], [12, 6], [-4, 10], [2, -1], [-14, 6]];
+        for (let i = 0; i < ob.berries; i++) o.drawCircle(spots[i % 6][0], spots[i % 6][1], 4);
+        break;
+      }
+      case 'rock':
+        SV.fill(o, '0;0;0', 0.25);
+        o.drawEllipse(6, 8, 60 * s, 42 * s);
+        SV.fill(o, '112;114;108', 1);
+        o.drawCircle(0, 0, 26 * s);
+        SV.fill(o, '138;140;132', 1);
+        o.drawCircle(-6 * s, -7 * s, 16 * s);
+        break;
+      case 'stick': {
+        const c = Math.cos(ob.a || 0) * 20;
+        const sn = Math.sin(ob.a || 0) * 20;
+        o.setOutlineColor('120;82;44');
+        o.setOutlineOpacity(255);
+        o.setOutlineSize(6);
+        o.drawLineV2(-c, -sn, c, sn, 6);
+        o.setOutlineSize(0);
+        break;
+      }
+      case 'stone':
+        SV.fill(o, '150;150;146', 1);
+        o.drawEllipse(0, 0, 16, 12);
+        SV.fill(o, '176;176;170', 1);
+        o.drawEllipse(-2, -2, 8, 6);
+        break;
+      case 'grass':
+        o.setOutlineColor('214;196;120');
+        o.setOutlineOpacity(255);
+        o.setOutlineSize(3);
+        for (let i = -2; i <= 2; i++) o.drawLineV2(i * 3, 6, i * 6, -10 + Math.abs(i) * 2, 3);
+        o.setOutlineSize(0);
+        break;
+      case 'mushroom':
+        SV.fill(o, '230;220;200', 1);
+        o.drawRectangle(-3, 0, 3, 8);
+        SV.fill(o, ob.red ? '200;50;40' : '150;110;72', 1);
+        o.drawEllipse(0, 0, 20, 13);
+        if (ob.red) {
+          SV.fill(o, '255;255;255', 1);
+          o.drawCircle(-4, -1, 2);
+          o.drawCircle(4, 1, 2);
+        }
+        break;
+      case 'burrow':
+        SV.fill(o, '120;92;60', 1);
+        o.drawEllipse(0, 4, 50, 34);
+        SV.fill(o, '30;22;14', 1);
+        o.drawEllipse(0, 0, 26, 18);
+        break;
+      case 'item':
+        this.drawItemIcon(o, ob.item);
+        break;
+      default:
+        break;
+    }
+  }
+  // A small picture for a dropped item.
+  drawItemIcon(o, id) {
+    const it = SV.item(id);
+    if (id === 'spear') {
+      o.setOutlineColor('170;120;70');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(5);
+      o.drawLineV2(-30, 10, 30, -10, 5);
+      o.setOutlineSize(0);
+      SV.fill(o, '150;150;146', 1);
+      o.drawCircle(30, -10, 5);
+      return;
+    }
+    if (id === 'raw_rabbit') {
+      SV.fill(o, '176;150;118', 1);
+      o.drawEllipse(0, 0, 30, 18);
+      o.drawCircle(15, -2, 7);
+      SV.fill(o, '160;40;40', 1);
+      o.drawCircle(-2, 2, 4);
+      return;
+    }
+    SV.fill(o, it.Color || '200;200;200', 1);
+    o.drawCircle(0, 0, 10);
+  }
+  // ---------- rabbits ----------
+  addRabbit(r) {
+    const o = SV.paint(this.scene, '', r.x, r.y, 40, (s) => {
+      const c = (SV.data.animals.rabbit || {}).Color || '176;150;118';
+      SV.fill(s, '0;0;0', 0.22);
+      s.drawEllipse(2, 5, 32, 18);
+      SV.fill(s, c, 1);
+      s.drawEllipse(0, 0, 30, 18);
+      s.drawCircle(13, 0, 8);
+      SV.fill(s, SV.mix(c, '255;255;255', 0.3), 1);
+      s.drawEllipse(18, -6, 10, 4);
+      s.drawEllipse(18, 6, 10, 4);
+      SV.fill(s, '250;250;250', 1);
+      s.drawCircle(-15, 0, 4);
+    });
+    o.setRotationCenter(0, 0);
+    this.rabbits[r.id] = o;
+    if (r.state === 'hidden') o.hide();
+  }
+  showRabbit(r, on) {
+    const o = this.rabbits[r.id];
+    if (!o) return;
+    if (on) o.hide(false);
+    else o.hide();
+  }
+  removeRabbit(r) {
+    const o = this.rabbits[r.id];
+    if (o) o.deleteFromScene();
+    delete this.rabbits[r.id];
+  }
+  updateRabbits() {
+    for (const r of this.area.rabbits) {
+      const o = this.rabbits[r.id];
+      if (!o) continue;
+      o.setPosition(r.x, r.y);
+      o.setAngle((r.angle * 180) / Math.PI);
+    }
+  }
+  // ---------- tracks: shown only near the player (further for a Hunter and with Tracking) ----------
+  seeRange() {
+    const B = SV.B();
+    return ((B.TrackSeeRange || 170) + SV.Run.level('tracking') * (B.TrackRangePerLevel || 6)) * SV.Run.perk('TrackRange', 1);
+  }
+  drawTracks(px, py) {
+    const o = this.tracks;
+    o.clear();
+    const now = SV.now();
+    const life = SV.B().TrackLifeHours || 10;
+    const range = this.seeRange();
+    for (const k of this.area.tracks) {
+      const d = SV.util.dist(k.x, k.y, px, py);
+      if (d > range) continue;
+      const fresh = 1 - (now - k.t) / life;
+      if (fresh <= 0) continue;
+      const fade = Math.min(1, (range - d) / 60);
+      SV.fill(o, '58;42;26', 0.6 * fresh * fade);
+      const c = Math.cos(k.a);
+      const s = Math.sin(k.a);
+      // Two long hind prints ahead, two small fore prints behind.
+      o.drawCircle(k.x + c * 6 - s * 5, k.y + s * 6 + c * 5, 4);
+      o.drawCircle(k.x + c * 6 + s * 5, k.y + s * 6 - c * 5, 4);
+      o.drawCircle(k.x - c * 6, k.y - s * 6, 2.6);
+      o.drawCircle(k.x - c * 11, k.y - s * 11, 2.6);
+    }
+  }
+  // ---------- traps ----------
+  drawTraps() {
+    for (const s of this.trapShapes) s.deleteFromScene();
+    this.trapShapes = [];
+    for (const t of this.area.traps) {
+      this.trapShapes.push(SV.paint(this.scene, '', t.x, t.y, 22, (o) => {
+        o.setOutlineColor('70;50;30');
+        o.setOutlineOpacity(255);
+        o.setOutlineSize(4);
+        o.drawLineV2(-14, -14, -8, -2, 4);
+        o.setOutlineColor('220;200;150');
+        o.setOutlineSize(2);
+        o.setFillOpacity(0);
+        if (t.state === 'set') o.drawCircle(0, 0, 12);
+        else o.drawLineV2(-10, 0, 10, 2, 2);
+        o.setOutlineSize(0);
+        if (t.state === 'caught') {
+          SV.fill(o, '176;150;118', 1);
+          o.drawEllipse(0, 4, 28, 16);
+          o.drawCircle(12, 2, 7);
+        }
+      }));
+    }
+  }
+  // ---------- camp: fire and shelter ----------
+  drawCamp() {
+    const a = this.area;
+    const f = this.fire;
+    f.clear();
+    if (a.fire.built) {
+      SV.fill(f, '100;100;96', 1);
+      for (let i = 0; i < 9; i++) {
+        const an = (i / 9) * Math.PI * 2;
+        f.drawCircle(Math.cos(an) * 26, Math.sin(an) * 26, 7);
+      }
+      SV.fill(f, '40;30;20', 1);
+      f.drawCircle(0, 0, 19);
+      f.setOutlineColor('110;72;40');
+      f.setOutlineOpacity(255);
+      f.setOutlineSize(6);
+      f.drawLineV2(-14, -8, 14, 8, 6);
+      f.drawLineV2(-14, 8, 14, -8, 6);
+      f.setOutlineSize(0);
+      if (a.fire.lit) {
+        const k = 0.85 + 0.15 * Math.sin(this.flicker * 9) + 0.08 * Math.sin(this.flicker * 23);
+        SV.fill(f, '240;110;40', 0.9);
+        f.drawCircle(0, 0, 15 * k);
+        SV.fill(f, '255;190;80', 0.95);
+        f.drawCircle(1, -2, 9 * k);
+        SV.fill(f, '255;240;180', 1);
+        f.drawCircle(1, -3, 4 * k);
+      }
+    }
+    const s = this.shelter;
+    s.clear();
+    if (a.shelter) {
+      SV.fill(s, '0;0;0', 0.25);
+      s.drawRectangle(-46, -26, 62, 46);
+      SV.fill(s, '104;76;46', 1);
+      s.drawRectangle(-50, -32, 56, 38);
+      SV.fill(s, '130;96;58', 1);
+      for (let x = -46; x < 54; x += 14) s.drawRectangle(x, -30, x + 8, 36);
+      SV.fill(s, '70;110;56', 1);
+      s.drawRectangle(-50, -32, 56, -20);
+    }
+  }
+  // ---------- player ----------
+  drawPlayer(hasSpear) {
+    const o = this.player;
+    o.clear();
+    SV.fill(o, '0;0;0', 0.25);
+    o.drawEllipse(3, 6, 44, 34);
+    SV.fill(o, '58;80;120', 1); // jacket
+    o.drawEllipse(0, 0, 40, 30);
+    SV.fill(o, '72;98;142', 1);
+    o.drawCircle(12, -13, 7); // hands
+    o.drawCircle(12, 13, 7);
+    SV.fill(o, '220;184;150', 1);
+    o.drawCircle(3, 0, 11); // head
+    SV.fill(o, '90;60;40', 1);
+    o.drawCircle(0, 0, 8); // hair
+    if (hasSpear) {
+      o.setOutlineColor('170;120;70');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(4);
+      o.drawLineV2(-18, 14, 46, 14, 4);
+      o.setOutlineSize(0);
+      SV.fill(o, '160;160;150', 1);
+      o.drawCircle(46, 14, 4);
+    }
+    this.playerSpear = !!hasSpear;
+  }
+  placePlayer(p, hasSpear) {
+    if (!!hasSpear !== this.playerSpear) this.drawPlayer(hasSpear);
+    this.player.setPosition(p.x, p.y);
+    this.player.setAngle((p.facing * 180) / Math.PI);
+  }
+  // Aiming cone from the player: narrow = accurate.
+  drawAim(p, angle, cone, range) {
+    const o = this.aim;
+    o.clear();
+    if (angle === null) return;
+    SV.fill(o, '255;240;200', 0.18);
+    const a0 = angle - cone;
+    const a1 = angle + cone;
+    o.beginFillPath();
+    o.drawPathMoveTo(p.x, p.y);
+    const steps = 8;
+    for (let i = 0; i <= steps; i++) {
+      const an = a0 + ((a1 - a0) * i) / steps;
+      o.drawPathLineTo(p.x + Math.cos(an) * range, p.y + Math.sin(an) * range);
+    }
+    o.closePath();
+    o.endFillPath();
+    SV.fill(o, '255;250;230', 0.6);
+    o.drawCircle(p.x + Math.cos(angle) * range, p.y + Math.sin(angle) * range, 6);
+  }
+  // ---------- trees go see-through over the player ----------
+  fadeTrees(px, py) {
+    for (const ob of this.area.objs) {
+      if (ob.t !== 'tree') continue;
+      const o = this.objs[ob.id];
+      if (!o) continue;
+      const near = SV.util.dist(px, py, ob.x, ob.y) < 46 * (ob.size || 1) + 10;
+      SV.alpha(o, near ? 0.45 : 1);
+    }
+  }
+  // ---------- night: darkness with a lit circle around a burning fire ----------
+  drawNight(camX, camY, W, H) {
+    const o = this.night;
+    o.clear();
+    const dark = SV.Run.darkness();
+    if (dark <= 0.01) return;
+    const a = this.area;
+    const alpha = 0.72 * dark;
+    const big = Math.hypot(W, H) * 2;
+    if (a.fire.lit) {
+      const fx = a.cx - camX + W / 2;
+      const fy = a.cy - camY + H / 2;
+      const R = (SV.B().FireRadius || 230) * (0.97 + 0.03 * Math.sin(this.flicker * 7));
+      const rings = 6;
+      for (let i = 0; i < rings; i++) {
+        const r0 = R * (0.45 + (0.55 * i) / rings);
+        const r1 = R * (0.45 + (0.55 * (i + 1)) / rings);
+        SV.fill(o, '8;10;30', alpha * ((i + 1) / (rings + 1)));
+        o.drawTorus(fx, fy, r0, r1, 0, 360);
+      }
+      SV.fill(o, '8;10;30', alpha);
+      o.drawTorus(fx, fy, R, big, 0, 360);
+      SV.fill(o, '255;160;60', 0.08 * dark);
+      o.drawCircle(fx, fy, R * 0.6);
+    } else {
+      SV.fill(o, '8;10;30', alpha);
+      o.drawRectangle(0, 0, W, H);
+    }
+  }
+  tick(dt) {
+    this.flicker += dt;
+    if (this.area.fire.lit) this.drawCamp();
+  }
+};
+
+};
+gdjs.AreaCode.userFunc0x96bcc0 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+SV.Hud = class {
+  constructor(game) {
+    this.g = game;
+    this.ui = game.ui;
+    this.bars = {};
+  }
+  W() {
+    return this.ui.W();
+  }
+  H() {
+    return this.ui.H();
+  }
+  build() {
+    const ui = this.ui;
+    ui.clear('hud');
+    const W = this.W();
+    const H = this.H();
+    ui.rect(0, 0, W, 150, '10;14;10', 0.62, 'hud', 50);
+    this.clock = ui.text('', 20, 12, 28, SV.C.text, 'hud', 55);
+    this.weather = ui.text('', W / 2 - 60, 12, 28, SV.C.text, 'hud', 55);
+    this.weight = ui.text('', W - 230, 12, 28, SV.C.text, 'hud', 55);
+    const stats = [['kcal', 'Food', SV.C.kcal], ['water', 'Water', SV.C.water], ['heat', 'Warmth', SV.C.heat],
+      ['energy', 'Energy', SV.C.energy], ['health', 'Health', SV.C.health]];
+    const gap = 10;
+    const bw = (W - 40 - gap * 4) / 5;
+    stats.forEach(([k, label, col], i) => {
+      const x = 20 + i * (bw + gap);
+      ui.text(label, x, 56, 20, SV.C.quiet, 'hud', 55, { w: bw, align: 'center' });
+      ui.rect(x, 86, bw, 40, '0;0;0', 0.6, 'hud', 52, 8);
+      const fill = SV.paint(this.g.scene, 'UI', x + 3, 89, 53, (o) => {
+        SV.fill(o, col, 0.9);
+        o.drawRectangle(0, 0, 100, 34);
+      });
+      ui.add(fill, 'hud');
+      const val = ui.text('', x, 92, 22, SV.C.white, 'hud', 56);
+      this.bars[k] = { x, w: bw, fill, val, col, warn: false };
+    });
+    // Joystick (left thumb): drawn where the thumb lands; a faint ring shows where to start.
+    this.stickBase = SV.paint(this.g.scene, 'UI', 0, 0, 60);
+    this.stickKnob = SV.paint(this.g.scene, 'UI', 0, 0, 61);
+    ui.add(this.stickBase, 'hud');
+    ui.add(this.stickKnob, 'hud');
+    this.moveLabel = ui.text('', 30, H - 82, 22, SV.C.quiet, 'hud', 55);
+    // Action button (right thumb): its label follows what is nearest.
+    const r = 96;
+    this.ax = W - 40 - r;
+    this.ay = H - 70 - r;
+    this.actionShape = SV.paint(this.g.scene, 'UI', this.ax, this.ay, 60);
+    ui.add(this.actionShape, 'hud');
+    this.actionText = ui.text('', 0, 0, 28, SV.C.white, 'hud', 62);
+    ui.hit('action', this.ax - r, this.ay - r, r * 2, r * 2, null, 'hud', 40);
+    this.actionR = r;
+    this.setAction('', false, true);
+    // Second action (fill a bottle at the creek...), above the action button.
+    this.second = null;
+    // Bag button
+    ui.button('bag', 'Bag', W / 2 - 80, H - 120, 160, 84, () => this.g.openBag(), 'hud', 45, { size: 30 });
+    this.drawStick(null);
+    this.update(true);
+  }
+  setAction(label, enabled, force) {
+    if (!force && label === this.actionLabel && enabled === this.actionEnabled) return;
+    this.actionLabel = label;
+    this.actionEnabled = enabled;
+    const o = this.actionShape;
+    o.clear();
+    SV.fill(o, enabled ? '200;150;70' : '70;74;66', enabled ? 0.92 : 0.6);
+    o.drawCircle(0, 0, this.actionR);
+    o.setOutlineColor(enabled ? '255;220;150' : '110;114;104');
+    o.setOutlineOpacity(255);
+    o.setOutlineSize(4);
+    o.setFillOpacity(0);
+    o.drawCircle(0, 0, this.actionR - 2);
+    o.setOutlineSize(0);
+    const t = this.actionText;
+    t.setText(label || '');
+    let size = 30;
+    t.setCharacterSize(size);
+    while (size > 16 && t.getWidth() > this.actionR * 1.8) {
+      size--;
+      t.setCharacterSize(size);
+    }
+    t.setColor(enabled ? SV.C.white : SV.C.dim);
+    t.setPosition(this.ax - t.getWidth() / 2, this.ay - t.getHeight() / 2);
+  }
+  pressAction(on) {
+    const o = this.actionShape;
+    o.setScale(on ? 0.92 : 1);
+  }
+  setSecond(label, onTap) {
+    const key = label || '';
+    if (key === (this.secondKey || '')) return;
+    this.secondKey = key;
+    this.ui.clear('second');
+    if (!label) return;
+    const w = 230;
+    this.ui.button('second', label, this.ax + this.actionR - w, this.ay - this.actionR - 100, w, 76, onTap, 'second', 45, { size: 26 });
+  }
+  // stick: null, or {bx, by, kx, ky, mode}
+  drawStick(stick) {
+    const b = this.stickBase;
+    const k = this.stickKnob;
+    b.clear();
+    k.clear();
+    const H = this.H();
+    if (!stick) {
+      b.setPosition(160, H - 230);
+      b.setOutlineColor('255;255;255');
+      b.setOutlineOpacity(60);
+      b.setOutlineSize(4);
+      b.setFillOpacity(0);
+      b.drawCircle(0, 0, 110);
+      b.setOutlineSize(0);
+      SV.fill(k, '255;255;255', 0.12);
+      k.setPosition(160, H - 230);
+      k.drawCircle(0, 0, 44);
+      return;
+    }
+    b.setPosition(stick.bx, stick.by);
+    SV.fill(b, '0;0;0', 0.25);
+    b.drawCircle(0, 0, 110);
+    b.setOutlineColor(stick.mode === 'run' ? '255;180;90' : '255;255;255');
+    b.setOutlineOpacity(150);
+    b.setOutlineSize(4);
+    b.setFillOpacity(0);
+    b.drawCircle(0, 0, 110);
+    b.setOutlineSize(0);
+    k.setPosition(stick.kx, stick.ky);
+    SV.fill(k, '255;255;255', 0.55);
+    k.drawCircle(0, 0, 44);
+  }
+  setMoveLabel(s) {
+    if (s === this.lastMove) return;
+    this.lastMove = s;
+    this.moveLabel.setText(s);
+  }
+  update(force) {
+    const now = Date.now();
+    if (!force && now - (this.lastDraw || 0) < 200) return;
+    this.lastDraw = now;
+    const run = SV.run;
+    const p = run.player;
+    this.clock.setText('Day ' + run.day + '  ' + SV.util.fmtHour(run.hour));
+    // The air temperature, and what is warming you (the body heat bar uses the felt temperature).
+    const air = Math.round(SV.Run.airTemp());
+    const felt = Math.round(SV.Body.feltTemp(this.g.area, p.x, p.y));
+    const a = this.g.area;
+    const byFire = a.fire.lit && SV.util.dist(p.x, p.y, a.cx, a.cy) < (SV.B().FireRadius || 230);
+    const note = felt > air ? (byFire ? ' · fire' : ' · shelter') : felt < air ? ' · wet' : '';
+    this.weather.setText((SV.Run.isNight() ? 'Night ' : '') + air + '°C' + note);
+    this.weather.setX(this.W() / 2 - this.weather.getWidth() / 2);
+    const w = SV.Run.weight();
+    const lim = SV.Run.carryLimit();
+    this.weight.setText(SV.util.kg(w) + ' / ' + lim + ' kg');
+    this.weight.setColor(w > lim ? SV.C.bad : SV.C.text);
+    this.weight.setX(this.W() - 20 - this.weight.getWidth());
+    const B = SV.B();
+    const vals = { kcal: p.kcal / (B.MaxKcal || 3000), water: p.water / 100, heat: p.heat / 100, energy: p.energy / 100, health: p.health / 100 };
+    for (const [k, b] of Object.entries(this.bars)) {
+      const v = SV.util.clamp(vals[k], 0, 1);
+      b.fill.setScaleX(Math.max(0.001, (v * (b.w - 6)) / 100));
+      const low = v < 0.2;
+      const blink = low && Math.floor(now / 400) % 2 === 0;
+      SV.alpha(b.fill, blink ? 0.35 : 1);
+      b.val.setText(k === 'kcal' ? String(Math.round(p.kcal)) : Math.round(v * 100) + '%');
+      b.val.setX(b.x + b.w / 2 - b.val.getWidth() / 2);
+    }
+  }
+};
+
+};
+gdjs.AreaCode.userFunc0x96d8e0 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Mixed into SV.Area (src/11_area.js). Only one panel is open at a time (this.panel).
+SV.Panels = {
+  closePanel() {
+    this.ui.clear('panel');
+    this.panel = null;
+  },
+  // A panel box filling most of the screen; returns {x, y (content top), w, bottom}.
+  openPanel(name, title, h) {
+    this.closePanel();
+    this.panel = name;
+    const W = this.ui.W();
+    const H = this.ui.H();
+    this.ui.blocker('panel', 100, 0.45);
+    const w = Math.min(680, W - 32);
+    const x = (W - w) / 2;
+    h = Math.min(h || H - 220, H - 200);
+    const y = Math.max(300, (H - h) / 2 + 60);
+    h = Math.min(h, H - y - 20);
+    const top = this.ui.panel('panel', title, x, y, w, h, 101);
+    return { x: x + 20, y: top, w: w - 40, bottom: y + h - 20, px: x, pw: w };
+  },
+  // Buttons in a two-column grid. items: [{tag, label, sub, onTap, disabled, color}]
+  grid(box, items, y, rowH) {
+    rowH = rowH || 100;
+    const gap = 12;
+    const cw = (box.w - gap) / 2;
+    items.forEach((it, i) => {
+      const cx = box.x + (i % 2) * (cw + gap);
+      const cy = y + Math.floor(i / 2) * (rowH + gap);
+      this.ui.button(it.tag, it.label, cx, cy, cw, rowH, it.onTap, 'panel', 110,
+        { size: 26, sub: it.sub, disabled: it.disabled, color: it.color });
+    });
+    return y + Math.ceil(items.length / 2) * (rowH + gap);
+  },
+  needsText(needs) {
+    return Object.entries(needs || {}).map(([id, n]) => SV.Run.count(id) + '/' + n + ' ' + SV.item(id).Name.toLowerCase()).join(', ');
+  },
+  shelterNeeds() {
+    const base = (SV.data.camp.Shelter || {}).Needs || {};
+    const off = SV.Run.perk('ShelterDiscount', 0);
+    const out = {};
+    for (const [k, v] of Object.entries(base)) out[k] = Math.max(1, Math.round(v * (1 - off)));
+    return out;
+  },
+  // ---------- camp ----------
+  openCamp() {
+    const a = this.area;
+    const C = SV.data.camp;
+    const B = SV.B();
+    const box = this.openPanel('camp', 'Camp', 860);
+    const fire = a.fire;
+    const items = [];
+    if (!fire.built) {
+      const n = (C.Fire || {}).Needs || {};
+      items.push({ tag: 'camp:buildfire', label: 'Build fire pit', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildFire() });
+    } else if (!fire.lit) {
+      const m = SV.Run.count('matches');
+      items.push({ tag: 'camp:light', label: 'Light fire', sub: m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)', onTap: () => this.lightFire(), color: '110;70;34' });
+    } else {
+      items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h more · have ' + SV.Run.count('stick'),
+        disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
+    }
+    if (fire.lit && SV.Run.count('log')) {
+      items.push({ tag: 'camp:addlog', label: 'Add a log', sub: '+' + (B.FireLogHours || 4) + ' h · have ' + SV.Run.count('log'),
+        disabled: fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('log') });
+    }
+    if (!a.shelter) {
+      const n = this.shelterNeeds();
+      items.push({ tag: 'camp:shelter', label: 'Build lean-to', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildShelter() });
+    }
+    const cookable = Object.keys(SV.run.inv).filter((id) => SV.item(id).Cooks || SV.item(id).Boils);
+    items.push({ tag: 'camp:cook', label: 'Cook / boil', sub: fire.lit ? (cookable.length ? cookable.map((id) => SV.item(id).Name).join(', ') : 'Nothing to cook') : 'Needs a lit fire',
+      disabled: !fire.lit || !cookable.length, onTap: () => this.cookAll() });
+    items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
+    items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
+    const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
+    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: canSleep ? 'Until morning' : 'Only at night or when tired', disabled: !canSleep,
+      onTap: () => this.sleep(null, true) });
+    items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
+    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.run.remaining + ' areas to the road', onTap: () => this.openTravel(), color: '60;80;100' });
+    items.push({ tag: 'camp:menu', label: 'Save & quit', sub: this.quitNote(), onTap: () => this.quit() });
+    let y = this.grid(box, items, box.y, 96);
+    this.ui.button('camp:forage', 'Forage', box.x, Math.min(box.bottom - 100, y + 6), box.w, 100, () => this.closePanel(), 'panel', 110,
+      { size: 36, color: '90;110;50', sub: 'Leave camp to gather and hunt' });
+  },
+  quitNote() {
+    const s = SV.Run.difficulty().Save;
+    if (s === 'sleep') return 'Keeps your last sleep';
+    return 'Saves now';
+  },
+  quit() {
+    const s = SV.Run.difficulty().Save;
+    if (s !== 'sleep') SV.Run.save();
+    this.leaving = true;
+    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+  },
+  buildFire() {
+    const C = SV.data.camp.Fire || {};
+    if (!SV.Run.has(C.Needs)) return;
+    SV.Run.spend(C.Needs);
+    this.area.fire.built = true;
+    this.work(2);
+    this.view.drawCamp();
+    this.ui.toast('Fire pit ready. Now light it.', SV.C.good);
+    this.openCamp();
+  },
+  lightFire() {
+    if (SV.Run.count('matches')) {
+      SV.Run.remove('matches');
+      this.fireLit(true);
+      return;
+    }
+    this.openFirePlow();
+  },
+  fireLit(match) {
+    const B = SV.B();
+    const f = this.area.fire;
+    f.lit = true;
+    f.fuel = Math.max(f.fuel, (B.FireStickHours || 0.75) * 3);
+    this.xp('firecraft', (SV.data.camp.Fire || {}).Xp || 20);
+    this.ui.toast(match ? 'The match catches. Your fire is burning.' : 'Smoke, then a flame! Your fire is burning.', SV.C.good);
+    this.view.drawCamp();
+    this.openCamp();
+  },
+  addFuel(id) {
+    const B = SV.B();
+    if (!SV.Run.count(id)) return;
+    SV.Run.remove(id);
+    const f = this.area.fire;
+    f.fuel = Math.min(B.FireMaxHours || 10, f.fuel + (id === 'log' ? B.FireLogHours || 4 : B.FireStickHours || 0.75));
+    this.openCamp();
+  },
+  buildShelter() {
+    const n = this.shelterNeeds();
+    if (!SV.Run.has(n)) return;
+    SV.Run.spend(n);
+    this.area.shelter = true;
+    this.work(6);
+    this.xp('building', (SV.data.camp.Shelter || {}).Xp || 40);
+    this.view.drawCamp();
+    this.ui.toast('Your lean-to keeps off the wind (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
+    this.openCamp();
+  },
+  cookAll() {
+    const C = SV.data.camp;
+    const done = [];
+    for (const id of Object.keys(SV.run.inv)) {
+      const it = SV.item(id);
+      const to = it.Cooks || it.Boils;
+      if (!to) continue;
+      const n = SV.Run.count(id);
+      SV.Run.remove(id, n);
+      SV.Run.add(to, n);
+      done.push(n + ' ' + SV.item(to).Name.toLowerCase());
+      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) * n);
+    }
+    this.passTime(0.5 * done.length);
+    this.ui.toast('Ready: ' + done.join(', '), SV.C.good);
+    this.openCamp();
+  },
+  // ---------- fire plow: rub fast enough to make an ember ----------
+  openFirePlow() {
+    const B = SV.B();
+    const box = this.openPanel('fireplow', 'Fire plow', 700);
+    this.plow = { heat: 0, time: B.FirePlowSeconds || 12, box };
+    this.ui.text('Tap Rub! as fast as you can. Keep the heat up until the ember glows.', box.x, box.y, 26, SV.C.text, 'panel', 110,
+      { w: box.w, wrap: true });
+    this.ui.rect(box.x, box.y + 110, box.w, 50, '0;0;0', 0.6, 'panel', 105, 10);
+    this.plowFill = SV.paint(this.scene, 'UI', box.x + 4, box.y + 114, 106, (o) => {
+      SV.fill(o, '240;120;40', 1);
+      o.drawRectangle(0, 0, 100, 42);
+    });
+    this.ui.add(this.plowFill, 'panel');
+    this.plowText = this.ui.text('', box.x, box.y + 180, 26, SV.C.quiet, 'panel', 110);
+    this.ui.button('plow:rub', 'Rub!', box.x + box.w / 2 - 150, box.y + 240, 300, 200, () => this.rub(), 'panel', 110,
+      { size: 48, color: '130;80;36' });
+    this.ui.button('plow:stop', 'Give up', box.x + box.w / 2 - 110, box.y + 470, 220, 80, () => this.openCamp(), 'panel', 110, { size: 26 });
+    this.updatePlow(0);
+  },
+  rub() {
+    const B = SV.B();
+    if (!this.plow) return;
+    this.plow.heat += (B.FirePlowHeatPerTap || 7) + SV.Run.level('firecraft') * (B.FirePlowHeatPerLevel || 0.35);
+    this.work(0.25);
+  },
+  updatePlow(dt) {
+    const B = SV.B();
+    const pl = this.plow;
+    if (!pl || this.panel !== 'fireplow') return;
+    pl.time -= dt;
+    pl.heat = Math.max(0, pl.heat - (B.FirePlowCoolPerSec || 22) * dt * (SV.run.player.energy < 20 ? 1.4 : 1));
+    this.plowFill.setScaleX(Math.max(0.001, (Math.min(100, pl.heat) / 100) * ((pl.box.w - 8) / 100)));
+    this.plowText.setText('Heat ' + Math.round(Math.min(100, pl.heat)) + '%   ·   ' + Math.max(0, Math.ceil(pl.time)) + ' s');
+    if (pl.heat >= 100 || pl.time <= 0) SV.Input.hold(700); // fingers still tapping Rub!
+    if (pl.heat >= 100) {
+      this.plow = null;
+      this.fireLit(false);
+    } else if (pl.time <= 0) {
+      this.plow = null;
+      this.xp('firecraft', 4);
+      this.ui.toast('The ember died. Rest a moment and try again.', SV.C.bad);
+      this.openCamp();
+    }
+  },
+  // ---------- crafting ----------
+  openCraft() {
+    const box = this.openPanel('craft', 'Craft', 1000);
+    let y = box.y;
+    for (const r of SV.data.recipes) {
+      const lvl = SV.Run.level(r.Skill);
+      const known = lvl >= (r.Level || 1);
+      const can = known && SV.Run.has(r.Needs);
+      const skill = (SV.byId(SV.data.skills, r.Skill) || {}).Name || r.Skill;
+      const sub = known ? this.needsText(r.Needs) : 'Needs ' + skill + ' level ' + r.Level;
+      this.ui.button('craft:' + r.Id, SV.item(r.Makes).Name + (r.Qty > 1 ? ' ×' + r.Qty : ''), box.x, y, box.w, 104, () => this.craft(r), 'panel', 110,
+        { size: 30, sub, disabled: !can, align: 'left' });
+      y += 116;
+    }
+    this.ui.button('craft:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  craft(r) {
+    if (!SV.Run.has(r.Needs)) return;
+    SV.Run.spend(r.Needs);
+    SV.Run.add(r.Makes, r.Qty || 1);
+    SV.run.stats.crafted++;
+    this.work(1);
+    this.xp(r.Skill, r.Xp || 10);
+    this.ui.toast('Made: ' + SV.item(r.Makes).Name, SV.C.good);
+    this.openCraft();
+  },
+  // ---------- skills ----------
+  openSkills() {
+    const box = this.openPanel('skills', 'Skills', 1020);
+    let y = box.y;
+    for (const s of SV.data.skills) {
+      const lvl = SV.Run.level(s.Id);
+      const xp = SV.run.skills[s.Id] || 0;
+      const a = SV.Run.xpFor(lvl);
+      const b = SV.Run.xpFor(lvl + 1);
+      const frac = b > a ? (xp - a) / (b - a) : 1;
+      this.ui.text(s.Name, box.x, y, 26, SV.C.text, 'panel', 110);
+      this.ui.text('Lv ' + lvl, box.x + box.w * 0.42, y, 26, SV.C.accent, 'panel', 110);
+      this.ui.rect(box.x + box.w * 0.6, y + 6, box.w * 0.4, 20, '0;0;0', 0.6, 'panel', 105, 6);
+      this.ui.rect(box.x + box.w * 0.6 + 2, y + 8, Math.max(2, (box.w * 0.4 - 4) * frac), 16, '120;180;90', 1, 'panel', 106, 5);
+      y += 56;
+    }
+    this.ui.button('skills:back', 'Back', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  // ---------- bag ----------
+  openBag(page) {
+    this.bagPage = page || 0;
+    const inCamp = SV.World.inCamp(this.area, SV.run.player.x, SV.run.player.y);
+    const box = this.openPanel('bag', 'Bag  ' + SV.util.kg(SV.Run.weight()) + ' / ' + SV.Run.carryLimit() + ' kg', 1060);
+    const ids = Object.keys(SV.run.inv).sort((a, b) => SV.item(a).Name.localeCompare(SV.item(b).Name));
+    const per = 6;
+    const pages = Math.max(1, Math.ceil(ids.length / per));
+    this.bagPage = Math.min(this.bagPage, pages - 1);
+    let y = box.y;
+    if (!ids.length) this.ui.text('Your bag is empty.', box.x, y, 28, SV.C.quiet, 'panel', 110);
+    const knows = SV.Run.perk('KnowsPlants', false) || SV.Run.level('foraging') >= 15;
+    for (const id of ids.slice(this.bagPage * per, this.bagPage * per + per)) {
+      const it = SV.item(id);
+      const n = SV.Run.count(id);
+      this.ui.rect(box.x, y, box.w, 88, SV.C.panel2, 0.9, 'panel', 104, 10);
+      this.ui.add(SV.paint(this.scene, 'UI', box.x + 30, y + 44, 106, (o) => {
+        SV.fill(o, it.Color || '200;200;200', 1);
+        o.drawCircle(0, 0, 16);
+      }), 'panel');
+      let name = it.Name + (n > 1 ? '  ×' + n : '');
+      if (knows && it.Poison) name += ' (poisonous)';
+      this.ui.text(name, box.x + 58, y + 10, 26, SV.C.text, 'panel', 110, { w: box.w * 0.5 });
+      const info = [SV.util.kg((it.Kg || 0) * n) + ' kg'];
+      if (it.Kcal) info.push(it.Kcal + ' kcal');
+      this.ui.text(info.join(' · '), box.x + 58, y + 50, 20, SV.C.quiet, 'panel', 110);
+      const acts = [];
+      if (it.Kcal) acts.push(['Eat', () => this.eat(id)]);
+      if (it.Drink) acts.push(['Drink', () => this.drinkBottle(id)]);
+      if (it.Trap && !inCamp) acts.push(['Set here', () => this.setSnare(id)]);
+      acts.push(['Drop', () => this.drop(id)]);
+      let bx = box.x + box.w;
+      for (const [label, fn] of acts.reverse()) {
+        const bw = label.length > 5 ? 128 : 96;
+        bx -= bw + 8;
+        this.ui.button('bag:' + label.toLowerCase().replace(' ', '') + ':' + id, label, bx, y + 12, bw, 64, fn, 'panel', 110, { size: 22 });
+      }
+      y += 98;
+    }
+    if (pages > 1) {
+      this.ui.button('bag:prev', '<', box.x, box.bottom - 180, 120, 76, () => this.openBag(this.bagPage - 1), 'panel', 110, { disabled: this.bagPage === 0 });
+      this.ui.text((this.bagPage + 1) + ' / ' + pages, box.x + box.w / 2 - 30, box.bottom - 160, 26, SV.C.quiet, 'panel', 110);
+      this.ui.button('bag:next', '>', box.x + box.w - 120, box.bottom - 180, 120, 76, () => this.openBag(this.bagPage + 1), 'panel', 110, { disabled: this.bagPage >= pages - 1 });
+    }
+    this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
+  },
+  eat(id) {
+    for (const m of SV.Body.eat(id)) this.ui.toast(m, m.startsWith('+') ? SV.C.good : SV.C.bad);
+    this.openBag(this.bagPage);
+  },
+  drinkBottle(id) {
+    const it = SV.item(id);
+    SV.Run.remove(id);
+    SV.Run.add(it.Empties || 'bottle_empty');
+    const m = SV.Body.drink(it.Drink || 40, it.Unsafe ? 1 - (SV.Run.map().CreekSafe || 0.85) : 0);
+    this.ui.toast(m || 'Water +' + (it.Drink || 40) + '%', m ? SV.C.bad : SV.C.good);
+    this.openBag(this.bagPage);
+  },
+  setSnare(id) {
+    const p = SV.run.player;
+    if (SV.World.inWater(this.area, p.x, p.y)) {
+      this.ui.toast('Not in the water.', SV.C.bad);
+      return;
+    }
+    SV.Run.remove(id);
+    const x = p.x + Math.cos(p.facing) * 30;
+    const y = p.y + Math.sin(p.facing) * 30;
+    this.area.traps.push({ x: Math.round(x), y: Math.round(y), state: 'set', t: SV.now() });
+    this.view.drawTraps();
+    const fresh = this.area.tracks.filter((k) => SV.util.dist(k.x, k.y, x, y) < 60 && SV.now() - k.t < 6).length;
+    this.ui.toast(fresh >= 3 ? 'Snare set on a busy rabbit run.' : fresh ? 'Snare set. A few tracks pass here.' : 'Snare set. No fresh tracks here...',
+      fresh >= 3 ? SV.C.good : SV.C.text);
+    this.closePanel();
+  },
+  drop(id) {
+    const p = SV.run.player;
+    SV.Run.remove(id);
+    const ob = { id: this.area.nextId++, t: 'item', item: id, x: Math.round(p.x + 20), y: Math.round(p.y + 20), r: 12 };
+    this.area.objs.push(ob);
+    this.view.addObj(ob);
+    this.openBag(this.bagPage);
+  },
+  // ---------- travel ----------
+  openTravel() {
+    const box = this.openPanel('travel', 'Travel on', 1000);
+    if (!this.travelOptions) this.travelOptions = SV.Travel.options();
+    const can = SV.Travel.canTravel();
+    let y = box.y;
+    this.ui.text(can ? 'Fire, shelter and traps stay here. Take what you can carry.' :
+      'Your bag is far too heavy to travel (' + SV.util.kg(SV.Run.weight()) + ' kg). Drop something.', box.x, y, 24,
+    can ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w, wrap: true });
+    y += 90;
+    this.travelOptions.forEach((o, i) => {
+      this.ui.button('travel:' + i, o.dir, box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
+        { size: 32, sub: o.hint + ' · ' + o.hours + ' h', disabled: !can, align: 'left' });
+      y += 166;
+    });
+    this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  travel(opt) {
+    if (!SV.Travel.canTravel()) return;
+    const msgs = SV.Travel.go(opt);
+    SV.pendingMessages = msgs;
+    this.travelOptions = null;
+    if (SV.Body.dead()) SV.run.over = 'dead';
+    else if (!SV.run.over && SV.Run.difficulty().Save !== 'sleep') SV.Run.save();
+    if (SV.run.over === 'rescued') SV.Run.clear();
+    this.leaving = true;
+    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+  },
+  // ---------- the end ----------
+  openEnd(kind) {
+    const run = SV.run;
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);
+    const cause = this.deathCause();
+    const lines = kind === 'rescued'
+      ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + '.']
+      : [cause, 'You survived ' + plural(run.day, 'day') + ' and walked through ' + plural(run.areaNo, 'area') + '.'];
+    lines.push('Food eaten: ' + run.stats.eaten + ' kcal · Rabbits: ' + run.stats.caught + ' · Items made: ' + run.stats.crafted);
+    let y = box.y;
+    for (const l of lines) {
+      const t = this.ui.text(l, box.x, y, 28, SV.C.text, 'panel', 110, { w: box.w, wrap: true });
+      y += t.getHeight() + 18;
+    }
+    const perma = SV.Run.difficulty().Permadeath;
+    if (kind === 'dead' && perma) {
+      this.ui.text('Iron Man: this run is gone.', box.x, y + 10, 26, SV.C.bad, 'panel', 110);
+      y += 60;
+    }
+    const save = kind === 'dead' && !perma ? SV.Run.load() : null;
+    if (save) {
+      this.ui.button('end:load', 'Load last save', box.x, box.bottom - 200, box.w, 90, () => {
+        SV.run = save;
+        this.leaving = true;
+        SV.pendingMessages = ['Back to your last save: day ' + save.day + ', ' + SV.util.fmtHour(save.hour) + '.'];
+        this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+      }, 'panel', 110, { size: 30, color: '70;88;46' });
+    }
+    this.ui.button('end:menu', 'Main menu', box.x, box.bottom - 96, box.w, 90, () => {
+      this.leaving = true;
+      this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+    }, 'panel', 110, { size: 30 });
+  },
+  deathCause() {
+    const p = SV.run.player;
+    if (p.water <= 0) return 'You died of thirst.';
+    if (p.heat <= 15) return 'The cold took you in the night.';
+    if (p.kcal <= 0) return 'You starved.';
+    if (p.sick > 0) return 'Sickness wore you down.';
+    return 'Your body gave out.';
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0x96dab8 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: Area scene (one wilderness area around a camp square) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Left thumb: joystick (light push sneaks, push walks, past the ring runs). Right thumb: the action
+// button, whose label follows what is nearest; with a spear and nothing to pick up, hold it to aim
+// and release to throw. Standing in the camp square opens the camp panel (Forage closes it).
+SV.Area = class {
+  constructor(scene) {
+    this.scene = scene;
+    SV.loadData(scene);
+    SV.game = this;
+    SV.Viewport.fit(scene.getGame());
+    SV.Input.sceneStarted();
+    this.ui = new SV.UI(scene);
+    if (!SV.run) SV.run = SV.Run.load();
+    if (!SV.run || !SV.run.area) {
+      this.leaving = true;
+      scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+      return;
+    }
+    this.area = SV.run.area;
+    this.view = new SV.View(scene, this.area);
+    this.view.build();
+    this.hud = new SV.Hud(this);
+    this.hud.build();
+    this.lastW = this.ui.W();
+    this.panel = null;
+    this.stick = null; // {id, bx, by, dx, dy, mag, mode}
+    this.aim = null; // {t, angle}
+    this.spearFly = null;
+    this.target = null;
+    this.timers = { regrow: 0, track: 0, auto: SV.now() };
+    const p = SV.run.player;
+    this.wasInCamp = SV.World.inCamp(this.area, p.x, p.y);
+    for (const m of SV.pendingMessages || []) this.ui.toast(m);
+    SV.pendingMessages = null;
+    if (SV.run.over === 'rescued') this.openEnd('rescued');
+    else if (SV.run.over === 'dead' || SV.Body.dead()) this.die();
+    else if (this.wasInCamp) this.openCamp();
+    this.updateCamera();
+  }
+  debugState() {
+    const run = SV.run;
+    return {
+      scene: 'Area', panel: this.panel, target: this.target ? this.target.kind + ':' + (this.target.label || '') : null,
+      player: run && run.player, inv: run && run.inv, day: run && run.day, hour: run && run.hour, remaining: run && run.remaining,
+      fire: this.area && this.area.fire, shelter: this.area && this.area.shelter, traps: this.area && this.area.traps,
+      rabbits: this.area && this.area.rabbits.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), state: r.state })),
+      tracks: this.area && this.area.tracks.length, over: run && run.over, areaNo: run && run.areaNo,
+      skills: run && Object.fromEntries(SV.data.skills.map((s) => [s.Id, SV.Run.level(s.Id)])),
+    };
+  }
+  // ---------- helpers ----------
+  xp(skill, n) {
+    const lvl = SV.Run.addXp(skill, Math.round(n));
+    if (lvl) {
+      const name = (SV.byId(SV.data.skills, skill) || {}).Name || skill;
+      this.ui.toast(name + ' level ' + lvl + '!', SV.C.accent);
+    }
+  }
+  // Physical work: calories and energy (n actions' worth).
+  work(n) {
+    const B = SV.B();
+    const p = SV.run.player;
+    const drain = SV.Run.difficulty().Drain || 1;
+    p.kcal = Math.max(0, p.kcal - (B.KcalWorkPerAction || 12) * n * drain);
+    p.energy = Math.max(0, p.energy - (B.EnergyWorkPerAction || 0.6) * n * drain);
+  }
+  // Time passing in one go (cooking, resting...), in quarter hours.
+  passTime(hours, act) {
+    const steps = Math.max(1, Math.round(hours * 4));
+    const h = hours / steps;
+    const msgs = [];
+    const a = this.area;
+    const p = SV.run.player;
+    let fireOut = false;
+    for (let i = 0; i < steps; i++) {
+      SV.Run.advance(h);
+      if (a.fire.lit) {
+        a.fire.fuel -= h;
+        if (a.fire.fuel <= 0) {
+          a.fire.fuel = 0;
+          a.fire.lit = false;
+          fireOut = true;
+        }
+      }
+      for (const m of SV.Body.tick(h, act, SV.Body.feltTemp(a, p.x, p.y))) if (!msgs.includes(m)) msgs.push(m);
+      if (SV.Body.dead()) break;
+    }
+    if (fireOut) msgs.push('Your fire burned out.');
+    for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
+    return msgs;
+  }
+  // Sleep until morning (hours null) or rest some hours, in camp.
+  sleep(hours, isSleep) {
+    const C = SV.data.camp;
+    const run = SV.run;
+    if (hours === null) {
+      const wake = C.SleepUntilHour || 7;
+      hours = (wake - run.hour + 24) % 24;
+      if (hours < 1) hours = 8;
+      hours = Math.min(hours, 12);
+    }
+    const before = { kcal: run.player.kcal, day: run.day };
+    const msgs = this.passTime(hours, isSleep ? { sleep: true } : { rest: true });
+    const caught = SV.Animals.offline(this.area, hours);
+    for (const r of Object.values(this.view.rabbits)) r.deleteFromScene();
+    this.view.rabbits = {};
+    for (const r of this.area.rabbits) this.view.addRabbit(r);
+    this.view.drawTraps();
+    this.view.drawCamp();
+    if (SV.Body.dead()) {
+      this.die();
+      return;
+    }
+    this.ui.toast((isSleep ? 'You slept ' : 'You rested ') + Math.round(hours * 10) / 10 + ' h. (' +
+      Math.round(before.kcal - run.player.kcal) + ' kcal used)');
+    for (const m of msgs) this.ui.toast(m, SV.C.bad);
+    if (caught.length) this.ui.toast('Something is moving in one of your snares...', SV.C.good);
+    if (isSleep) SV.Run.save();
+    this.openCamp();
+  }
+  die() {
+    SV.run.over = 'dead';
+    if (SV.Run.difficulty().Permadeath) SV.Run.clear();
+    this.stick = null;
+    this.aim = null;
+    this.openEnd('dead');
+  }
+  // ---------- what the action button would do here ----------
+  findTarget() {
+    const a = this.area;
+    const p = SV.run.player;
+    const B = SV.B();
+    const R = B.InteractRange || 70;
+    const hasAxe = SV.Run.hasFlag('Axe');
+    let best = null;
+    let bestD = 1e9;
+    const consider = (t, d) => {
+      if (d < bestD) {
+        best = t;
+        bestD = d;
+      }
+    };
+    for (const r of a.rabbits) {
+      if (r.state === 'hidden') continue;
+      const d = SV.util.dist(p.x, p.y, r.x, r.y);
+      if (d < 56) consider({ kind: 'rabbit', r, label: 'Grab!' }, d - 30);
+    }
+    for (const t of a.traps) {
+      const d = SV.util.dist(p.x, p.y, t.x, t.y);
+      if (d > R) continue;
+      const label = t.state === 'caught' ? 'Take rabbit' : t.state === 'sprung' ? 'Reset snare' : 'Pick up snare';
+      consider({ kind: 'trap', trap: t, label }, d - (t.state === 'caught' ? 20 : 0));
+    }
+    for (const o of a.objs) {
+      const d = SV.util.dist(p.x, p.y, o.x, o.y);
+      if (d > R + (o.t === 'tree' ? 40 : 0)) continue;
+      let label = null;
+      if (o.t === 'stick') label = 'Pick up stick';
+      else if (o.t === 'stone') label = 'Pick up stone';
+      else if (o.t === 'grass') label = 'Pull dry grass';
+      else if (o.t === 'mushroom') label = 'Pick mushroom';
+      else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
+      else if (o.t === 'tree' && hasAxe) label = 'Chop';
+      else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
+      if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : 0));
+    }
+    if (!best && SV.World.nearWater(a, p.x, p.y)) best = { kind: 'water', label: 'Drink' };
+    if (!best && SV.World.inCamp(a, p.x, p.y)) best = { kind: 'camp', label: 'Camp' };
+    if (!best && SV.Run.count('spear')) best = { kind: 'throw', label: 'Hold to aim' };
+    return best;
+  }
+  doAction(t) {
+    if (!t) return;
+    const a = this.area;
+    const B = SV.B();
+    const run = SV.run;
+    if (t.kind === 'camp') {
+      this.openCamp();
+      return;
+    }
+    if (t.kind === 'water') {
+      const m = SV.Body.drink(B.CreekDrink || 30, 1 - (SV.Run.map().CreekSafe || 0.85));
+      this.ui.toast(m || 'You drink from the creek. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
+      return;
+    }
+    if (t.kind === 'rabbit') {
+      const r = t.r;
+      const D = SV.Animals.def();
+      if (SV.Animals.catchable(r)) {
+        SV.Animals.removeRabbit(a, r);
+        this.view.removeRabbit(r);
+        SV.Run.add(D.Drop || 'raw_rabbit');
+        run.stats.caught++;
+        this.xp('hunting', D.CatchXp || 25);
+        this.ui.toast(r.state === 'flee' ? 'Worn out, it could not get away. Got it!' : 'You grabbed it before it saw you!', SV.C.good);
+      } else {
+        r.fleeT = Math.max(0, r.fleeT - 0.4);
+        r.jink = (Math.random() - 0.5) * 3;
+        this.ui.toast('Too quick! Chase it until it tires.', SV.C.text);
+      }
+      this.work(1);
+      return;
+    }
+    if (t.kind === 'trap') {
+      const tr = t.trap;
+      if (tr.state === 'caught') {
+        SV.Run.add('raw_rabbit');
+        run.stats.caught++;
+        tr.state = 'set';
+        this.xp('trapping', SV.Animals.def().TrapXp || 35);
+        this.ui.toast('A rabbit! The snare is set again.', SV.C.good);
+      } else if (tr.state === 'sprung') {
+        tr.state = 'set';
+        this.xp('trapping', 2);
+        this.ui.toast('Snare reset.');
+      } else {
+        a.traps.splice(a.traps.indexOf(tr), 1);
+        SV.Run.add('snare');
+      }
+      this.view.drawTraps();
+      return;
+    }
+    if (t.kind === 'obj') {
+      const o = t.obj;
+      this.work(o.t === 'tree' ? 1 : 0.3);
+      switch (o.t) {
+        case 'stick':
+        case 'stone':
+          SV.Run.add(o.t);
+          this.removeObj(o);
+          break;
+        case 'grass':
+          SV.Run.add('dry_grass', 2);
+          this.removeObj(o);
+          this.xp('foraging', 2);
+          break;
+        case 'mushroom':
+          SV.Run.add(o.red ? 'red_mushroom' : 'mushroom');
+          this.removeObj(o);
+          this.xp('foraging', 4);
+          if (o.red && (SV.Run.perk('KnowsPlants', false) || SV.Run.level('foraging') >= 15)) this.ui.toast('A red-cap. That one is poisonous.', SV.C.bad);
+          break;
+        case 'bush': {
+          const n = 1 + SV.Run.perk('BerryBonus', 0) + Math.floor(SV.Run.level('foraging') / 15);
+          SV.Run.add('berries', n);
+          if (o.berries === o.max) o.regrowAt = SV.now() + (B.BerryRegrowHours || 8);
+          o.berries--;
+          this.view.drawObj(o);
+          this.xp('foraging', 5);
+          this.ui.toast('+' + n + ' berries', SV.C.good);
+          break;
+        }
+        case 'tree': {
+          o.chops = (o.chops || 0) + 1;
+          const need = Math.max(2, (B.ChopsPerTree || 5) - SV.Run.perk('ChopBonus', 0) - Math.floor(SV.Run.level('woodcutting') / 10));
+          this.xp('woodcutting', 3);
+          this.shake = 0.15;
+          if (o.chops >= need) {
+            o.t = 'stump';
+            o.solid = false;
+            SV.Run.add('log', B.LogsPerTree || 2);
+            SV.Run.add('stick', B.SticksPerTree || 3);
+            this.xp('woodcutting', 20);
+            this.ui.toast('Timber! +' + (B.LogsPerTree || 2) + ' logs, +' + (B.SticksPerTree || 3) + ' sticks', SV.C.good);
+            this.view.addObj(o);
+          } else {
+            this.view.drawObj(o);
+            this.ui.toast('Chop ' + o.chops + ' / ' + need);
+          }
+          break;
+        }
+        case 'item':
+          SV.Run.add(o.item);
+          this.removeObj(o);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+  removeObj(o) {
+    SV.World.remove(this.area, o);
+    this.view.removeObj(o);
+  }
+  // ---------- spear ----------
+  aimCone() {
+    const B = SV.B();
+    const t = this.aim ? Math.min(1, this.aim.t / (B.AimSeconds || 1.3)) : 0;
+    const min = Math.max(1.5, (B.AimMinCone || 4) - SV.Run.level('hunting') * (B.AimConePerLevel || 0.3) * 0.2);
+    const deg = SV.util.lerp(B.AimStartCone || 26, min, t) * SV.Body.shake();
+    return (deg * Math.PI) / 180;
+  }
+  throwSpear() {
+    const B = SV.B();
+    const p = SV.run.player;
+    const cone = this.aimCone();
+    const angle = this.aim.angle + (Math.random() * 2 - 1) * cone;
+    this.aim = null;
+    this.view.drawAim(p, null);
+    SV.Run.remove('spear');
+    this.work(1);
+    this.spearFly = { x: p.x, y: p.y, angle, left: B.SpearRange || 460 };
+    this.view.spear.hide(false);
+  }
+  updateSpear(dt) {
+    const s = this.spearFly;
+    if (!s) return;
+    const B = SV.B();
+    const step = Math.min(s.left, (B.SpearSpeed || 1000) * dt);
+    s.x += Math.cos(s.angle) * step;
+    s.y += Math.sin(s.angle) * step;
+    s.left -= step;
+    let land = s.left <= 0;
+    let hit = null;
+    for (const r of this.area.rabbits) {
+      if (r.state === 'hidden') continue;
+      if (SV.util.dist(s.x, s.y, r.x, r.y) < (SV.Animals.def().Radius || 14) + 12) hit = r;
+    }
+    for (const o of this.area.objs) {
+      if (o.solid && SV.util.dist(s.x, s.y, o.x, o.y) < (o.t === 'tree' ? 16 : o.r)) land = true;
+    }
+    if (s.x < 0 || s.y < 0 || s.x > this.area.size || s.y > this.area.size) land = true;
+    const v = this.view.spear;
+    v.clear();
+    v.setOutlineColor('170;120;70');
+    v.setOutlineOpacity(255);
+    v.setOutlineSize(5);
+    v.drawLineV2(-34, 0, 30, 0, 5);
+    v.setOutlineSize(0);
+    SV.fill(v, '160;160;150', 1);
+    v.drawCircle(32, 0, 5);
+    v.setPosition(s.x, s.y);
+    v.setAngle((s.angle * 180) / Math.PI);
+    if (hit) {
+      const D = SV.Animals.def();
+      SV.Animals.removeRabbit(this.area, hit);
+      this.view.removeRabbit(hit);
+      this.dropItem(D.Drop || 'raw_rabbit', hit.x, hit.y);
+      SV.run.stats.caught++;
+      this.xp('hunting', D.HuntXp || 30);
+      this.ui.toast('Hit! Pick up the rabbit and your spear.', SV.C.good);
+      land = true;
+    }
+    if (land) {
+      this.dropItem('spear', s.x, s.y);
+      this.spearFly = null;
+      v.hide();
+      if (!hit) this.ui.toast('Missed. Go and get your spear.');
+    }
+  }
+  dropItem(id, x, y) {
+    const ob = { id: this.area.nextId++, t: 'item', item: id, x: Math.round(x), y: Math.round(y), r: 12 };
+    this.area.objs.push(ob);
+    this.view.addObj(ob);
+  }
+  // ---------- input ----------
+  handleInput() {
+    const ev = SV.Input.poll(this.scene);
+    const W = this.ui.W();
+    const H = this.ui.H();
+    for (const p of ev.started) {
+      if (this.panel) {
+        p.claim = 'ui';
+        continue;
+      }
+      const h = this.ui.hitAt(p.sx, p.sy);
+      if (h && h.tag === 'action') {
+        p.claim = 'action';
+        this.hud.pressAction(true);
+        this.pressTarget = this.target;
+        this.actionPtr = p.id;
+        this.pressAt = Date.now();
+        if (this.target && this.target.kind === 'throw') {
+          this.aim = { t: 0, angle: SV.run.player.facing };
+        }
+      } else if (h) {
+        p.claim = 'ui';
+      } else if (!this.stick && p.sx < W * 0.62 && p.sy > 160) {
+        p.claim = 'stick';
+        this.stick = { id: p.id, bx: p.sx, by: p.sy, dx: 0, dy: 0, mag: 0, mode: 'stand' };
+      } else {
+        p.claim = 'none';
+      }
+    }
+    for (const p of ev.ended) {
+      if (p.claim === 'ui') this.ui.tap(p.sx, p.sy, p.x, p.y);
+      else if (p.claim === 'action') {
+        this.hud.pressAction(false);
+        this.actionPtr = null;
+        SV.tapCount++;
+        if (this.aim) this.throwSpear();
+        else if (this.target && this.pressTarget && this.target.kind === this.pressTarget.kind) this.doAction(this.target);
+      } else if (p.claim === 'stick' && this.stick && this.stick.id === p.id) {
+        this.stick = null;
+        this.hud.drawStick(null);
+      }
+    }
+    // With a spear, holding the action button aims, whatever is nearby (a quick tap still picks up).
+    if (this.actionPtr && SV.Input.pointers[this.actionPtr] && !this.aim && SV.Run.count('spear') && !this.spearFly &&
+        Date.now() - this.pressAt > 300 && !(this.pressTarget && this.pressTarget.kind === 'camp')) {
+      this.aim = { t: 0, angle: SV.run.player.facing };
+    }
+    // Joystick vector.
+    if (this.stick) {
+      const ptr = SV.Input.pointers[this.stick.id];
+      if (ptr) {
+        const R = 110;
+        const dx = ptr.x - this.stick.bx;
+        const dy = ptr.y - this.stick.by;
+        const d = Math.hypot(dx, dy);
+        const mag = d / R;
+        this.stick.dx = d > 0 ? dx / d : 0;
+        this.stick.dy = d > 0 ? dy / d : 0;
+        this.stick.mag = mag;
+        this.stick.mode = mag < 0.15 ? 'stand' : mag < 0.55 ? 'sneak' : mag < 1.35 ? 'walk' : 'run';
+        const k = Math.min(1, mag);
+        this.hud.drawStick({ bx: this.stick.bx, by: this.stick.by, kx: this.stick.bx + this.stick.dx * k * R,
+          ky: this.stick.by + this.stick.dy * k * R, mode: this.stick.mode });
+      }
+    }
+    const K = SV.Input.keys || {};
+    if (!this.stick && (K.x || K.y) && !this.panel) {
+      const d = Math.hypot(K.x, K.y);
+      this.keyMove = { dx: K.x / d, dy: K.y / d, mode: K.run ? 'run' : K.sneak ? 'sneak' : 'walk' };
+    } else {
+      this.keyMove = null;
+    }
+    if (K.action && !this.keyAction && !this.panel) {
+      if (this.target && this.target.kind === 'throw') this.aim = { t: 0, angle: SV.run.player.facing };
+      else this.doAction(this.target);
+    }
+    if (!K.action && this.keyAction && this.aim) this.throwSpear();
+    this.keyAction = !!K.action;
+  }
+  // ---------- per frame ----------
+  move(dt) {
+    const B = SV.B();
+    const p = SV.run.player;
+    const m = this.stick && this.stick.mode !== 'stand' ? this.stick : this.keyMove;
+    let mode = 'stand';
+    let kcal = 0;
+    let water = 0;
+    let energy = 0;
+    if (m && !this.panel) {
+      mode = this.aim ? 'sneak' : m.mode;
+      const base = mode === 'sneak' ? B.SneakSpeed || 110 : mode === 'run' ? B.RunSpeed || 420 : B.WalkSpeed || 250;
+      let speed = base * SV.Body.speedFactor();
+      if (mode === 'run' && p.energy < 8) {
+        mode = 'walk';
+        speed = (B.WalkSpeed || 250) * SV.Body.speedFactor();
+      }
+      if (SV.World.inWater(this.area, p.x, p.y)) speed *= 0.55;
+      const nx = p.x + m.dx * speed * dt;
+      const ny = p.y + m.dy * speed * dt;
+      [p.x, p.y] = SV.World.collide(this.area, nx, ny, 16);
+      if (this.aim) this.aim.angle = Math.atan2(m.dy, m.dx);
+      else p.facing = Math.atan2(m.dy, m.dx);
+      if (mode === 'run') {
+        kcal = (B.KcalRunPerSec || 7) * dt;
+        water = (B.WaterRunPerSec || 0.05) * dt;
+        energy = (B.EnergyRunPerSec || 0.12) * dt;
+      } else {
+        kcal = (B.KcalWalkPerSec || 2) * dt * (mode === 'sneak' ? 0.6 : 1);
+      }
+      if (SV.Run.weight() > SV.Run.carryLimit()) kcal *= 1.5;
+    }
+    if (this.aim) {
+      this.aim.t += dt;
+      p.facing = this.aim.angle;
+    }
+    this.moveMode = mode;
+    this.hud.setMoveLabel(mode === 'stand' ? '' : mode === 'sneak' ? 'Sneaking' : mode === 'run' ? 'Running' : 'Walking');
+    return { kcal, water, energy };
+  }
+  updateCamera() {
+    const p = SV.run.player;
+    const L = this.scene.getLayer('');
+    let sx = 0;
+    let sy = 0;
+    if (this.shake > 0) {
+      sx = (Math.random() - 0.5) * 8;
+      sy = (Math.random() - 0.5) * 8;
+    }
+    // The camera looks a little ahead of the player, so more of the way forward shows above the thumbs.
+    this.camX = p.x + sx;
+    this.camY = p.y + 120 + sy;
+    L.setCameraX(this.camX);
+    L.setCameraY(this.camY);
+  }
+  update() {
+    if (this.leaving) return;
+    const g = this.scene.getGame();
+    SV.Viewport.fit(g);
+    if (this.ui.W() !== this.lastW) {
+      this.lastW = this.ui.W();
+      this.hud.build();
+      if (this.panel === 'camp') this.openCamp();
+    }
+    const dt = Math.min(0.1, this.scene.getElapsedTime() / 1000);
+    const run = SV.run;
+    const a = this.area;
+    this.handleInput();
+    if (run.over) {
+      this.ui.updateToasts(dt);
+      return;
+    }
+    // Time runs while foraging and in camp; the bag, crafting and skills pause it.
+    const paused = this.panel === 'bag' || this.panel === 'craft' || this.panel === 'skills' || this.panel === 'travel';
+    const act = this.move(dt);
+    if (!paused) {
+      const hours = SV.Run.hoursFor(dt);
+      SV.Run.advance(hours);
+      if (a.fire.lit) {
+        a.fire.fuel -= hours;
+        if (a.fire.fuel <= 0) {
+          a.fire.fuel = 0;
+          a.fire.lit = false;
+          this.view.drawCamp();
+          this.ui.toast('Your fire has gone out.', SV.C.bad);
+          if (this.panel === 'camp') this.openCamp();
+        }
+      }
+      const p = run.player;
+      for (const m of SV.Body.tick(hours, act, SV.Body.feltTemp(a, p.x, p.y))) this.ui.toast(m, SV.C.bad);
+      const events = {
+        hide: (r) => this.view.showRabbit(r, false),
+        show: (r) => this.view.showRabbit(r, true),
+        spawn: (r) => this.view.addRabbit(r),
+        flee: () => {},
+        track: () => {},
+        trapped: (trap, r) => {
+          this.view.removeRabbit(r);
+          this.view.drawTraps();
+        },
+        sprung: () => this.view.drawTraps(),
+      };
+      SV.Animals.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, events);
+      this.timers.regrow += hours;
+      if (this.timers.regrow >= 0.25) {
+        this.timers.regrow = 0;
+        for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
+      }
+      if (this.panel === 'fireplow') this.updatePlow(dt);
+      // Iron Man saves by itself every in-game hour.
+      if (SV.Run.difficulty().Save === 'auto' && SV.now() - this.timers.auto >= 1) {
+        this.timers.auto = SV.now();
+        SV.Run.save();
+      }
+      if (SV.Body.dead()) {
+        this.die();
+        return;
+      }
+    }
+    this.updateSpear(dt);
+    // Entering the camp square: Normal saves here.
+    const p = run.player;
+    const inCamp = SV.World.inCamp(a, p.x, p.y);
+    if (inCamp && !this.wasInCamp && SV.Run.difficulty().Save === 'camp') SV.Run.save();
+    this.wasInCamp = inCamp;
+    // Action button label.
+    if (!this.aim) this.target = this.panel ? null : this.findTarget();
+    const t = this.target;
+    this.hud.setAction(this.aim ? 'Release!' : t ? t.label : '', !!t || !!this.aim);
+    if (!this.panel && t && t.kind === 'water' && SV.Run.count('bottle_empty')) {
+      this.hud.setSecond('Fill bottle', () => {
+        SV.Run.remove('bottle_empty');
+        SV.Run.add('bottle_raw');
+        this.ui.toast('Bottle filled with lake water. Boil it at the fire to be safe.', SV.C.water);
+      });
+    } else {
+      this.hud.setSecond(null);
+    }
+    // View.
+    if (this.shake > 0) this.shake -= dt;
+    this.updateCamera();
+    this.view.placePlayer(p, SV.Run.count('spear') > 0 && !this.spearFly);
+    this.view.updateRabbits();
+    this.view.fadeTrees(p.x, p.y);
+    this.view.tick(dt);
+    this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), SV.B().SpearRange || 460);
+    this.timers.track -= dt;
+    if (this.timers.track <= 0) {
+      this.timers.track = 0.25;
+      this.view.drawTracks(p.x, p.y);
+    }
+    this.view.drawNight(this.camX, this.camY, this.ui.W(), this.ui.H());
+    this.hud.update();
+    this.ui.updateToasts(dt);
+  }
+};
+Object.assign(SV.Area.prototype, SV.Panels);
+
+};
+gdjs.AreaCode.userFunc0x96a368 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// Start the scene once every system above is defined.
+const SV = gdjs.Survive;
+runtimeScene.__sv = new SV.Area(runtimeScene);
+
+};
+gdjs.AreaCode.eventsList0 = function(runtimeScene) {
+
+{
+
+
+gdjs.AreaCode.userFunc0x96abc8(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96ad78(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96afd8(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96b1b0(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96b388(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96b560(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96b738(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96b910(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96bae8(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96bcc0(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96d8e0(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96dab8(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96a368(runtimeScene);
+
+}
+
+
+};gdjs.AreaCode.userFunc0x96a668 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+const g = runtimeScene.__sv;
+if (g) g.update();
+
+};
+gdjs.AreaCode.eventsList1 = function(runtimeScene) {
+
+{
+
+
+let isConditionTrue_0 = false;
+isConditionTrue_0 = false;
+isConditionTrue_0 = gdjs.evtTools.runtimeScene.sceneJustBegins(runtimeScene);
+if (isConditionTrue_0) {
+
+{ //Subevents
+gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
+}
+
+}
+
+
+{
+
+
+gdjs.AreaCode.userFunc0x96a668(runtimeScene);
+
+}
+
+
+};
+
+gdjs.AreaCode.func = function(runtimeScene) {
+runtimeScene.getOnceTriggers().startNewFrame();
+
+gdjs.AreaCode.GDShapeObjects1.length = 0;
+gdjs.AreaCode.GDShapeObjects2.length = 0;
+gdjs.AreaCode.GDUiTextObjects1.length = 0;
+gdjs.AreaCode.GDUiTextObjects2.length = 0;
+
+gdjs.AreaCode.eventsList1(runtimeScene);
+gdjs.AreaCode.GDShapeObjects1.length = 0;
+gdjs.AreaCode.GDShapeObjects2.length = 0;
+gdjs.AreaCode.GDUiTextObjects1.length = 0;
+gdjs.AreaCode.GDUiTextObjects2.length = 0;
+
+
+return;
+
+}
+
+gdjs['AreaCode'] = gdjs.AreaCode;

@@ -1,0 +1,171 @@
+// ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+SV.Hud = class {
+  constructor(game) {
+    this.g = game;
+    this.ui = game.ui;
+    this.bars = {};
+  }
+  W() {
+    return this.ui.W();
+  }
+  H() {
+    return this.ui.H();
+  }
+  build() {
+    const ui = this.ui;
+    ui.clear('hud');
+    const W = this.W();
+    const H = this.H();
+    ui.rect(0, 0, W, 150, '10;14;10', 0.62, 'hud', 50);
+    this.clock = ui.text('', 20, 12, 28, SV.C.text, 'hud', 55);
+    this.weather = ui.text('', W / 2 - 60, 12, 28, SV.C.text, 'hud', 55);
+    this.weight = ui.text('', W - 230, 12, 28, SV.C.text, 'hud', 55);
+    const stats = [['kcal', 'Food', SV.C.kcal], ['water', 'Water', SV.C.water], ['heat', 'Warmth', SV.C.heat],
+      ['energy', 'Energy', SV.C.energy], ['health', 'Health', SV.C.health]];
+    const gap = 10;
+    const bw = (W - 40 - gap * 4) / 5;
+    stats.forEach(([k, label, col], i) => {
+      const x = 20 + i * (bw + gap);
+      ui.text(label, x, 56, 20, SV.C.quiet, 'hud', 55, { w: bw, align: 'center' });
+      ui.rect(x, 86, bw, 40, '0;0;0', 0.6, 'hud', 52, 8);
+      const fill = SV.paint(this.g.scene, 'UI', x + 3, 89, 53, (o) => {
+        SV.fill(o, col, 0.9);
+        o.drawRectangle(0, 0, 100, 34);
+      });
+      ui.add(fill, 'hud');
+      const val = ui.text('', x, 92, 22, SV.C.white, 'hud', 56);
+      this.bars[k] = { x, w: bw, fill, val, col, warn: false };
+    });
+    // Joystick (left thumb): drawn where the thumb lands; a faint ring shows where to start.
+    this.stickBase = SV.paint(this.g.scene, 'UI', 0, 0, 60);
+    this.stickKnob = SV.paint(this.g.scene, 'UI', 0, 0, 61);
+    ui.add(this.stickBase, 'hud');
+    ui.add(this.stickKnob, 'hud');
+    this.moveLabel = ui.text('', 30, H - 82, 22, SV.C.quiet, 'hud', 55);
+    // Action button (right thumb): its label follows what is nearest.
+    const r = 96;
+    this.ax = W - 40 - r;
+    this.ay = H - 70 - r;
+    this.actionShape = SV.paint(this.g.scene, 'UI', this.ax, this.ay, 60);
+    ui.add(this.actionShape, 'hud');
+    this.actionText = ui.text('', 0, 0, 28, SV.C.white, 'hud', 62);
+    ui.hit('action', this.ax - r, this.ay - r, r * 2, r * 2, null, 'hud', 40);
+    this.actionR = r;
+    this.setAction('', false, true);
+    // Second action (fill a bottle at the creek...), above the action button.
+    this.second = null;
+    // Bag button
+    ui.button('bag', 'Bag', W / 2 - 80, H - 120, 160, 84, () => this.g.openBag(), 'hud', 45, { size: 30 });
+    this.drawStick(null);
+    this.update(true);
+  }
+  setAction(label, enabled, force) {
+    if (!force && label === this.actionLabel && enabled === this.actionEnabled) return;
+    this.actionLabel = label;
+    this.actionEnabled = enabled;
+    const o = this.actionShape;
+    o.clear();
+    SV.fill(o, enabled ? '200;150;70' : '70;74;66', enabled ? 0.92 : 0.6);
+    o.drawCircle(0, 0, this.actionR);
+    o.setOutlineColor(enabled ? '255;220;150' : '110;114;104');
+    o.setOutlineOpacity(255);
+    o.setOutlineSize(4);
+    o.setFillOpacity(0);
+    o.drawCircle(0, 0, this.actionR - 2);
+    o.setOutlineSize(0);
+    const t = this.actionText;
+    t.setText(label || '');
+    let size = 30;
+    t.setCharacterSize(size);
+    while (size > 16 && t.getWidth() > this.actionR * 1.8) {
+      size--;
+      t.setCharacterSize(size);
+    }
+    t.setColor(enabled ? SV.C.white : SV.C.dim);
+    t.setPosition(this.ax - t.getWidth() / 2, this.ay - t.getHeight() / 2);
+  }
+  pressAction(on) {
+    const o = this.actionShape;
+    o.setScale(on ? 0.92 : 1);
+  }
+  setSecond(label, onTap) {
+    const key = label || '';
+    if (key === (this.secondKey || '')) return;
+    this.secondKey = key;
+    this.ui.clear('second');
+    if (!label) return;
+    const w = 230;
+    this.ui.button('second', label, this.ax + this.actionR - w, this.ay - this.actionR - 100, w, 76, onTap, 'second', 45, { size: 26 });
+  }
+  // stick: null, or {bx, by, kx, ky, mode}
+  drawStick(stick) {
+    const b = this.stickBase;
+    const k = this.stickKnob;
+    b.clear();
+    k.clear();
+    const H = this.H();
+    if (!stick) {
+      b.setPosition(160, H - 230);
+      b.setOutlineColor('255;255;255');
+      b.setOutlineOpacity(60);
+      b.setOutlineSize(4);
+      b.setFillOpacity(0);
+      b.drawCircle(0, 0, 110);
+      b.setOutlineSize(0);
+      SV.fill(k, '255;255;255', 0.12);
+      k.setPosition(160, H - 230);
+      k.drawCircle(0, 0, 44);
+      return;
+    }
+    b.setPosition(stick.bx, stick.by);
+    SV.fill(b, '0;0;0', 0.25);
+    b.drawCircle(0, 0, 110);
+    b.setOutlineColor(stick.mode === 'run' ? '255;180;90' : '255;255;255');
+    b.setOutlineOpacity(150);
+    b.setOutlineSize(4);
+    b.setFillOpacity(0);
+    b.drawCircle(0, 0, 110);
+    b.setOutlineSize(0);
+    k.setPosition(stick.kx, stick.ky);
+    SV.fill(k, '255;255;255', 0.55);
+    k.drawCircle(0, 0, 44);
+  }
+  setMoveLabel(s) {
+    if (s === this.lastMove) return;
+    this.lastMove = s;
+    this.moveLabel.setText(s);
+  }
+  update(force) {
+    const now = Date.now();
+    if (!force && now - (this.lastDraw || 0) < 200) return;
+    this.lastDraw = now;
+    const run = SV.run;
+    const p = run.player;
+    this.clock.setText('Day ' + run.day + '  ' + SV.util.fmtHour(run.hour));
+    // The air temperature, and what is warming you (the body heat bar uses the felt temperature).
+    const air = Math.round(SV.Run.airTemp());
+    const felt = Math.round(SV.Body.feltTemp(this.g.area, p.x, p.y));
+    const a = this.g.area;
+    const byFire = a.fire.lit && SV.util.dist(p.x, p.y, a.cx, a.cy) < (SV.B().FireRadius || 230);
+    const note = felt > air ? (byFire ? ' · fire' : ' · shelter') : felt < air ? ' · wet' : '';
+    this.weather.setText((SV.Run.isNight() ? 'Night ' : '') + air + '°C' + note);
+    this.weather.setX(this.W() / 2 - this.weather.getWidth() / 2);
+    const w = SV.Run.weight();
+    const lim = SV.Run.carryLimit();
+    this.weight.setText(SV.util.kg(w) + ' / ' + lim + ' kg');
+    this.weight.setColor(w > lim ? SV.C.bad : SV.C.text);
+    this.weight.setX(this.W() - 20 - this.weight.getWidth());
+    const B = SV.B();
+    const vals = { kcal: p.kcal / (B.MaxKcal || 3000), water: p.water / 100, heat: p.heat / 100, energy: p.energy / 100, health: p.health / 100 };
+    for (const [k, b] of Object.entries(this.bars)) {
+      const v = SV.util.clamp(vals[k], 0, 1);
+      b.fill.setScaleX(Math.max(0.001, (v * (b.w - 6)) / 100));
+      const low = v < 0.2;
+      const blink = low && Math.floor(now / 400) % 2 === 0;
+      SV.alpha(b.fill, blink ? 0.35 : 1);
+      b.val.setText(k === 'kcal' ? String(Math.round(p.kcal)) : Math.round(v * 100) + '%');
+      b.val.setX(b.x + b.w / 2 - b.val.getWidth() / 2);
+    }
+  }
+};

@@ -1,0 +1,55 @@
+# Survive (working title)
+
+A top-down wilderness survival game for phones held upright, made with GDevelop 5. You crash in the
+wild, pick a direction, and survive area by area until you reach a road. Everything you do happens with
+your hands: you walk with a joystick, pick things up, chase rabbits, throw a spear, set snares on rabbit
+trails, rub sticks for fire.
+
+The design document is the owner's "Wilderness survival game: design" doc on claude.ai.
+
+**Status: first prototype.** All art is placeholder, drawn by code (no image files yet). It is
+labelled as a prototype on the title screen.
+
+## What is in the prototype
+
+- **Run setup:** difficulty (Normal, Hard, Iron Man), map (Pine Lake; three more listed as coming later),
+  profession (Hunter, Lumberjack, Herbologist; four more listed as coming later), two extra items.
+- **The crash:** search the wreck once, then pick one of three directions with hints.
+- **An area:** a generated square map (trees, bushes, rocks, sticks, stones, dry grass, mushrooms, a creek,
+  rabbit burrows) with the camp square in the middle.
+- **Camp panel** (stand in the camp square): build and light a fire (match or fire plow minigame), add
+  sticks and logs, build a lean-to, cook and boil, craft, rest, sleep, skills, travel on, save and quit.
+- **Foraging:** joystick movement (light push sneaks, push walks, past the ring runs), a context action
+  button (pick up, pick berries, chop with an axe, drink, grab a rabbit, check snares).
+- **Rabbits:** graze along trails between burrow and bushes, notice you (less when sneaking), flee, tire
+  after a few seconds of running, hide in burrows. Grab one that has not seen you, or run one down.
+- **Spear:** hold the action button to aim (the cone narrows, shivering and exhaustion widen it), release to throw, pick the spear up again.
+- **Tracks and snares:** rabbits leave tracks that fade; Hunters and Tracking see them from further.
+  A snare catches rabbits that run over it, so it works on a busy trail; overnight, catches follow the
+  fresh tracks under the snare.
+- **Body:** calories, water, body heat (air temperature, fire, shelter, wading), energy, health,
+  sickness (creek water, raw meat, red-cap mushrooms).
+- **Skills:** 13 skills, levels 1-50 from experience (Foraging, Woodcutting, Firecraft, Building,
+  Toolmaking, Tracking, Hunting, Trapping, Cooking, Navigation train now).
+- **Carry weight** and **travel** between areas; one path in each choice leads towards the road.
+- **Saving:** Normal saves on entering camp; Hard only when you sleep; Iron Man saves by itself and
+  deletes the run when you die.
+
+## Editing
+
+- `data/game_data.json`: all numbers and tables (balance, difficulties, maps, professions, skills, items,
+  recipes, animals, travel). They become global variables you can edit in GDevelop.
+- `src/*.js`: the game systems. They become the external events "Systems" (one JavaScript block per file).
+- `game/Survive.json`: the GDevelop project, **generated** by `python3 tools/build_project.py`.
+  Open it in GDevelop. Your own events go in the external events "MyEvents" (kept on rebuild).
+  Changed data or code in GDevelop? Run `python3 tools/sync_from_gdevelop.py` before the next build.
+
+## Build and test
+
+```
+python3 tools/build_project.py
+tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
+node tools/test/play.js docs <out dir> <smoke|loop|systems|ironman|fps>
+```
+
+`docs/` is the HTML5 build (GitHub Pages can serve it).
