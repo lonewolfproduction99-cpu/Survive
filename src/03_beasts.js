@@ -69,6 +69,7 @@ SV.Beasts = {
     const sp = (SV.B().TrackSpacing || 58) * 1.3;
     for (const b of area.beasts.slice()) {
       const D = this.def(b.type);
+      if (b.scripted) continue; // the intro's bear (src/12_intro.js)
       b.t += dt;
       if (D.Kind === 'pack') this.pack(area, b, D, dt, player, events);
       else if (D.Kind === 'charger') this.charger(area, b, D, dt, player, mode, events);
@@ -197,7 +198,7 @@ SV.Beasts = {
   // Wolves: arrive at night, circle, lunge, leave at dawn.
   night(area, player, events) {
     const map = SV.Run.map();
-    if (!map.Wolves) return;
+    if (!map.Wolves || SV.run.tutorial) return;
     const run = SV.run;
     const night = this.isNight(run.hour);
     const key = run.day + (run.hour < 12 ? -1 : 0); // one roll per night (evening and the small hours)

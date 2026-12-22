@@ -33,7 +33,14 @@ server.listen(0, async () => {
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + '\n' + (e.stack || '')));
-  await page.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } window.SV_TEST = true; });
+  // Fresh storage; the intro counts as seen except in the intro scenario (New run then goes straight to the setup).
+  await page.addInitScript((intro) => {
+    try {
+      localStorage.clear();
+      if (!intro) localStorage.setItem('survive.settings', JSON.stringify({ introDone: true }));
+    } catch (e) { /* ignore */ }
+    window.SV_TEST = true;
+  }, scenario === 'intro');
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(() => window.gdjs && gdjs.Survive && gdjs.Survive.game, null, { timeout: 90000 });
   await sleep(1200);

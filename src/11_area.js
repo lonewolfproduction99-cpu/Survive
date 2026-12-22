@@ -47,6 +47,7 @@ SV.Area = class {
     else if (SV.run.over === 'dead' || SV.Body.dead()) this.die();
     else if (this.wasInCamp) this.openCamp();
     this.updateCamera();
+    if (SV.run.tutorial && !SV.run.over) SV.Intro.begin(this);
   }
   debugState() {
     const run = SV.run;
@@ -418,7 +419,8 @@ SV.Area = class {
     const B = SV.B();
     const safe = SV.Run.map().CreekSafe || 0.85;
     SV.Audio.play('water');
-    const m = SV.Body.drink(B.CreekDrink || 30, 1 - (spring ? Math.max(safe, 0.95) : safe));
+    SV.Intro.note('drink');
+    const m = SV.Body.drink(B.CreekDrink || 30, SV.run.tutorial ? 0 : 1 - (spring ? Math.max(safe, 0.95) : safe));
     this.ui.toast(m || 'You drink from the ' + (spring ? 'spring' : 'creek') + '. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
   }
   // Mining a rock with a pick: a few blows, then stones and maybe flint (the miner finds more).
@@ -702,7 +704,7 @@ SV.Area = class {
     const sec = [];
     if (!this.panel) {
       const fresh = SV.World.nearFresh(a, p.x, p.y);
-      if (fresh && t && t.kind === 'fish') sec.push(['Drink', () => this.drinkHere(!!SV.World.nearSpring(a, p.x, p.y))]);
+      if (fresh && t && t.kind !== 'water') sec.push(['Drink', () => this.drinkHere(!!SV.World.nearSpring(a, p.x, p.y))]);
       if (fresh && SV.Run.count('bottle_empty')) {
         sec.push(['Fill bottle', () => {
           SV.Run.remove('bottle_empty');
@@ -725,6 +727,7 @@ SV.Area = class {
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
     this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());
+    if (run.tutorial) SV.Intro.update(this, dt, paused);
     // Sound: weather, water, the fire, birds; quiet music while in camp; a fox calls at night.
     this.timers.sound = (this.timers.sound || 0) - dt;
     if (this.timers.sound <= 0) {

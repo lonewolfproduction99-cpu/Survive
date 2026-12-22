@@ -12,7 +12,8 @@ SV.Menu = class {
     this.ui = new SV.UI(scene);
     this.setup = { difficulty: null, map: null, profession: null, extras: [] };
     this.lastW = 0;
-    this.screen = 'title';
+    this.screen = SV.menuScreen || 'title'; // the intro's end goes straight to picking a difficulty
+    SV.menuScreen = null;
     this.searched = false;
   }
   debugState() {
@@ -93,7 +94,10 @@ SV.Menu = class {
         { size: 36, sub: 'Day ' + save.day + ' · ' + (map.Name || '') + ' · ' + (prof.Name || ''), color: '70;88;46' });
       y += 140;
     }
-    this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
+    this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go(SV.Intro.seen() ? 'difficulty' : 'intro'), 'screen', 30, { size: 36 });
+    if (SV.Intro.seen()) {
+      this.ui.button('replayintro', 'Play the intro again', bx + bw * 0.2, y + 116, bw * 0.6, 64, () => SV.Intro.start(this), 'screen', 30, { size: 24 });
+    }
     // Sound and music on or off (kept on this device).
     const S = SV.Audio.settings();
     const hw = (bw - 20) / 2;
@@ -101,6 +105,20 @@ SV.Menu = class {
     this.ui.button('sound', 'Sound: ' + (S.sound ? 'On' : 'Off'), bx, sy, hw, 80, () => { SV.Audio.toggle('sound'); this.draw(); }, 'screen', 30, { size: 28 });
     this.ui.button('music', 'Music: ' + (S.music ? 'On' : 'Off'), bx + hw + 20, sy, hw, 80, () => { SV.Audio.toggle('music'); this.draw(); }, 'screen', 30, { size: 28 });
     this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · sounds: Ninja Adventure, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup · CC0 / public domain', 20, H - 120, 20, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center', wrap: true });
+  }
+  // First New run: offer the intro (a guided few minutes) or skip straight to the setup.
+  intro() {
+    const W = this.W();
+    const bw = Math.min(560, W - 80);
+    const bx = (W - bw) / 2;
+    this.header('First time out here?', 'A short guided intro teaches the basics.');
+    this.ui.button('intro:play', 'Play the intro', bx, 300, bw, 130, () => SV.Intro.start(this), 'screen', 30,
+      { size: 38, sub: 'About 5 minutes · recommended', color: '70;88;46' });
+    this.ui.button('intro:skip', 'Skip it', bx, 460, bw, 100, () => {
+      SV.Intro.markSeen();
+      this.go('difficulty');
+    }, 'screen', 30, { size: 32, sub: 'I know how to survive' });
+    this.backButton('title');
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();

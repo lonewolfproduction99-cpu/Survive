@@ -150,7 +150,7 @@ SV.UI = class {
   }
   drawToasts() {
     this.clear('toast');
-    let y = 158;
+    let y = this.toastTop || 158; // below the intro's hint box while it shows
     for (const t of this.toasts) {
       const o = this.text(t.msg, 40, y + 6, 24, t.color, 'toast', 201, { w: this.W() - 80, align: 'center' });
       const a = Math.min(1, t.t);

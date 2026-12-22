@@ -95,7 +95,8 @@ SV.Panels = {
     items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
-    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
+    if (SV.run.tutorial) items.push({ tag: 'camp:travel', label: 'Travel on', sub: 'Not in the intro', disabled: true });
+    else items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
     // Sound: all on -> music off -> all off -> all on (the same switches as on the title screen).
     const S = SV.Audio.settings();
     items.push({ tag: 'camp:sound', label: 'Sound: ' + (S.sound ? (S.music ? 'On' : 'No music') : 'Off'),
@@ -111,6 +112,10 @@ SV.Panels = {
     return 'Saves now';
   },
   quit() {
+    if (SV.run.tutorial) {
+      SV.Intro.skip(this);
+      return;
+    }
     const s = SV.Run.difficulty().Save;
     if (s !== 'sleep') SV.Run.save();
     this.leaving = true;
@@ -502,6 +507,10 @@ SV.Panels = {
   },
   // ---------- the end ----------
   openEnd(kind) {
+    if (SV.run.tutorial) {
+      SV.Intro.openEnd(this);
+      return;
+    }
     const run = SV.run;
     const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
     const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);

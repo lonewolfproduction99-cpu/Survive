@@ -116,7 +116,7 @@ SV.Run = {
   // ----- Time -----
   // Real seconds -> in-game hours (a whole day lasts Balance.DayMinutes real minutes).
   hoursFor(seconds) {
-    return (seconds * 24) / ((SV.B().DayMinutes || 10) * 60);
+    return ((seconds * 24) / ((SV.B().DayMinutes || 10) * 60)) * (SV.Intro ? SV.Intro.timeMul() : 1);
   },
   advance(hours) {
     const r = SV.run;
@@ -152,7 +152,7 @@ SV.Run = {
 
   // ----- Saving -----
   save() {
-    if (!SV.run || SV.run.over) return;
+    if (!SV.run || SV.run.over || SV.run.tutorial) return; // the intro is never saved
     SV.Store.set(SV.SAVE_KEY, JSON.stringify(SV.run));
     SV.run.savedAt = SV.run.day * 24 + SV.run.hour;
   },

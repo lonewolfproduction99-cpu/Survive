@@ -25,7 +25,7 @@ gdjs.MenuCode.GDForest_9595sandObjects1= [];
 gdjs.MenuCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.MenuCode.userFunc0xb2ccf0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2d988 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -220,7 +220,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.MenuCode.userFunc0xb2cea0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2db38 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -340,7 +340,7 @@ SV.Run = {
   // ----- Time -----
   // Real seconds -> in-game hours (a whole day lasts Balance.DayMinutes real minutes).
   hoursFor(seconds) {
-    return (seconds * 24) / ((SV.B().DayMinutes || 10) * 60);
+    return ((seconds * 24) / ((SV.B().DayMinutes || 10) * 60)) * (SV.Intro ? SV.Intro.timeMul() : 1);
   },
   advance(hours) {
     const r = SV.run;
@@ -376,7 +376,7 @@ SV.Run = {
 
   // ----- Saving -----
   save() {
-    if (!SV.run || SV.run.over) return;
+    if (!SV.run || SV.run.over || SV.run.tutorial) return; // the intro is never saved
     SV.Store.set(SV.SAVE_KEY, JSON.stringify(SV.run));
     SV.run.savedAt = SV.run.day * 24 + SV.run.hour;
   },
@@ -395,7 +395,7 @@ SV.Run = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb2d050 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2dce8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -628,7 +628,7 @@ SV.World = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb2fb18 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb307b0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -890,7 +890,7 @@ SV.Animals = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb32390 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb33028 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -963,6 +963,7 @@ SV.Beasts = {
     const sp = (SV.B().TrackSpacing || 58) * 1.3;
     for (const b of area.beasts.slice()) {
       const D = this.def(b.type);
+      if (b.scripted) continue; // the intro's bear (src/12_intro.js)
       b.t += dt;
       if (D.Kind === 'pack') this.pack(area, b, D, dt, player, events);
       else if (D.Kind === 'charger') this.charger(area, b, D, dt, player, mode, events);
@@ -1091,7 +1092,7 @@ SV.Beasts = {
   // Wolves: arrive at night, circle, lunge, leave at dawn.
   night(area, player, events) {
     const map = SV.Run.map();
-    if (!map.Wolves) return;
+    if (!map.Wolves || SV.run.tutorial) return;
     const run = SV.run;
     const night = this.isNight(run.hour);
     const key = run.day + (run.hour < 12 ? -1 : 0); // one roll per night (evening and the small hours)
@@ -1242,7 +1243,7 @@ SV.Beasts = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb35e08 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb36b00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1550,7 +1551,7 @@ SV.Deer = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb39250 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb39f48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1697,7 +1698,7 @@ SV.Body = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb3ac88 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb3b980 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1855,7 +1856,7 @@ SV.Weather = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb3c5e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb3d2d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: sound (effects, ambient loops, music) and the sound settings =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2030,7 +2031,7 @@ SV.Audio = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb3dfd8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb3ecd0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2184,7 +2185,7 @@ SV.UI = class {
   }
   drawToasts() {
     this.clear('toast');
-    let y = 158;
+    let y = this.toastTop || 158; // below the intro's hint box while it shows
     for (const t of this.toasts) {
       const o = this.text(t.msg, 40, y + 6, 24, t.color, 'toast', 201, { w: this.W() - 80, align: 'center' });
       const a = Math.min(1, t.t);
@@ -2217,7 +2218,7 @@ SV.UI = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb3fb50 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb40888 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2233,7 +2234,8 @@ SV.Menu = class {
     this.ui = new SV.UI(scene);
     this.setup = { difficulty: null, map: null, profession: null, extras: [] };
     this.lastW = 0;
-    this.screen = 'title';
+    this.screen = SV.menuScreen || 'title'; // the intro's end goes straight to picking a difficulty
+    SV.menuScreen = null;
     this.searched = false;
   }
   debugState() {
@@ -2314,7 +2316,10 @@ SV.Menu = class {
         { size: 36, sub: 'Day ' + save.day + ' · ' + (map.Name || '') + ' · ' + (prof.Name || ''), color: '70;88;46' });
       y += 140;
     }
-    this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
+    this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go(SV.Intro.seen() ? 'difficulty' : 'intro'), 'screen', 30, { size: 36 });
+    if (SV.Intro.seen()) {
+      this.ui.button('replayintro', 'Play the intro again', bx + bw * 0.2, y + 116, bw * 0.6, 64, () => SV.Intro.start(this), 'screen', 30, { size: 24 });
+    }
     // Sound and music on or off (kept on this device).
     const S = SV.Audio.settings();
     const hw = (bw - 20) / 2;
@@ -2322,6 +2327,20 @@ SV.Menu = class {
     this.ui.button('sound', 'Sound: ' + (S.sound ? 'On' : 'Off'), bx, sy, hw, 80, () => { SV.Audio.toggle('sound'); this.draw(); }, 'screen', 30, { size: 28 });
     this.ui.button('music', 'Music: ' + (S.music ? 'On' : 'Off'), bx + hw + 20, sy, hw, 80, () => { SV.Audio.toggle('music'); this.draw(); }, 'screen', 30, { size: 28 });
     this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · sounds: Ninja Adventure, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup · CC0 / public domain', 20, H - 120, 20, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center', wrap: true });
+  }
+  // First New run: offer the intro (a guided few minutes) or skip straight to the setup.
+  intro() {
+    const W = this.W();
+    const bw = Math.min(560, W - 80);
+    const bx = (W - bw) / 2;
+    this.header('First time out here?', 'A short guided intro teaches the basics.');
+    this.ui.button('intro:play', 'Play the intro', bx, 300, bw, 130, () => SV.Intro.start(this), 'screen', 30,
+      { size: 38, sub: 'About 5 minutes · recommended', color: '70;88;46' });
+    this.ui.button('intro:skip', 'Skip it', bx, 460, bw, 100, () => {
+      SV.Intro.markSeen();
+      this.go('difficulty');
+    }, 'screen', 30, { size: 32, sub: 'I know how to survive' });
+    this.backButton('title');
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();
@@ -2489,7 +2508,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb42b18 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb43c40 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2585,7 +2604,7 @@ SV.Travel = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb43ea0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb43df0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3231,7 +3250,7 @@ SV.View = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb4a558 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb4a4a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3436,7 +3455,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb4c6d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb4c620 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3701,7 +3720,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb4fa08 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb4f948 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3912,7 +3931,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb51f20 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb51e60 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3991,12 +4010,14 @@ SV.Hunt = {
       if (!SV.Run.count('arrow')) return;
       SV.Run.remove('arrow');
       this.work(0.5);
+      SV.Intro.note('throw');
       SV.Audio.play('bow');
       this.shot = { kind: 'arrow', x: p.x, y: p.y, angle, left: range, speed: (B.ArrowSpeed || 1500) * (0.6 + 0.4 * draw), dmg: draw >= 1 ? 2 : 1 };
     } else {
       if (!SV.Run.count('spear')) return;
       SV.Run.remove('spear');
       this.work(1);
+      SV.Intro.note('throw');
       SV.Audio.play('throw');
       this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1 };
     }
@@ -4171,7 +4192,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb54cc8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb54c48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4270,7 +4291,8 @@ SV.Panels = {
     items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
-    items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
+    if (SV.run.tutorial) items.push({ tag: 'camp:travel', label: 'Travel on', sub: 'Not in the intro', disabled: true });
+    else items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
     // Sound: all on -> music off -> all off -> all on (the same switches as on the title screen).
     const S = SV.Audio.settings();
     items.push({ tag: 'camp:sound', label: 'Sound: ' + (S.sound ? (S.music ? 'On' : 'No music') : 'Off'),
@@ -4286,6 +4308,10 @@ SV.Panels = {
     return 'Saves now';
   },
   quit() {
+    if (SV.run.tutorial) {
+      SV.Intro.skip(this);
+      return;
+    }
     const s = SV.Run.difficulty().Save;
     if (s !== 'sleep') SV.Run.save();
     this.leaving = true;
@@ -4677,6 +4703,10 @@ SV.Panels = {
   },
   // ---------- the end ----------
   openEnd(kind) {
+    if (SV.run.tutorial) {
+      SV.Intro.openEnd(this);
+      return;
+    }
     const run = SV.run;
     const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
     const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);
@@ -4726,7 +4756,7 @@ SV.Panels = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb5bbe0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb5bc80 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4777,6 +4807,7 @@ SV.Area = class {
     else if (SV.run.over === 'dead' || SV.Body.dead()) this.die();
     else if (this.wasInCamp) this.openCamp();
     this.updateCamera();
+    if (SV.run.tutorial && !SV.run.over) SV.Intro.begin(this);
   }
   debugState() {
     const run = SV.run;
@@ -5148,7 +5179,8 @@ SV.Area = class {
     const B = SV.B();
     const safe = SV.Run.map().CreekSafe || 0.85;
     SV.Audio.play('water');
-    const m = SV.Body.drink(B.CreekDrink || 30, 1 - (spring ? Math.max(safe, 0.95) : safe));
+    SV.Intro.note('drink');
+    const m = SV.Body.drink(B.CreekDrink || 30, SV.run.tutorial ? 0 : 1 - (spring ? Math.max(safe, 0.95) : safe));
     this.ui.toast(m || 'You drink from the ' + (spring ? 'spring' : 'creek') + '. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
   }
   // Mining a rock with a pick: a few blows, then stones and maybe flint (the miner finds more).
@@ -5432,7 +5464,7 @@ SV.Area = class {
     const sec = [];
     if (!this.panel) {
       const fresh = SV.World.nearFresh(a, p.x, p.y);
-      if (fresh && t && t.kind === 'fish') sec.push(['Drink', () => this.drinkHere(!!SV.World.nearSpring(a, p.x, p.y))]);
+      if (fresh && t && t.kind !== 'water') sec.push(['Drink', () => this.drinkHere(!!SV.World.nearSpring(a, p.x, p.y))]);
       if (fresh && SV.Run.count('bottle_empty')) {
         sec.push(['Fill bottle', () => {
           SV.Run.remove('bottle_empty');
@@ -5455,6 +5487,7 @@ SV.Area = class {
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
     this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());
+    if (run.tutorial) SV.Intro.update(this, dt, paused);
     // Sound: weather, water, the fire, birds; quiet music while in camp; a fox calls at night.
     this.timers.sound = (this.timers.sound || 0) - dt;
     if (this.timers.sound <= 0) {
@@ -5479,7 +5512,458 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing);
 
 };
-gdjs.MenuCode.userFunc0xb2c6b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb63bf8 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: the intro (a guided first run that ends with a bear) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// A short scripted run on Pine Lake that teaches the basics one step at a time: walk, gather, pick
+// berries, eat, drink at the creek, camp, build and light a fire, craft a spear, throw it at a rabbit,
+// fetch it. Then night falls and a bear comes out of the trees: it cannot be outrun, and the intro
+// ends with the player eaten. run.tutorial = {step, t, ...}; the run is never saved, so a real run's
+// save is untouched. The hint box sits under the HUD; an arrow points at the next thing to go to, and
+// a pulsing frame marks the button to tap. Seen once: survive.settings.introDone (Skip counts too).
+SV.Intro = {
+  // Each step: text (string or function), done(g), and optionally enter(g), arrow(g) -> {x, y} in the
+  // world, tag(g) -> the button to mark.
+  steps: [
+    {
+      id: 'move',
+      text: 'Your floatplane went down on the lake. Help is days away.\nDrag on the left of the screen to walk; push further to run.',
+      done: (g, T) => SV.util.dist(SV.run.player.x, SV.run.player.y, T.sx, T.sy) > 160,
+    },
+    {
+      id: 'gather',
+      text: () => {
+        const c = (id) => Math.min(SV.Run.count(id), SV.Intro.need[id]);
+        return 'Walk up to things and tap the action button (bottom right).\nSticks ' + c('stick') + '/5 · Stone ' +
+          c('stone') + '/1 · Dry grass ' + c('dry_grass') + '/1';
+      },
+      arrow: (g) => SV.Intro.nearest(g, (o) => (o.t === 'stick' && SV.Run.count('stick') < 5) || (o.t === 'stone' && !SV.Run.count('stone')) ||
+        (o.t === 'grass' && !SV.Run.count('dry_grass'))),
+      tag: () => 'action',
+      done: () => SV.Run.count('stick') >= 5 && SV.Run.count('stone') >= 1 && SV.Run.count('dry_grass') >= 1,
+    },
+    {
+      id: 'berries',
+      text: 'Food! Bushes with red dots have berries. Pick some.',
+      arrow: (g) => SV.Intro.nearest(g, (o) => o.t === 'bush' && o.berries > 0),
+      tag: () => 'action',
+      done: () => SV.Run.count('berries') > 0,
+    },
+    {
+      id: 'eat',
+      text: 'Open your Bag and eat the berries.\nDo not let any bar at the top run out.',
+      tag: (g) => (g.panel === 'bag' ? 'bag:eat:berries' : g.panel ? null : 'bag'),
+      done: () => SV.run.stats.eaten > 0,
+    },
+    {
+      id: 'drink',
+      text: 'Water is low. Follow the arrow to the creek and tap Drink.\n(Creek water can make you sick: boil it when you can.)',
+      arrow: (g) => SV.Intro.creekPoint(g),
+      tag: (g) => (g.panel === 'bag' ? 'bag:close' : g.target && g.target.label === 'Drink' ? 'action' :
+        (g.hud.secondKey || '').startsWith('Drink') ? 'second' : null),
+      done: (g, T) => T.drank,
+    },
+    {
+      id: 'camp',
+      text: 'Head back to camp, the square of bare earth, and tap Camp to open the camp menu.',
+      arrow: (g) => (g.panel || (g.target && g.target.kind === 'camp') ? null : { x: g.area.cx, y: g.area.cy }),
+      tag: (g) => (g.panel === 'bag' ? 'bag:close' : g.target && g.target.kind === 'camp' ? 'action' : null),
+      done: (g) => g.panel === 'camp',
+    },
+    {
+      id: 'fire',
+      text: 'Build a fire pit, then light it with a match.\nFire keeps you warm, cooks, and keeps most animals away.',
+      arrow: (g) => (g.panel ? null : { x: g.area.cx, y: g.area.cy }),
+      tag: (g) => (g.panel !== 'camp' ? null : g.area.fire.built ? 'camp:light' : 'camp:buildfire'),
+      done: (g) => g.area.fire.lit,
+    },
+    {
+      id: 'spear',
+      text: 'Now a weapon. Tap Craft and make a spear from 2 sticks and a stone.',
+      arrow: (g) => (g.panel ? null : { x: g.area.cx, y: g.area.cy }),
+      tag: (g) => (g.panel === 'camp' ? 'camp:craft' : g.panel === 'craft' ? 'craft:spear' : null),
+      done: () => SV.Run.count('spear') > 0,
+    },
+    {
+      id: 'hunt',
+      text: 'A rabbit! Tap Forage and walk towards it.\nHold the action button to aim, let go to throw.',
+      enter: (g) => SV.Intro.spawnRabbit(g),
+      arrow: (g) => {
+        if (g.panel) return null;
+        const r = g.area.rabbits.find((x) => x.id === SV.run.tutorial.rabbit) || g.area.rabbits[0];
+        return r && r.state !== 'hidden' ? { x: r.x, y: r.y } : null;
+      },
+      tag: (g) => (g.panel === 'craft' ? 'craft:back' : g.panel === 'camp' ? 'camp:forage' : g.panel ? null : 'action'),
+      done: (g, T) => T.threw && !g.shot,
+    },
+    {
+      id: 'fetch',
+      text: () => (SV.run.stats.caught ? 'Got it! ' : 'Missed. ') + 'Pick your spear back up.' +
+        '\nChasing animals costs calories: pick your hunts.',
+      arrow: (g) => SV.Intro.nearest(g, (o) => o.t === 'item' && o.item === 'spear'),
+      tag: () => 'action',
+      done: () => SV.Run.count('spear') > 0,
+    },
+    {
+      id: 'dusk',
+      text: 'The sun goes down fast out here. Get back to your fire.',
+      enter: (g, T) => {
+        T.dusk = true;
+        T.duskRate = Math.max(0.15, (21.3 - SV.run.hour) / 6); // night in about 6 seconds
+      },
+      arrow: (g) => (g.panel ? null : { x: g.area.cx, y: g.area.cy }),
+      done: (g, T) => T.t > 6.5 && (SV.run.hour >= 21.1 || SV.run.hour < 5),
+    },
+    {
+      id: 'bear',
+      text: 'Something big is crashing through the trees...\nA BEAR! RUN!',
+      enter: (g) => SV.Intro.spawnBear(g),
+      done: () => false,
+    },
+  ],
+  need: { stick: 5, stone: 1, dry_grass: 1 },
+
+  seen() {
+    return !!SV.Audio.settings().introDone;
+  },
+  markSeen() {
+    const s = SV.Audio.settings();
+    s.introDone = true;
+    SV.Store.set(SV.Audio.KEY, JSON.stringify(s));
+  },
+  // From the menu: a fixed little run, then the Area scene.
+  start(menu) {
+    const run = SV.Run.create({ difficulty: 'normal', map: 'pinelake', profession: 'hunter', extras: [] });
+    run.tutorial = { step: 0, t: 0 };
+    run.inv = { matches: 3 };
+    run.player.water = 45;
+    run.weather = { kind: 'clear', until: 1e9, next: 'clear', warned: false };
+    run.areaNo = 1;
+    run.remaining = 99;
+    const a = (run.area = SV.World.generate(1, 'side', ''));
+    a.beasts = [];
+    a.beastRespawns = [];
+    // Start just below the camp square, with what you need close by.
+    const half = (SV.B().CampSize || 280) / 2;
+    const sx = a.cx;
+    const sy = a.cy + half + 230;
+    run.player.x = sx;
+    run.player.y = sy;
+    run.tutorial.sx = sx;
+    run.tutorial.sy = sy;
+    const spots = [
+      ['stick', -190, 70], ['stick', -260, -30], ['stick', 170, 100], ['stick', 250, -10], ['stick', 20, 200], ['stick', -80, 260],
+      ['stone', 110, 230], ['grass', -200, 200], ['bush', 330, 190],
+    ];
+    for (const [t, dx, dy] of spots) {
+      const x = sx + dx;
+      const y = sy + dy;
+      // Clear trees and rocks from the spot (and the way to it).
+      a.objs = a.objs.filter((o) => !((o.solid || o.t === 'tree' || o.t === 'rock') && SV.util.dist(o.x, o.y, x, y) < 90));
+      const o = { id: a.nextId++, t, x: Math.round(x), y: Math.round(y), r: t === 'bush' ? 24 : 10, a: Math.random() * 3 };
+      if (t === 'bush') Object.assign(o, { berries: 3, max: 3, regrowAt: 0 });
+      a.objs.push(o);
+    }
+    a.objs = a.objs.filter((o) => !((o.solid || o.t === 'tree' || o.t === 'rock') && SV.util.dist(o.x, o.y, sx, sy) < 120));
+    SV.run = run;
+    SV.pendingMessages = null;
+    menu.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+  },
+  active() {
+    return !!(SV.run && SV.run.tutorial);
+  },
+  // Time runs slower in the intro (until dusk, when it runs fast).
+  timeMul() {
+    const T = SV.run && SV.run.tutorial;
+    if (!T) return 1;
+    return T.dusk ? 1 : 0.25;
+  },
+  note(what) {
+    const T = SV.run && SV.run.tutorial;
+    if (!T) return;
+    if (what === 'drink') T.drank = true;
+    if (what === 'throw') T.threw = true;
+  },
+  // ---------- in the Area scene ----------
+  begin(g) {
+    this.g = g;
+    this.arrowShape = SV.paint(g.scene, 'UI', 0, 0, 140);
+    this.shownStep = -1;
+    this.lastText = null;
+    this.enter(g, SV.run.tutorial.step);
+  },
+  enter(g, i) {
+    const T = SV.run.tutorial;
+    T.step = i;
+    T.t = 0;
+    const s = this.steps[i];
+    if (s && s.enter) s.enter(g, T);
+  },
+  update(g, dt, paused) {
+    const T = SV.run.tutorial;
+    if (!T || this.g !== g) return;
+    const s = this.steps[T.step];
+    if (!s) return;
+    if (!paused) T.t += dt;
+    if (T.dusk && !paused && SV.run.hour < 21.3 && SV.run.hour > 5) SV.Run.advance(dt * (T.duskRate || 0.15));
+    if (!SV.run.over && s.done(g, T)) {
+      SV.Audio.play('levelup', 0.4);
+      this.enter(g, T.step + 1);
+      return;
+    }
+    if (s.id === 'bear' && !paused) this.bear(g, dt);
+    this.drawHint(g, s);
+    this.drawArrow(g, s);
+  },
+  drawHint(g, s) {
+    const ui = g.ui;
+    const text = typeof s.text === 'function' ? s.text(g) : s.text;
+    const key = SV.run.tutorial.step + '|' + text + '|' + ui.W() + '|' + !!SV.run.over;
+    if (key === this.lastText) return;
+    this.lastText = key;
+    ui.clear('intro');
+    if (SV.run.over) {
+      ui.toastTop = null;
+      return;
+    }
+    const W = ui.W();
+    const x = 16;
+    const y = 152;
+    const w = W - 32;
+    const t = ui.text(text, x + 20, y + 14, 23, SV.C.text, 'intro', 152, { w: w - 170, wrap: true });
+    const h = Math.max(110, Math.min(140, t.getHeight() + 30)); // panels start at y 300
+    ui.rect(x, y, w, h, '20;26;18', 0.9, 'intro', 150, 14);
+    ui.add(SV.paint(g.scene, 'UI', x, y, 151, (o) => {
+      o.setFillOpacity(0);
+      o.setOutlineColor(SV.C.accent);
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(3);
+      o.drawFilletRectangle(0, 0, w, h, 14);
+    }), 'intro');
+    const n = this.steps.length;
+    ui.text('Intro ' + (SV.run.tutorial.step + 1) + '/' + n, x + w - 136, y + 12, 20, SV.C.accent, 'intro', 152, { w: 120, align: 'center' });
+    ui.button('intro:skip', 'Skip', x + w - 132, y + h - 62, 112, 50, () => this.skip(g), 'intro', 153, { size: 22 });
+    ui.toastTop = y + h + 10;
+  },
+  // An arrow over the next place to go (or at the screen edge, pointing to it), and a frame around
+  // the button to tap.
+  drawArrow(g, s) {
+    const o = this.arrowShape;
+    o.clear();
+    if (SV.run.over) return;
+    const ui = g.ui;
+    const W = ui.W();
+    const H = ui.H();
+    const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 180);
+    SV.fill(o, SV.C.accent, 0.95);
+    o.setOutlineColor('40;30;10');
+    o.setOutlineOpacity(255);
+    o.setOutlineSize(3);
+    const w = s.arrow && s.arrow(g);
+    if (w) {
+      let sx = w.x - g.camX + W / 2;
+      let sy = w.y - g.camY + H / 2;
+      const top = 300;
+      const bottom = H - 300;
+      if (sx > 40 && sx < W - 40 && sy > top + 60 && sy < bottom + 200) {
+        // Above it, bobbing, pointing down.
+        const by = sy - 46 - pulse * 14;
+        this.tri(o, sx, by, Math.PI / 2);
+      } else {
+        // At the edge of the screen, pointing towards it.
+        const cx = W / 2;
+        const cy = (top + bottom) / 2;
+        const ang = Math.atan2(sy - cy, sx - cx);
+        const k = Math.min(Math.abs((W / 2 - 50) / (Math.cos(ang) || 1e-6)), Math.abs(((bottom - top) / 2) / (Math.sin(ang) || 1e-6)));
+        sx = cx + Math.cos(ang) * (k - pulse * 12);
+        sy = cy + Math.sin(ang) * (k - pulse * 12);
+        this.tri(o, sx, sy, ang);
+      }
+    }
+    const tag = s.tag && s.tag(g);
+    const h = tag && ui.findHit(tag);
+    if (h && !h.disabled) {
+      o.setFillOpacity(0);
+      o.setOutlineColor(SV.C.accent);
+      o.setOutlineSize(4 + pulse * 3);
+      const m = 6 + pulse * 5;
+      if (tag === 'action') o.drawCircle(h.x + h.w / 2, h.y + h.h / 2, h.w / 2 + m);
+      else o.drawFilletRectangle(h.x - m, h.y - m, h.x + h.w + m, h.y + h.h + m, 16);
+    }
+  },
+  // A filled arrow head at (x, y) pointing along angle a.
+  tri(o, x, y, a) {
+    const L = 34;
+    const Wd = 24;
+    const p = (dx, dy) => [x + Math.cos(a) * dx - Math.sin(a) * dy, y + Math.sin(a) * dx + Math.cos(a) * dy];
+    o.beginFillPath();
+    o.drawPathMoveTo(...p(L / 2, 0));
+    o.drawPathLineTo(...p(-L / 2, -Wd));
+    o.drawPathLineTo(...p(-L / 4, 0));
+    o.drawPathLineTo(...p(-L / 2, Wd));
+    o.closePath();
+    o.endFillPath();
+  },
+  nearest(g, pred) {
+    const p = SV.run.player;
+    let best = null;
+    let bd = 1e9;
+    for (const o of g.area.objs) {
+      if (!pred(o)) continue;
+      const d = SV.util.dist(p.x, p.y, o.x, o.y);
+      if (d < bd) {
+        bd = d;
+        best = o;
+      }
+    }
+    return best && { x: best.x, y: best.y };
+  },
+  creekPoint(g) {
+    if (g.panel) return null;
+    const c = g.area.creek;
+    if (!c) return null;
+    const p = SV.run.player;
+    let best = null;
+    let bd = 1e9;
+    for (const [x, y] of c.pts) {
+      const d = SV.util.dist(p.x, p.y, x, y);
+      if (d < bd) {
+        bd = d;
+        best = { x, y };
+      }
+    }
+    // Point at the bank, not the middle of the water.
+    if (best && bd > 1) {
+      const k = Math.min(1, (c.w / 2 + 20) / bd);
+      best = { x: best.x + (p.x - best.x) * k, y: best.y + (p.y - best.y) * k };
+    }
+    return best;
+  },
+  // A rabbit nibbling in the open below the camp.
+  spawnRabbit(g) {
+    const a = g.area;
+    const x = a.cx + 260;
+    const y = a.cy + (SV.B().CampSize || 280) / 2 + 300;
+    const burrow = a.objs.find((o) => o.t === 'burrow') || { id: 0, x, y };
+    const r = SV.Animals.newRabbit(a, burrow);
+    Object.assign(r, { x, y, tx: x, ty: y, state: 'graze', wait: 6, lastTx: x, lastTy: y });
+    a.rabbits.push(r);
+    g.view.addRabbit(r);
+    SV.run.tutorial.rabbit = r.id;
+  },
+  // The bear: out of the dark, from the side away from the camp. It watches a moment, then comes.
+  spawnBear(g) {
+    const a = g.area;
+    const p = SV.run.player;
+    // Straight above or below you (so it is on screen), on the side away from the camp if that is inside
+    // the area, else the nearest direction that is.
+    let ang = p.y >= a.cy ? Math.PI / 2 : -Math.PI / 2;
+    const d = 430;
+    const inside = (an) => {
+      const x = p.x + Math.cos(an) * d;
+      const y = p.y + Math.sin(an) * d;
+      return x > 160 && y > 160 && x < a.size - 160 && y < a.size - 160;
+    };
+    for (let i = 0; i < 16 && !inside(ang); i++) ang += (i % 2 ? -1 : 1) * (i + 1) * (Math.PI / 8);
+    const b = SV.Beasts.make(a, 'bear');
+    Object.assign(b, { x: p.x + Math.cos(ang) * d, y: p.y + Math.sin(ang) * d, state: 'alert', scripted: true, t: 0, angle: ang + Math.PI, hp: 99 });
+    a.beasts.push(b);
+    g.view.addBeast(b);
+    SV.Audio.play('bear_growl', 1);
+    g.shake = 0.3;
+  },
+  bear(g, dt) {
+    const a = g.area;
+    const b = a.beasts.find((x) => x.scripted);
+    if (!b) return;
+    const p = SV.run.player;
+    const D = SV.Beasts.def('bear');
+    const toP = Math.atan2(p.y - b.y, p.x - b.x);
+    const pd = SV.util.dist(b.x, b.y, p.x, p.y);
+    b.t += dt;
+    if (b.state === 'alert') {
+      b.angle = toP;
+      if (b.t > 1.4) {
+        b.state = 'charge';
+        b.t = 0;
+        SV.Audio.play('bear_roar', 1);
+      }
+    } else if (b.state === 'charge') {
+      // Faster than you can run, and it does not care about your fire.
+      // Close in, it goes straight for you (a turn limit would let it circle you).
+      if (pd < 260) b.angle = toP;
+      else SV.Beasts.turn(b, toP, 5 * dt);
+      // (straight through the undergrowth: trees and rocks do not stop it)
+      b.x += Math.cos(b.angle) * 500 * dt;
+      b.y += Math.sin(b.angle) * 500 * dt;
+      if (pd < (D.Radius || 36) + 24) {
+        g.beastEv.bite(b, 55);
+        // (this runs after the frame's death check, and healing would lift 0 health again)
+        if (SV.Body.dead()) {
+          g.die();
+          return;
+        }
+        b.state = 'back';
+        b.t = 0;
+      }
+    } else if (b.state === 'back') {
+      b.angle = toP;
+      if (b.t > 0.8) {
+        b.state = 'charge';
+        b.t = 0;
+      }
+    }
+  },
+  skip(g) {
+    this.markSeen();
+    SV.menuScreen = 'difficulty';
+    g.leaving = true;
+    g.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+  },
+  // The end panel of the intro (the bear got you).
+  openEnd(g) {
+    this.markSeen();
+    if (this.arrowShape) this.arrowShape.clear();
+    g.ui.clear('intro');
+    g.ui.toastTop = null;
+    g.hud.update(true);
+    // A moment to see it happen (the bear on you, the roar), then the panel.
+    SV.Audio.play('bear_roar', 1);
+    setTimeout(() => {
+      if (SV.game === g && !g.leaving) this.showEnd(g);
+    }, 1600);
+  },
+  showEnd(g) {
+    const box = g.openPanel('end', 'Eaten by a bear', 900);
+    SV.Audio.stopLoops();
+    SV.Audio.music(null);
+    SV.Audio.play('death');
+    const lines = [
+      g.deathCause(),
+      'Bears are rare, but out here one bad night is all it takes.',
+      'That was the intro. You know the basics now: gather, eat, drink, build a fire, craft, hunt.',
+      'Keep your fire burning through the night, and give bears a wide berth.',
+    ];
+    let y = box.y;
+    lines.forEach((l, i) => {
+      const t = g.ui.text(l, box.x, y, i ? 26 : 30, i ? SV.C.text : SV.C.bad, 'panel', 110, { w: box.w, wrap: true });
+      y += t.getHeight() + 20;
+    });
+    g.ui.button('end:start', 'Start your first run', box.x, box.bottom - 200, box.w, 90, () => {
+      SV.menuScreen = 'difficulty';
+      g.leaving = true;
+      g.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+    }, 'panel', 110, { size: 30, color: '70;88;46' });
+    g.ui.button('end:menu', 'Main menu', box.x, box.bottom - 96, box.w, 90, () => {
+      g.leaving = true;
+      g.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
+    }, 'panel', 110, { size: 30 });
+  },
+};
+
+};
+gdjs.MenuCode.userFunc0xb2d348 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -5491,7 +5975,7 @@ gdjs.MenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MenuCode.userFunc0xb2ccf0(runtimeScene);
+gdjs.MenuCode.userFunc0xb2d988(runtimeScene);
 
 }
 
@@ -5499,7 +5983,7 @@ gdjs.MenuCode.userFunc0xb2ccf0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb2cea0(runtimeScene);
+gdjs.MenuCode.userFunc0xb2db38(runtimeScene);
 
 }
 
@@ -5507,7 +5991,7 @@ gdjs.MenuCode.userFunc0xb2cea0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb2d050(runtimeScene);
+gdjs.MenuCode.userFunc0xb2dce8(runtimeScene);
 
 }
 
@@ -5515,7 +5999,7 @@ gdjs.MenuCode.userFunc0xb2d050(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb2fb18(runtimeScene);
+gdjs.MenuCode.userFunc0xb307b0(runtimeScene);
 
 }
 
@@ -5523,7 +6007,7 @@ gdjs.MenuCode.userFunc0xb2fb18(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb32390(runtimeScene);
+gdjs.MenuCode.userFunc0xb33028(runtimeScene);
 
 }
 
@@ -5531,7 +6015,7 @@ gdjs.MenuCode.userFunc0xb32390(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb35e08(runtimeScene);
+gdjs.MenuCode.userFunc0xb36b00(runtimeScene);
 
 }
 
@@ -5539,7 +6023,7 @@ gdjs.MenuCode.userFunc0xb35e08(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb39250(runtimeScene);
+gdjs.MenuCode.userFunc0xb39f48(runtimeScene);
 
 }
 
@@ -5547,7 +6031,7 @@ gdjs.MenuCode.userFunc0xb39250(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb3ac88(runtimeScene);
+gdjs.MenuCode.userFunc0xb3b980(runtimeScene);
 
 }
 
@@ -5555,7 +6039,7 @@ gdjs.MenuCode.userFunc0xb3ac88(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb3c5e0(runtimeScene);
+gdjs.MenuCode.userFunc0xb3d2d8(runtimeScene);
 
 }
 
@@ -5563,7 +6047,7 @@ gdjs.MenuCode.userFunc0xb3c5e0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb3dfd8(runtimeScene);
+gdjs.MenuCode.userFunc0xb3ecd0(runtimeScene);
 
 }
 
@@ -5571,7 +6055,7 @@ gdjs.MenuCode.userFunc0xb3dfd8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb3fb50(runtimeScene);
+gdjs.MenuCode.userFunc0xb40888(runtimeScene);
 
 }
 
@@ -5579,7 +6063,7 @@ gdjs.MenuCode.userFunc0xb3fb50(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb42b18(runtimeScene);
+gdjs.MenuCode.userFunc0xb43c40(runtimeScene);
 
 }
 
@@ -5587,7 +6071,7 @@ gdjs.MenuCode.userFunc0xb42b18(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb43ea0(runtimeScene);
+gdjs.MenuCode.userFunc0xb43df0(runtimeScene);
 
 }
 
@@ -5595,7 +6079,7 @@ gdjs.MenuCode.userFunc0xb43ea0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb4a558(runtimeScene);
+gdjs.MenuCode.userFunc0xb4a4a8(runtimeScene);
 
 }
 
@@ -5603,7 +6087,7 @@ gdjs.MenuCode.userFunc0xb4a558(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb4c6d0(runtimeScene);
+gdjs.MenuCode.userFunc0xb4c620(runtimeScene);
 
 }
 
@@ -5611,7 +6095,7 @@ gdjs.MenuCode.userFunc0xb4c6d0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb4fa08(runtimeScene);
+gdjs.MenuCode.userFunc0xb4f948(runtimeScene);
 
 }
 
@@ -5619,7 +6103,7 @@ gdjs.MenuCode.userFunc0xb4fa08(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb51f20(runtimeScene);
+gdjs.MenuCode.userFunc0xb51e60(runtimeScene);
 
 }
 
@@ -5627,7 +6111,7 @@ gdjs.MenuCode.userFunc0xb51f20(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb54cc8(runtimeScene);
+gdjs.MenuCode.userFunc0xb54c48(runtimeScene);
 
 }
 
@@ -5635,7 +6119,7 @@ gdjs.MenuCode.userFunc0xb54cc8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb5bbe0(runtimeScene);
+gdjs.MenuCode.userFunc0xb5bc80(runtimeScene);
 
 }
 
@@ -5643,12 +6127,20 @@ gdjs.MenuCode.userFunc0xb5bbe0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb2c6b0(runtimeScene);
+gdjs.MenuCode.userFunc0xb63bf8(runtimeScene);
 
 }
 
 
-};gdjs.MenuCode.userFunc0xb2c898 = function GDJSInlineCode(runtimeScene) {
+{
+
+
+gdjs.MenuCode.userFunc0xb2d348(runtimeScene);
+
+}
+
+
+};gdjs.MenuCode.userFunc0xb2d530 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -5674,7 +6166,7 @@ gdjs.MenuCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.MenuCode.userFunc0xb2c898(runtimeScene);
+gdjs.MenuCode.userFunc0xb2d530(runtimeScene);
 
 }
 

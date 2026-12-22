@@ -36,6 +36,10 @@ interface are drawn by code.
     Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
   - *Scout*: climbs a tall tree for the lookout where there is no hill, walks between areas faster, and the
     compass stops wrong turns on Hard and Iron Man.
+- **Intro:** the first New run offers a guided intro (or Skip): walk, gather sticks, a stone and grass,
+  pick and eat berries, drink at the creek, open the camp, build and light a fire, craft a spear, throw it
+  at a rabbit and fetch it back. Then night falls and a bear comes out of the trees; you cannot outrun it.
+  "Play the intro again" is on the title screen. The intro is never saved.
 - **Sound:** rain, storms, wind and snow, the creek (waves on the island), the camp fire crackling,
   birds by day, thunder; wolves howl at night, boars grunt and squeal, bears growl and roar, a fox calls in
   the dark; effects for picking, chopping, mining, fire, water, eating, throwing and shooting; quiet
@@ -131,7 +135,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

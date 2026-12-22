@@ -75,12 +75,14 @@ SV.Hunt = {
       if (!SV.Run.count('arrow')) return;
       SV.Run.remove('arrow');
       this.work(0.5);
+      SV.Intro.note('throw');
       SV.Audio.play('bow');
       this.shot = { kind: 'arrow', x: p.x, y: p.y, angle, left: range, speed: (B.ArrowSpeed || 1500) * (0.6 + 0.4 * draw), dmg: draw >= 1 ? 2 : 1 };
     } else {
       if (!SV.Run.count('spear')) return;
       SV.Run.remove('spear');
       this.work(1);
+      SV.Intro.note('throw');
       SV.Audio.play('throw');
       this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1 };
     }
