@@ -96,6 +96,6 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Commit messages end with the Co-Authored-By / Claude-Session lines.
 - Never claim an untested feature works.
 - Link build for claude.ai: `python3 tools/publish/make_link_build.py <dir>`, publish every file in `<dir>/build`.
-  After publishing, check the result's `own_file_count` equals the number of files in `<dir>/build` (241 since the ScratchIO deer: the sprites are separate PNGs; publish with mode "replace" when files are added), or
+  After publishing, check the result's `own_file_count` equals the number of files in `<dir>/build` (346 since the boar, fox, wolves and bear: the sprites are separate PNGs; publish with mode "replace" when files are added), or
   compare with `list_files`: once one engine file (`runtimeobject.js`) silently failed to upload and the game
   hung on the "Made with GDevelop" splash for the owner.
