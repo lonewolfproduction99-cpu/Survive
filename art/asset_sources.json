@@ -2,6 +2,16 @@
  "_doc": "Where every shipped picture comes from. First matching pattern wins. source: owner, third-party or placeholder. No generative AI in shipped content.",
  "entries": [
   {
+   "pattern": "art/store/*",
+   "source": "third-party",
+   "pack": "Ninja Adventure Asset Pack (and the other packs in CREDITS.md)",
+   "author": "Pixel-Boy and AAA",
+   "licence": "CC0 1.0",
+   "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+   "kept_in": "art/third_party/ninja_adventure",
+   "made_by": "Screenshots of the game (tools/test/scenarios/store.js); covers by tools/publish/make_covers.py with the pack's font"
+  },
+  {
    "pattern": "game/assets/art/rabbit_*",
    "source": "third-party",
    "pack": "Animated Wild Animals",

@@ -152,6 +152,15 @@ interface are drawn by code.
   Open it in GDevelop. Your own events go in the external events "MyEvents" (kept on rebuild).
   Changed data or code in GDevelop? Run `python3 tools/sync_from_gdevelop.py` before the next build.
 
+## Store art
+
+- Screenshots (1080x1920, the game itself): `DSF=2.6667 node tools/test/play.js docs <out> store`, then
+  `cp <out>/0*.png art/store/screenshots/` and `cp <out>/clean_*.png art/store/screenshots/clean/` (the same
+  views without the HUD, for the covers).
+- Covers: `python3 tools/publish/make_covers.py` writes `art/store/cover_portrait.png` (1080x1920),
+  `cover_square.png` (800x800) and `cover_landscape.png` (1920x1080) with the title in the Ninja Adventure font.
+  The title and tagline are at the top of that script.
+
 ## Build and test
 
 ```

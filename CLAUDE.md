@@ -107,6 +107,8 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Care package: `SV.Care` mixin (`src/10_care.js`): camp item `camp:care`, `dropCare()` makes an object
   `t: 'crate'` (`got`, `rare`, `note`, `fall` seconds; the parachute is drawn by `View.drawCrates`), action
   'Open the crate' -> panel `care`. `run.careDay/careCount`. Art `crate_closed` = Ninja Adventure's chest. Test: `care`.
+- Store art: scenario `store` (not a test; run with `DSF=2.6667`) -> `art/store/screenshots` (+ `clean/` without the UI
+  layer); `tools/publish/make_covers.py` -> `art/store/cover_*.png` (TITLE/TAGLINE constants). `play.js` reads `DSF`.
 - `data/game_data.json` keeps one row per line: after changing it from a script, run `python3 tools/fmt_data.py`.
 - The profession screen selects with `profession:<id>` and confirms with `profession:go`.
 
