@@ -65,7 +65,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - A deer that bolts from alert turns straight away from the player (`d.angle`), so it can be driven.
 - Sound: `SV.Audio` (`src/05_audio.js`): `play(name)`, `playAt(name, x, y)`, ambient loops on channels
   2-5 from `ambience(area, p)` (weather, creek/sea, fire, birds), `music('menu'|'camp'|null)` on channel 1.
-  Settings Sound/Music in `survive.settings` (title screen). Files come from `python3 tools/audio/build_sounds.py`
+  Settings Sound/Music in `survive.settings` (title screen; the camp menu has one button that cycles all on -> no music -> all off). Files come from `python3 tools/audio/build_sounds.py`
   (sources in art/third_party, table in data/audio.json -> global variable `Audio`); re-run it, then build.
   Test: `sounds`.
 - Other animals: `SV.Beasts` (`src/03_beasts.js`), `area.beasts = [{id, type, state, hp, ...}]`, numbers in

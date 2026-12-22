@@ -48,6 +48,16 @@ SV.Panels = {
     return out;
   },
   // ---------- camp ----------
+  cycleSound() {
+    const S = SV.Audio.settings();
+    if (S.sound && S.music) SV.Audio.toggle('music');
+    else if (S.sound) SV.Audio.toggle('sound');
+    else {
+      SV.Audio.toggle('sound');
+      if (!S.music) SV.Audio.toggle('music');
+    }
+    this.openCamp();
+  },
   openCamp() {
     const a = this.area;
     const C = SV.data.camp;
@@ -86,6 +96,10 @@ SV.Panels = {
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
     items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
+    // Sound: all on -> music off -> all off -> all on (the same switches as on the title screen).
+    const S = SV.Audio.settings();
+    items.push({ tag: 'camp:sound', label: 'Sound: ' + (S.sound ? (S.music ? 'On' : 'No music') : 'Off'),
+      sub: S.sound ? (S.music ? 'Tap: music off' : 'Tap: all off') : 'Tap: sound and music on', onTap: () => this.cycleSound() });
     items.push({ tag: 'camp:menu', label: 'Save & quit', sub: this.quitNote(), onTap: () => this.quit() });
     let y = this.grid(box, items, box.y, items.length > 10 ? 88 : 96);
     this.ui.button('camp:forage', 'Forage', box.x, Math.min(box.bottom - 100, y + 6), box.w, 100, () => this.closePanel(), 'panel', 110,

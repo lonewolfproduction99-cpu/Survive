@@ -39,7 +39,7 @@ interface are drawn by code.
 - **Sound:** rain, storms, wind and snow, the creek (waves on the island), the camp fire crackling,
   birds by day, thunder; wolves howl at night, boars grunt and squeal, bears growl and roar, a fox calls in
   the dark; effects for picking, chopping, mining, fire, water, eating, throwing and shooting; quiet
-  music in camp and on the title screen. Sound and Music switches are on the title screen. All recordings
+  music in camp and on the title screen. Sound and Music switches are on the title screen; in camp, the "Sound" button cycles all on, no music, all off. All recordings
   are CC0 or public domain (see CREDITS.md).
 - **Wild animals** (besides rabbits and deer; which ones live where depends on the map):
   - *Boar* (Pine Lake, swamp, island): get too close, or run near it, and it charges. A charge is fast

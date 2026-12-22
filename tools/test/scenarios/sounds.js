@@ -72,6 +72,19 @@ module.exports = async (t) => {
   if (!a.loops[4] || a.loops[4].file !== 'loop_fire.wav' || a.loops[4].vol < 0.3) fail('no fire crackle in camp');
   if (a.music !== 'music_camp.mp3') fail('no camp music');
   await shot('71_camp_sound');
+  // The camp menu's switch: all on -> no music -> all off -> all on.
+  await evalG(() => gdjs.Survive.game.openCamp());
+  await sleep(300);
+  await shot('72_camp_menu_sound');
+  const seen = [];
+  for (let i = 0; i < 3; i++) {
+    await tapLabel('camp:sound');
+    a = await au();
+    seen.push((a.cfg.sound ? 'S' : 's') + (a.cfg.music ? 'M' : 'm') + ':' + (a.ch[1] ? 'playing' : 'silent'));
+  }
+  console.log('camp switch:', seen.join(' '));
+  if (seen.join(' ') !== 'Sm:silent sm:silent SM:playing') fail('camp sound switch: ' + seen.join(' '));
+  await evalG(() => gdjs.Survive.game.closePanel());
   // Night: wolves howl.
   await evalG(() => {
     const SV = gdjs.Survive; SV.run.hour = 22; SV.game.area.wolfNight = null;
