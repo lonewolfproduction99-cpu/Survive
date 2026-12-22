@@ -36,6 +36,11 @@ interface are drawn by code.
     Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
   - *Scout*: climbs a tall tree for the lookout where there is no hill, walks between areas faster, and the
     compass stops wrong turns on Hard and Iron Man.
+- **Sound:** rain, storms, wind and snow, the creek (waves on the island), the camp fire crackling,
+  birds by day, thunder; wolves howl at night, boars grunt and squeal, bears growl and roar, a fox calls in
+  the dark; effects for picking, chopping, mining, fire, water, eating, throwing and shooting; quiet
+  music in camp and on the title screen. Sound and Music switches are on the title screen. All recordings
+  are CC0 or public domain (see CREDITS.md).
 - **Wild animals** (besides rabbits and deer; which ones live where depends on the map):
   - *Boar* (Pine Lake, swamp, island): get too close, or run near it, and it charges. A charge is fast
     but turns slowly, so sidestep at the last moment. Three hits; a badly hurt boar runs. Boar meat and a
@@ -126,7 +131,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

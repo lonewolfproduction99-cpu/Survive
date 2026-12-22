@@ -624,7 +624,10 @@ SV.View = class {
       for (let i = 0; i < (rain >= 2 ? 10 : 5); i++) o.drawCircle(Math.random() * W, 160 + Math.random() * (H - 160), 3);
     }
     // Lightning in a storm.
-    if (rain >= 2 && Math.random() < dt * 0.07) this.flash = 1;
+    if (rain >= 2 && Math.random() < dt * 0.07) {
+      this.flash = 1;
+      SV.Audio.play('thunder', 0.7 + Math.random() * 0.3, 0.9 + Math.random() * 0.2);
+    }
     if (this.flash > 0) {
       SV.fill(o, '235;240;255', 0.5 * this.flash);
       o.drawRectangle(0, 0, W, H);

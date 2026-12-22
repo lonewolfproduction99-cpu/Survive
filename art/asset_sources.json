@@ -83,6 +83,126 @@
    "notes": "The animals (rabbit, deer, boar, fox, wolf, bear) and carcass.png come from ScratchIO (entries above). Pelt icons = Items/Object/Bag recoloured; fur hood = Hat/HoodSnowLeather, fur cloak = Cloth/PonchoDamaged. Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened"
   },
   {
+   "pattern": "game/assets/audio/sfx_wolf_howl.wav",
+   "source": "third-party",
+   "pack": "Yellowstone Sound Library: Wolves",
+   "author": "U.S. National Park Service (NPS & MSU Acoustic Atlas / Jennifer Jerrett)",
+   "licence": "public domain",
+   "url": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-wolves.htm",
+   "kept_in": "art/third_party/nps_yellowstone_sounds",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded)",
+   "notes": "field recording, 2013"
+  },
+  {
+   "pattern": "game/assets/audio/sfx_fox_yowl.wav",
+   "source": "third-party",
+   "pack": "Yellowstone Sound Library: Red Fox",
+   "author": "U.S. National Park Service (Shan Burson)",
+   "licence": "public domain",
+   "url": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-redfox.htm",
+   "kept_in": "art/third_party/nps_yellowstone_sounds",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded)",
+   "notes": "field recording, 2008"
+  },
+  {
+   "pattern": "game/assets/audio/sfx_thunder.wav",
+   "source": "third-party",
+   "pack": "Yellowstone Sound Library: Thunder",
+   "author": "U.S. National Park Service (Jennifer Jerrett)",
+   "licence": "public domain",
+   "url": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-thunder.htm",
+   "kept_in": "art/third_party/nps_yellowstone_sounds",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded)",
+   "notes": "field recording, 2014"
+  },
+  {
+   "pattern": "game/assets/audio/loop_fire.wav",
+   "source": "third-party",
+   "pack": "Yellowstone Sound Library: Fire",
+   "author": "U.S. National Park Service (Jennifer Jerrett)",
+   "licence": "public domain",
+   "url": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-fire.htm",
+   "kept_in": "art/third_party/nps_yellowstone_sounds",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded)",
+   "notes": "field recording, 2016"
+  },
+  {
+   "pattern": "game/assets/audio/loop_birds.wav",
+   "source": "third-party",
+   "pack": "Yellowstone Sound Library: Bird Chorus",
+   "author": "U.S. National Park Service (NPS & MSU Acoustic Atlas / Jennifer Jerrett)",
+   "licence": "public domain",
+   "url": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-birdchorus.htm",
+   "kept_in": "art/third_party/nps_yellowstone_sounds",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded)",
+   "notes": "field recording, 2015"
+  },
+  {
+   "pattern": "game/assets/audio/sfx_bear_*",
+   "source": "third-party",
+   "pack": "Bear Growls",
+   "author": "AntumDeluge (U.S. Fish & Wildlife Service recordings)",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/bear-growls",
+   "kept_in": "art/third_party/fws_bear_growls",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded)"
+  },
+  {
+   "pattern": "game/assets/audio/sfx_boar_*",
+   "source": "third-party",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "kept_in": "art/third_party/rubberduck_creature_sfx",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded); grunts pitched down",
+   "notes": "own voice, 2018"
+  },
+  {
+   "pattern": "game/assets/audio/sfx_eat.wav",
+   "source": "third-party",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "kept_in": "art/third_party/rubberduck_creature_sfx",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded)",
+   "notes": "own voice, 2018"
+  },
+  {
+   "pattern": "game/assets/audio/sfx_wolf_s*",
+   "source": "third-party",
+   "pack": "Dog Snarl Grunt Grumble",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/dog-snarl-grunt-grumble",
+   "kept_in": "art/third_party/qubodup_dog_sounds",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded); pitched down",
+   "notes": "a real dog, 2018"
+  },
+  {
+   "pattern": "game/assets/audio/sfx_wolf_growl.wav",
+   "source": "third-party",
+   "pack": "Dog Snarl Grunt Grumble",
+   "author": "qubodup",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/dog-snarl-grunt-grumble",
+   "kept_in": "art/third_party/qubodup_dog_sounds",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded); pitched down",
+   "notes": "a real dog, 2018"
+  },
+  {
+   "pattern": "game/assets/audio/*",
+   "source": "third-party",
+   "pack": "Ninja Adventure Asset Pack (Audio)",
+   "author": "Pixel-Boy and AAA",
+   "licence": "CC0 1.0",
+   "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+   "kept_in": "art/third_party/ninja_adventure/Audio",
+   "made_by": "tools/audio/build_sounds.py (cut, mono 22 kHz, loudness evened; loops cross-faded); music as 64k mono mp3",
+   "notes": "effects, rain/storm/wind/river/waves loops, jingles, music \"11 - Clearing\" (menu) and \"5 - Peaceful\" (camp)"
+  },
+  {
    "pattern": "(code) creek, tracks, blood, aiming cone, night, weather, HUD and panels",
    "source": "code",
    "notes": "drawn by src/08_view.js, 09_hud.js and 05_ui.js with shape painters, in the pack's colours"

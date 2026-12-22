@@ -139,6 +139,7 @@ SV.Panels = {
     this.openFirePlow();
   },
   fireLit(match) {
+    SV.Audio.play('ignite');
     const B = SV.B();
     const f = this.area.fire;
     f.lit = true;
@@ -248,6 +249,7 @@ SV.Panels = {
   craft(r) {
     if (!this.recipeState(r).can) return;
     SV.Run.spend(r.Needs);
+    SV.Audio.play('craft');
     SV.Run.add(r.Makes, r.Qty || 1);
     SV.run.stats.crafted++;
     this.work(1 + (r.Hours || 0) * 2);
@@ -329,6 +331,7 @@ SV.Panels = {
     this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
   },
   eat(id) {
+    SV.Audio.play('eat');
     for (const m of SV.Body.eat(id)) this.ui.toast(m, m.startsWith('+') ? SV.C.good : SV.C.bad);
     this.openBag(this.bagPage);
   },
@@ -336,6 +339,7 @@ SV.Panels = {
     const it = SV.item(id);
     SV.Run.remove(id);
     SV.Run.add(it.Empties || 'bottle_empty');
+    SV.Audio.play('water');
     const m = SV.Body.drink(it.Drink || 40, it.Unsafe ? 1 - (SV.Run.map().CreekSafe || 0.85) : 0);
     this.ui.toast(m || 'Water +' + (it.Drink || 40) + '%', m ? SV.C.bad : SV.C.good);
     if (it.Cures && SV.run.player.sick > 0) {
@@ -487,6 +491,9 @@ SV.Panels = {
     const run = SV.run;
     const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
     const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);
+    SV.Audio.stopLoops();
+    SV.Audio.music(null);
+    SV.Audio.play(kind === 'rescued' ? 'rescued' : 'death');
     const cause = this.deathCause();
     const lines = kind === 'rescued'
       ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + '.']

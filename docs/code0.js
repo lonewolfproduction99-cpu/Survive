@@ -25,7 +25,7 @@ gdjs.MenuCode.GDForest_9595sandObjects1= [];
 gdjs.MenuCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.MenuCode.userFunc0xb11900 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2bd88 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -220,7 +220,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.MenuCode.userFunc0xb11ab0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2bf38 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -395,7 +395,7 @@ SV.Run = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb11c60 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2c0e8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -628,7 +628,7 @@ SV.World = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb14728 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2ebb0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -890,7 +890,7 @@ SV.Animals = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb16fa0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb31428 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -957,6 +957,7 @@ SV.Beasts = {
   // Real-time update. events: {bite(b, dmg), dead(b), pit(trap, b), howl(), leave(b), spawn(b)}
   update(area, dt, player, mode, events) {
     if (!area.beasts) return;
+    this.events = events;
     this.night(area, player, events);
     const now = SV.now();
     const sp = (SV.B().TrackSpacing || 58) * 1.3;
@@ -1010,6 +1011,7 @@ SV.Beasts = {
         b.state = 'flee';
         b.t = 0;
         b.angle = Math.atan2(b.y - player.y, b.x - player.x);
+        if (this.events && this.events.flee) this.events.flee(b);
       } else SV.Deer.wander(area, b, dt, D.Speed || 50);
     } else if (b.state === 'flee') {
       const away = this.edge(area, b);
@@ -1032,6 +1034,7 @@ SV.Beasts = {
       if (pd < notice && !safe) {
         b.state = 'alert';
         b.t = 0;
+        if (events.alert) events.alert(b);
       } else SV.Deer.wander(area, b, dt, D.Speed || 40);
     } else if (b.state === 'alert') {
       // It stands and watches. Back off (or sneak) and it settles; come closer and it charges.
@@ -1041,7 +1044,10 @@ SV.Beasts = {
         b.wait = 2;
         b.tx = b.x;
         b.ty = b.y;
-      } else if (pd < notice * (D.Charge || 0.5) || (mode === 'run' && b.t > 0.6)) this.startCharge(b);
+      } else if (pd < notice * (D.Charge || 0.5) || (mode === 'run' && b.t > 0.6)) {
+        this.startCharge(b);
+        if (events.charge) events.charge(b);
+      }
     } else if (b.state === 'charge') {
       this.turn(b, toP, (SV.B().ChargeTurn || 2.2) * dt);
       this.step(area, b, D.ChargeSpeed || 400, dt);
@@ -1144,6 +1150,7 @@ SV.Beasts = {
       if (b.lunge <= 0 && !safe && pd < r * 1.5 && !area.beasts.some((o) => o.type === 'wolf' && o.state === 'lunge')) {
         b.state = 'lunge';
         b.t = 0;
+        if (events.lunge) events.lunge(b);
       }
     } else if (b.state === 'lunge') {
       this.turn(b, toP, 5 * dt);
@@ -1235,7 +1242,7 @@ SV.Beasts = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb1a928 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb34ea0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1543,7 +1550,7 @@ SV.Deer = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb1dd70 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb382e8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1690,7 +1697,7 @@ SV.Body = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb1f7a8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb39d20 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1848,7 +1855,182 @@ SV.Weather = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb21100 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb3b678 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: sound (effects, ambient loops, music) and the sound settings =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Names -> files come from the global variable "Audio" (data/audio.json, made by tools/audio/build_sounds.py
+// from CC0 and public-domain recordings). Effects: SV.Audio.play(name) or playAt(name, x, y) (quieter
+// further from the player). Ambient loops run on their own channels and fade with distance and weather
+// (SV.Audio.ambience, called by the Area scene). Settings: Sound and Music on/off, kept in survive.settings.
+SV.Audio = {
+  KEY: 'survive.settings',
+  CH: { weather: 2, water: 3, fire: 4, birds: 5 },
+  last: {},
+  loops: {},
+  settings() {
+    if (!this.cfg) {
+      let d = null;
+      try {
+        d = JSON.parse(SV.Store.get(this.KEY) || 'null');
+      } catch (e) {
+        d = null;
+      }
+      this.cfg = Object.assign({ sound: true, music: true }, d || {});
+    }
+    return this.cfg;
+  },
+  toggle(key) {
+    const s = this.settings();
+    s[key] = !s[key];
+    SV.Store.set(this.KEY, JSON.stringify(s));
+    if (key === 'sound' && !s.sound) this.stopLoops();
+    if (key === 'music') {
+      const want = this.musicName;
+      this.musicFile = null;
+      if (s.music && want) this.music(want);
+      else this.stopMusic();
+    }
+    return s[key];
+  },
+  table() {
+    if (!this.data) {
+      const gv = this.scene() && this.scene().getGame().getVariables();
+      this.data = gv && gv.has('Audio') ? gv.get('Audio').toJSObject() : { Sfx: {}, Loops: {}, Music: {} };
+    }
+    return this.data;
+  },
+  scene() {
+    return SV.game && SV.game.scene;
+  },
+  // A new scene: the loops and music start again from nothing.
+  sceneStarted() {
+    this.loops = {};
+    this.musicFile = null;
+    this.data = null;
+  },
+  play(name, vol, pitch) {
+    const sc = this.scene();
+    const file = (this.table().Sfx || {})[name];
+    if (!sc || !file || !this.settings().sound) return;
+    const now = Date.now();
+    if (this.last[name] && now - this.last[name] < 60) return; // the same sound twice at once
+    this.last[name] = now;
+    this.count = (this.count || 0) + 1;
+    try {
+      gdjs.evtTools.sound.playSound(sc, file, false, SV.util.clamp(vol === undefined ? 1 : vol, 0, 1) * 100, pitch || 1);
+    } catch (e) {
+      // no audio here
+    }
+  },
+  // Quieter with distance from the player; silent past `range`.
+  playAt(name, x, y, vol, range) {
+    const p = SV.run && SV.run.player;
+    if (!p) return this.play(name, vol);
+    const d = SV.util.dist(x, y, p.x, p.y);
+    const r = range || 1100;
+    if (d > r) return;
+    this.play(name, (vol === undefined ? 1 : vol) * (1 - 0.8 * (d / r)), 0.95 + Math.random() * 0.1);
+  },
+  // An ambient loop on its channel at a volume 0..1 (0 stops it after a while).
+  loop(channel, name, vol) {
+    const sc = this.scene();
+    if (!sc) return;
+    const file = name && (this.table().Loops || {})[name];
+    const st = this.loops[channel] || (this.loops[channel] = { file: null, vol: 0 });
+    const v = this.settings().sound && file ? SV.util.clamp(vol, 0, 1) : 0;
+    try {
+      if (v > 0.01 && st.file !== file) {
+        gdjs.evtTools.sound.playSoundOnChannel(sc, file, channel, true, v * 100, 1);
+        st.file = file;
+        st.vol = v;
+      } else if (st.file && Math.abs(st.vol - v) > 0.02) {
+        // ease towards the new volume (no jumps as you walk)
+        st.vol += SV.util.clamp(v - st.vol, -0.08, 0.08);
+        if (st.vol <= 0.01) {
+          gdjs.evtTools.sound.stopSoundOnChannel(sc, channel);
+          st.file = null;
+          st.vol = 0;
+        } else gdjs.evtTools.sound.setSoundOnChannelVolume(sc, channel, st.vol * 100);
+      }
+    } catch (e) {
+      // ignore
+    }
+  },
+  stopLoops() {
+    const sc = this.scene();
+    for (const ch of Object.keys(this.loops)) {
+      try {
+        if (sc) gdjs.evtTools.sound.stopSoundOnChannel(sc, Number(ch));
+      } catch (e) {
+        // ignore
+      }
+    }
+    this.loops = {};
+  },
+  music(name, vol) {
+    this.musicName = name;
+    const sc = this.scene();
+    const file = name && (this.table().Music || {})[name];
+    if (!sc) return;
+    if (!file || !this.settings().music) {
+      this.stopMusic();
+      return;
+    }
+    if (this.musicFile === file) return;
+    this.musicFile = file;
+    try {
+      gdjs.evtTools.sound.playMusicOnChannel(sc, file, 1, true, (vol || 0.45) * 100, 1);
+    } catch (e) {
+      // ignore
+    }
+  },
+  stopMusic() {
+    const sc = this.scene();
+    this.musicFile = null;
+    try {
+      if (sc) gdjs.evtTools.sound.stopMusicOnChannel(sc, 1);
+    } catch (e) {
+      // ignore
+    }
+  },
+  // Browsers only play sound after the first touch: start the music again on it.
+  unlock() {
+    if (this.unlocked) return;
+    this.unlocked = true;
+    if (this.musicName) {
+      this.musicFile = null;
+      this.music(this.musicName);
+    }
+  },
+  // The Area scene, a few times a second: weather, the creek or sea, the camp fire, birds by day.
+  ambience(area, p) {
+    const W = SV.Weather;
+    const rain = W.rain();
+    const inShelter = area.shelter && SV.World.inCamp(area, p.x, p.y);
+    if (W.snowing()) this.loop(this.CH.weather, 'wind', rain >= 2 ? 0.9 : 0.5);
+    else if (rain >= 2) this.loop(this.CH.weather, 'storm', inShelter ? 0.6 : 0.9);
+    else if (rain) this.loop(this.CH.weather, 'rain', inShelter ? 0.45 : 0.75);
+    else if (W.fog()) this.loop(this.CH.weather, 'wind', 0.25);
+    else this.loop(this.CH.weather, SV.Run.map().Snow ? 'wind' : null, 0.2);
+    // Running water: louder near the creek (the sea on the island).
+    const c = area.creek;
+    if (c) {
+      const d = Math.max(0, SV.World.creekDist(area, p.x, p.y) - c.w / 2);
+      this.loop(this.CH.water, c.salt || SV.Run.map().Salt ? 'waves' : 'river', SV.util.clamp(1 - d / 650, 0, 1) * 0.8);
+    }
+    // The camp fire crackles.
+    const fd = SV.util.dist(p.x, p.y, area.cx, area.cy);
+    this.loop(this.CH.fire, area.fire.lit ? 'fire' : null, SV.util.clamp(1 - fd / 520, 0, 1) * 0.7);
+    // Birds by day when it is dry.
+    const h = SV.run.hour;
+    const day = h >= 5.5 && h < 20 && !rain;
+    this.loop(this.CH.birds, day ? 'birds' : null, day ? (h < 8 || h > 18 ? 0.35 : 0.2) : 0);
+  },
+};
+
+};
+gdjs.MenuCode.userFunc0xb3d070 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1986,7 +2168,11 @@ SV.UI = class {
     if (!h) return false;
     if (x < h.x - 20 || x > h.x + h.w + 20 || y < h.y - 20 || y > h.y + h.h + 20) return true;
     SV.tapCount++;
-    if (h.onTap) h.onTap();
+    SV.Audio.unlock();
+    if (h.onTap) {
+      if (!h.disabled) SV.Audio.play('tap', 0.35);
+      h.onTap();
+    }
     return true;
   }
   // Short messages at the top of the screen.
@@ -2031,7 +2217,7 @@ SV.UI = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb22c18 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb3ebe8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2040,6 +2226,7 @@ SV.Menu = class {
     this.scene = scene;
     SV.loadData(scene);
     SV.game = this;
+    SV.Audio.sceneStarted();
     SV.run = null; // the menu starts from the saved run (Continue) or a new one
     SV.Viewport.fit(scene.getGame());
     SV.Input.sceneStarted();
@@ -2111,6 +2298,7 @@ SV.Menu = class {
     this[this.screen]();
   }
   title() {
+    SV.Audio.music('menu', 0.5);
     const W = this.W();
     const H = this.H();
     this.ui.text('SURVIVE', 0, H * 0.14, 96, SV.C.accent, 'screen', 20, { w: W, align: 'center' });
@@ -2127,7 +2315,13 @@ SV.Menu = class {
       y += 140;
     }
     this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
-    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · CC0', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
+    // Sound and music on or off (kept on this device).
+    const S = SV.Audio.settings();
+    const hw = (bw - 20) / 2;
+    const sy = H - 230;
+    this.ui.button('sound', 'Sound: ' + (S.sound ? 'On' : 'Off'), bx, sy, hw, 80, () => { SV.Audio.toggle('sound'); this.draw(); }, 'screen', 30, { size: 28 });
+    this.ui.button('music', 'Music: ' + (S.music ? 'On' : 'Off'), bx + hw + 20, sy, hw, 80, () => { SV.Audio.toggle('music'); this.draw(); }, 'screen', 30, { size: 28 });
+    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · sounds: Ninja Adventure, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup · CC0 / public domain', 20, H - 120, 20, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center', wrap: true });
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();
@@ -2295,7 +2489,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb25940 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb41bb0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2391,7 +2585,7 @@ SV.Travel = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb25af0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb42f38 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3019,7 +3213,10 @@ SV.View = class {
       for (let i = 0; i < (rain >= 2 ? 10 : 5); i++) o.drawCircle(Math.random() * W, 160 + Math.random() * (H - 160), 3);
     }
     // Lightning in a storm.
-    if (rain >= 2 && Math.random() < dt * 0.07) this.flash = 1;
+    if (rain >= 2 && Math.random() < dt * 0.07) {
+      this.flash = 1;
+      SV.Audio.play('thunder', 0.7 + Math.random() * 0.3, 0.9 + Math.random() * 0.2);
+    }
     if (this.flash > 0) {
       SV.fill(o, '235;240;255', 0.5 * this.flash);
       o.drawRectangle(0, 0, W, H);
@@ -3034,7 +3231,7 @@ SV.View = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb2c148 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb495f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3239,7 +3436,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb2e2c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb4b768 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3504,7 +3701,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb315f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb4eaa0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3564,6 +3761,7 @@ SV.Fishing = {
     this.closePanel(); // also clears the fishing button (SV.Panels.closePanel)
   },
   cast() {
+    SV.Audio.play('cast');
     const B = SV.B();
     const f = this.fish;
     if (!f || f.state !== 'idle') return;
@@ -3613,6 +3811,7 @@ SV.Fishing = {
     if (this.fish && this.fish.state === 'idle') this.fishButton('Cast', () => this.cast());
   },
   landFish() {
+    SV.Audio.play('splash');
     const B = SV.B();
     const f = this.fish;
     f.state = 'idle';
@@ -3713,7 +3912,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb33ad0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb50fb8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3792,11 +3991,13 @@ SV.Hunt = {
       if (!SV.Run.count('arrow')) return;
       SV.Run.remove('arrow');
       this.work(0.5);
+      SV.Audio.play('bow');
       this.shot = { kind: 'arrow', x: p.x, y: p.y, angle, left: range, speed: (B.ArrowSpeed || 1500) * (0.6 + 0.4 * draw), dmg: draw >= 1 ? 2 : 1 };
     } else {
       if (!SV.Run.count('spear')) return;
       SV.Run.remove('spear');
       this.work(1);
+      SV.Audio.play('throw');
       this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1 };
     }
     this.view.drawShot(this.shot);
@@ -3829,6 +4030,7 @@ SV.Hunt = {
     if (s.x < 0 || s.y < 0 || s.x > a.size || s.y > a.size) land = true;
     this.view.drawShot(s);
     let kept = true; // the arrow or spear can be picked up again
+    if (hitR || hitD || hitB) SV.Audio.play('hit');
     if (hitR) {
       const D = SV.Animals.def();
       SV.Animals.removeRabbit(a, hitR);
@@ -3911,8 +4113,17 @@ SV.Hunt = {
     return {
       spawn: (b) => this.view.addBeast(b),
       leave: (b) => this.view.removeBeast(b),
-      howl: () => this.ui.toast('Wolves howl somewhere close. Get back to your fire!', SV.C.bad),
+      howl: () => {
+        SV.Audio.play('wolf_howl', 0.9);
+        this.ui.toast('Wolves howl somewhere close. Get back to your fire!', SV.C.bad);
+      },
+      alert: (b) => SV.Audio.playAt(b.type === 'bear' ? 'bear_growl' : 'boar_grunt', b.x, b.y),
+      charge: (b) => SV.Audio.playAt(b.type === 'bear' ? 'bear_roar' : 'boar_squeal', b.x, b.y),
+      lunge: (b) => SV.Audio.playAt('wolf_growl', b.x, b.y, 0.8),
+      flee: (b) => SV.Audio.playAt('flap', b.x, b.y, 0.6),
       bite: (b, n) => {
+        SV.Audio.play('hurt');
+        SV.Audio.play({ wolf: 'wolf_snarl', boar: 'boar_grunt', bear: 'bear_roar' }[b.type] || 'hurt', 0.9);
         SV.Body.wound(n, b.type);
         this.shake = 0.35;
         const say = { wolf: 'A wolf bites you!', boar: 'The boar slams into you!', bear: 'The bear swipes you!' };
@@ -3931,7 +4142,7 @@ SV.Hunt = {
   deerEvents() {
     const near = (t) => SV.util.dist(t.x, t.y, SV.run.player.x, SV.run.player.y) < 700;
     return {
-      flee: () => {},
+      flee: (d) => SV.Audio.playAt('flap', d.x, d.y, 0.7),
       bed: () => {},
       snared: (trap, d) => {
         this.view.removeDeer(d);
@@ -3960,7 +4171,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb365d8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb53d60 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4103,6 +4314,7 @@ SV.Panels = {
     this.openFirePlow();
   },
   fireLit(match) {
+    SV.Audio.play('ignite');
     const B = SV.B();
     const f = this.area.fire;
     f.lit = true;
@@ -4212,6 +4424,7 @@ SV.Panels = {
   craft(r) {
     if (!this.recipeState(r).can) return;
     SV.Run.spend(r.Needs);
+    SV.Audio.play('craft');
     SV.Run.add(r.Makes, r.Qty || 1);
     SV.run.stats.crafted++;
     this.work(1 + (r.Hours || 0) * 2);
@@ -4293,6 +4506,7 @@ SV.Panels = {
     this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
   },
   eat(id) {
+    SV.Audio.play('eat');
     for (const m of SV.Body.eat(id)) this.ui.toast(m, m.startsWith('+') ? SV.C.good : SV.C.bad);
     this.openBag(this.bagPage);
   },
@@ -4300,6 +4514,7 @@ SV.Panels = {
     const it = SV.item(id);
     SV.Run.remove(id);
     SV.Run.add(it.Empties || 'bottle_empty');
+    SV.Audio.play('water');
     const m = SV.Body.drink(it.Drink || 40, it.Unsafe ? 1 - (SV.Run.map().CreekSafe || 0.85) : 0);
     this.ui.toast(m || 'Water +' + (it.Drink || 40) + '%', m ? SV.C.bad : SV.C.good);
     if (it.Cures && SV.run.player.sick > 0) {
@@ -4451,6 +4666,9 @@ SV.Panels = {
     const run = SV.run;
     const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
     const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);
+    SV.Audio.stopLoops();
+    SV.Audio.music(null);
+    SV.Audio.play(kind === 'rescued' ? 'rescued' : 'death');
     const cause = this.deathCause();
     const lines = kind === 'rescued'
       ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + '.']
@@ -4494,7 +4712,7 @@ SV.Panels = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb3d190 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb5a9f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4506,6 +4724,7 @@ SV.Area = class {
     this.scene = scene;
     SV.loadData(scene);
     SV.game = this;
+    SV.Audio.sceneStarted();
     SV.Viewport.fit(scene.getGame());
     SV.Input.sceneStarted();
     this.ui = new SV.UI(scene);
@@ -4568,6 +4787,7 @@ SV.Area = class {
     if (lvl) {
       const name = (SV.byId(SV.data.skills, skill) || {}).Name || skill;
       this.ui.toast(name + ' level ' + lvl + '!', SV.C.accent);
+      SV.Audio.play('levelup', 0.8);
     }
   }
   // Physical work: calories and energy (n actions' worth).
@@ -4785,6 +5005,7 @@ SV.Area = class {
     if (t.kind === 'obj') {
       const o = t.obj;
       if (o.t !== 'hill') this.work(o.t === 'tree' || o.t === 'rock' ? 1 : 0.3);
+      SV.Audio.play(o.t === 'rock' ? 'mine' : o.t === 'tree' && t.label !== 'Shake palm' && t.label !== 'Climb tree' ? 'chop' : o.t === 'hill' ? '' : 'pick');
       switch (o.t) {
         case 'stick':
         case 'stone':
@@ -4912,6 +5133,7 @@ SV.Area = class {
   drinkHere(spring) {
     const B = SV.B();
     const safe = SV.Run.map().CreekSafe || 0.85;
+    SV.Audio.play('water');
     const m = SV.Body.drink(B.CreekDrink || 30, 1 - (spring ? Math.max(safe, 0.95) : safe));
     this.ui.toast(m || 'You drink from the ' + (spring ? 'spring' : 'creek') + '. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
   }
@@ -5201,6 +5423,7 @@ SV.Area = class {
         sec.push(['Fill bottle', () => {
           SV.Run.remove('bottle_empty');
           SV.Run.add('bottle_raw');
+          SV.Audio.play('water');
           this.ui.toast('Bottle filled. Boil it at the fire to be safe.', SV.C.water);
         }]);
       } else if (SV.Weather.raining() && SV.Run.count('bottle_empty')) {
@@ -5218,6 +5441,15 @@ SV.Area = class {
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
     this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());
+    // Sound: weather, water, the fire, birds; quiet music while in camp; a fox calls at night.
+    this.timers.sound = (this.timers.sound || 0) - dt;
+    if (this.timers.sound <= 0) {
+      this.timers.sound = 0.25;
+      SV.Audio.ambience(a, p);
+      SV.Audio.music(inCamp ? 'camp' : null, 0.35);
+      const fox = (a.beasts || []).find((b) => b.type === 'fox');
+      if (fox && (run.hour >= 20 || run.hour < 5) && Math.random() < 0.006) SV.Audio.playAt('fox_yowl', fox.x, fox.y, 0.8, 1600);
+    }
     this.timers.track -= dt;
     if (this.timers.track <= 0) {
       this.timers.track = 0.25;
@@ -5233,7 +5465,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing);
 
 };
-gdjs.MenuCode.userFunc0xb112c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb2b748 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -5245,7 +5477,7 @@ gdjs.MenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MenuCode.userFunc0xb11900(runtimeScene);
+gdjs.MenuCode.userFunc0xb2bd88(runtimeScene);
 
 }
 
@@ -5253,7 +5485,7 @@ gdjs.MenuCode.userFunc0xb11900(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb11ab0(runtimeScene);
+gdjs.MenuCode.userFunc0xb2bf38(runtimeScene);
 
 }
 
@@ -5261,7 +5493,7 @@ gdjs.MenuCode.userFunc0xb11ab0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb11c60(runtimeScene);
+gdjs.MenuCode.userFunc0xb2c0e8(runtimeScene);
 
 }
 
@@ -5269,7 +5501,7 @@ gdjs.MenuCode.userFunc0xb11c60(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb14728(runtimeScene);
+gdjs.MenuCode.userFunc0xb2ebb0(runtimeScene);
 
 }
 
@@ -5277,7 +5509,7 @@ gdjs.MenuCode.userFunc0xb14728(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb16fa0(runtimeScene);
+gdjs.MenuCode.userFunc0xb31428(runtimeScene);
 
 }
 
@@ -5285,7 +5517,7 @@ gdjs.MenuCode.userFunc0xb16fa0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb1a928(runtimeScene);
+gdjs.MenuCode.userFunc0xb34ea0(runtimeScene);
 
 }
 
@@ -5293,7 +5525,7 @@ gdjs.MenuCode.userFunc0xb1a928(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb1dd70(runtimeScene);
+gdjs.MenuCode.userFunc0xb382e8(runtimeScene);
 
 }
 
@@ -5301,7 +5533,7 @@ gdjs.MenuCode.userFunc0xb1dd70(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb1f7a8(runtimeScene);
+gdjs.MenuCode.userFunc0xb39d20(runtimeScene);
 
 }
 
@@ -5309,7 +5541,7 @@ gdjs.MenuCode.userFunc0xb1f7a8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb21100(runtimeScene);
+gdjs.MenuCode.userFunc0xb3b678(runtimeScene);
 
 }
 
@@ -5317,7 +5549,7 @@ gdjs.MenuCode.userFunc0xb21100(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb22c18(runtimeScene);
+gdjs.MenuCode.userFunc0xb3d070(runtimeScene);
 
 }
 
@@ -5325,7 +5557,7 @@ gdjs.MenuCode.userFunc0xb22c18(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb25940(runtimeScene);
+gdjs.MenuCode.userFunc0xb3ebe8(runtimeScene);
 
 }
 
@@ -5333,7 +5565,7 @@ gdjs.MenuCode.userFunc0xb25940(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb25af0(runtimeScene);
+gdjs.MenuCode.userFunc0xb41bb0(runtimeScene);
 
 }
 
@@ -5341,7 +5573,7 @@ gdjs.MenuCode.userFunc0xb25af0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb2c148(runtimeScene);
+gdjs.MenuCode.userFunc0xb42f38(runtimeScene);
 
 }
 
@@ -5349,7 +5581,7 @@ gdjs.MenuCode.userFunc0xb2c148(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb2e2c0(runtimeScene);
+gdjs.MenuCode.userFunc0xb495f0(runtimeScene);
 
 }
 
@@ -5357,7 +5589,7 @@ gdjs.MenuCode.userFunc0xb2e2c0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb315f8(runtimeScene);
+gdjs.MenuCode.userFunc0xb4b768(runtimeScene);
 
 }
 
@@ -5365,7 +5597,7 @@ gdjs.MenuCode.userFunc0xb315f8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb33ad0(runtimeScene);
+gdjs.MenuCode.userFunc0xb4eaa0(runtimeScene);
 
 }
 
@@ -5373,7 +5605,7 @@ gdjs.MenuCode.userFunc0xb33ad0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb365d8(runtimeScene);
+gdjs.MenuCode.userFunc0xb50fb8(runtimeScene);
 
 }
 
@@ -5381,7 +5613,7 @@ gdjs.MenuCode.userFunc0xb365d8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb3d190(runtimeScene);
+gdjs.MenuCode.userFunc0xb53d60(runtimeScene);
 
 }
 
@@ -5389,12 +5621,20 @@ gdjs.MenuCode.userFunc0xb3d190(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb112c0(runtimeScene);
+gdjs.MenuCode.userFunc0xb5a9f8(runtimeScene);
 
 }
 
 
-};gdjs.MenuCode.userFunc0xb114a8 = function GDJSInlineCode(runtimeScene) {
+{
+
+
+gdjs.MenuCode.userFunc0xb2b748(runtimeScene);
+
+}
+
+
+};gdjs.MenuCode.userFunc0xb2b930 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -5420,7 +5660,7 @@ gdjs.MenuCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.MenuCode.userFunc0xb114a8(runtimeScene);
+gdjs.MenuCode.userFunc0xb2b930(runtimeScene);
 
 }
 

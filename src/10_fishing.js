@@ -56,6 +56,7 @@ SV.Fishing = {
     this.closePanel(); // also clears the fishing button (SV.Panels.closePanel)
   },
   cast() {
+    SV.Audio.play('cast');
     const B = SV.B();
     const f = this.fish;
     if (!f || f.state !== 'idle') return;
@@ -105,6 +106,7 @@ SV.Fishing = {
     if (this.fish && this.fish.state === 'idle') this.fishButton('Cast', () => this.cast());
   },
   landFish() {
+    SV.Audio.play('splash');
     const B = SV.B();
     const f = this.fish;
     f.state = 'idle';

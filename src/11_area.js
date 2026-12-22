@@ -8,6 +8,7 @@ SV.Area = class {
     this.scene = scene;
     SV.loadData(scene);
     SV.game = this;
+    SV.Audio.sceneStarted();
     SV.Viewport.fit(scene.getGame());
     SV.Input.sceneStarted();
     this.ui = new SV.UI(scene);
@@ -70,6 +71,7 @@ SV.Area = class {
     if (lvl) {
       const name = (SV.byId(SV.data.skills, skill) || {}).Name || skill;
       this.ui.toast(name + ' level ' + lvl + '!', SV.C.accent);
+      SV.Audio.play('levelup', 0.8);
     }
   }
   // Physical work: calories and energy (n actions' worth).
@@ -287,6 +289,7 @@ SV.Area = class {
     if (t.kind === 'obj') {
       const o = t.obj;
       if (o.t !== 'hill') this.work(o.t === 'tree' || o.t === 'rock' ? 1 : 0.3);
+      SV.Audio.play(o.t === 'rock' ? 'mine' : o.t === 'tree' && t.label !== 'Shake palm' && t.label !== 'Climb tree' ? 'chop' : o.t === 'hill' ? '' : 'pick');
       switch (o.t) {
         case 'stick':
         case 'stone':
@@ -414,6 +417,7 @@ SV.Area = class {
   drinkHere(spring) {
     const B = SV.B();
     const safe = SV.Run.map().CreekSafe || 0.85;
+    SV.Audio.play('water');
     const m = SV.Body.drink(B.CreekDrink || 30, 1 - (spring ? Math.max(safe, 0.95) : safe));
     this.ui.toast(m || 'You drink from the ' + (spring ? 'spring' : 'creek') + '. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
   }
@@ -703,6 +707,7 @@ SV.Area = class {
         sec.push(['Fill bottle', () => {
           SV.Run.remove('bottle_empty');
           SV.Run.add('bottle_raw');
+          SV.Audio.play('water');
           this.ui.toast('Bottle filled. Boil it at the fire to be safe.', SV.C.water);
         }]);
       } else if (SV.Weather.raining() && SV.Run.count('bottle_empty')) {
@@ -720,6 +725,15 @@ SV.Area = class {
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
     this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());
+    // Sound: weather, water, the fire, birds; quiet music while in camp; a fox calls at night.
+    this.timers.sound = (this.timers.sound || 0) - dt;
+    if (this.timers.sound <= 0) {
+      this.timers.sound = 0.25;
+      SV.Audio.ambience(a, p);
+      SV.Audio.music(inCamp ? 'camp' : null, 0.35);
+      const fox = (a.beasts || []).find((b) => b.type === 'fox');
+      if (fox && (run.hour >= 20 || run.hour < 5) && Math.random() < 0.006) SV.Audio.playAt('fox_yowl', fox.x, fox.y, 0.8, 1600);
+    }
     this.timers.track -= dt;
     if (this.timers.track <= 0) {
       this.timers.track = 0.25;

@@ -5,6 +5,7 @@ SV.Menu = class {
     this.scene = scene;
     SV.loadData(scene);
     SV.game = this;
+    SV.Audio.sceneStarted();
     SV.run = null; // the menu starts from the saved run (Continue) or a new one
     SV.Viewport.fit(scene.getGame());
     SV.Input.sceneStarted();
@@ -76,6 +77,7 @@ SV.Menu = class {
     this[this.screen]();
   }
   title() {
+    SV.Audio.music('menu', 0.5);
     const W = this.W();
     const H = this.H();
     this.ui.text('SURVIVE', 0, H * 0.14, 96, SV.C.accent, 'screen', 20, { w: W, align: 'center' });
@@ -92,7 +94,13 @@ SV.Menu = class {
       y += 140;
     }
     this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
-    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · CC0', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
+    // Sound and music on or off (kept on this device).
+    const S = SV.Audio.settings();
+    const hw = (bw - 20) / 2;
+    const sy = H - 230;
+    this.ui.button('sound', 'Sound: ' + (S.sound ? 'On' : 'Off'), bx, sy, hw, 80, () => { SV.Audio.toggle('sound'); this.draw(); }, 'screen', 30, { size: 28 });
+    this.ui.button('music', 'Music: ' + (S.music ? 'On' : 'Off'), bx + hw + 20, sy, hw, 80, () => { SV.Audio.toggle('music'); this.draw(); }, 'screen', 30, { size: 28 });
+    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · sounds: Ninja Adventure, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup · CC0 / public domain', 20, H - 120, 20, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center', wrap: true });
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();

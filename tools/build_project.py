@@ -31,6 +31,9 @@ def uid(key):
 
 
 GAME_DATA = json.load(open(os.path.join(ROOT, "data", "game_data.json"), encoding="utf-8"))
+# Sound names -> files in game/assets/audio (written by tools/audio/build_sounds.py).
+_AUDIO = os.path.join(ROOT, "data", "audio.json")
+AUDIO = json.load(open(_AUDIO, encoding="utf-8")) if os.path.exists(_AUDIO) else {"Sfx": {}, "Loops": {}, "Music": {}}
 DATA_TABLES = [k for k in GAME_DATA if not k.startswith("_")]
 
 
@@ -96,6 +99,14 @@ def build_resources():
         n = os.path.basename(f)
         res.append({"file": "assets/art/" + n, "kind": "image", "metadata": "", "name": n,
                     "smoothed": False, "userAdded": True})
+    # Sounds: music streams, effects and loops are preloaded.
+    for f in sorted(glob.glob(os.path.join(ROOT, "game", "assets", "audio", "*.*"))):
+        n = os.path.basename(f)
+        if not n.endswith((".wav", ".mp3", ".ogg")):
+            continue
+        music = n.startswith("music_")
+        res.append({"file": "assets/audio/" + n, "kind": "audio", "metadata": "", "name": n, "userAdded": True,
+                    "preloadAsMusic": music, "preloadAsSound": not music, "preloadInCache": False})
     return res
 
 
@@ -252,7 +263,7 @@ def build():
         },
         "resources": {"resources": build_resources()},
         "objects": [], "objectsFolderStructure": {"folderName": "__ROOT", "children": []}, "objectsGroups": [],
-        "variables": [var(k, GAME_DATA[k]) for k in DATA_TABLES],
+        "variables": [var(k, GAME_DATA[k]) for k in DATA_TABLES] + [var("Audio", AUDIO)],
         "layouts": [menu, area],
         "externalEvents": [
             {"associatedLayout": "Area", "lastChangeTimeStamp": 0, "name": "Systems", "events": systems_events()},

@@ -134,7 +134,11 @@ SV.UI = class {
     if (!h) return false;
     if (x < h.x - 20 || x > h.x + h.w + 20 || y < h.y - 20 || y > h.y + h.h + 20) return true;
     SV.tapCount++;
-    if (h.onTap) h.onTap();
+    SV.Audio.unlock();
+    if (h.onTap) {
+      if (!h.disabled) SV.Audio.play('tap', 0.35);
+      h.onTap();
+    }
     return true;
   }
   // Short messages at the top of the screen.

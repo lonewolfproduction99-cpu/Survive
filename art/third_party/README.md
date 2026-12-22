@@ -1,6 +1,6 @@
-# Third-party art library
+# Third-party art and sound library
 
-Free art kept for Survive, with licences. Only what `tools/art/slice_pack.py` cuts into `game/assets/art`
+Free art kept for Survive, with licences. Only what `tools/art/slice_pack.py` cuts into `game/assets/art` (and `tools/audio/build_sounds.py` into `game/assets/audio`)
 ships in the game; the rest is a library to reuse. Rule: no generative AI in anything players see or hear,
 and only CC0, CC-BY or commercial-OK licences. Record each pack's author, licence and url in its README and in
 `art/asset_sources.json`.
@@ -10,6 +10,11 @@ and only CC0, CC-BY or commercial-OK licences. Record each pack's author, licenc
 | `ninja_adventure/` | Pixel-Boy & AAA | CC0 | yes: the page says no generative AI | **shipping** (main style) |
 | `inkbubi_forest_animals_free/` | inkBubi | CC0 | **no** (itch page unreachable from here) | library, best style match for animals |
 | `scratchio_wild_animals/` | ScratchIO | CC0 | 2019, before AI tools | **shipping**: the rabbit, deer, boar, fox, wolf and bear |
+| `ninja_adventure/Audio/` | Pixel-Boy & AAA | CC0 | as above | **shipping**: effects, ambience, jingles, two music tracks (only the files used are kept) |
+| `nps_yellowstone_sounds/` | U.S. National Park Service | public domain | field recordings | **shipping**: wolves, red fox, fire, thunder, birds |
+| `fws_bear_growls/` | AntumDeluge (U.S. Fish & Wildlife recordings) | CC0 | field recordings | **shipping**: the bear |
+| `rubberduck_creature_sfx/` | rubberduck | CC0 | 2018, own voice | **shipping**: the boar's grunts, eating |
+| `qubodup_dog_sounds/` | qubodup | CC0 | 2018, a real dog | **shipping**: the wolves' snarl |
 
 ## What there is for Survive
 

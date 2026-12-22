@@ -63,6 +63,7 @@ SV.Beasts = {
   // Real-time update. events: {bite(b, dmg), dead(b), pit(trap, b), howl(), leave(b), spawn(b)}
   update(area, dt, player, mode, events) {
     if (!area.beasts) return;
+    this.events = events;
     this.night(area, player, events);
     const now = SV.now();
     const sp = (SV.B().TrackSpacing || 58) * 1.3;
@@ -116,6 +117,7 @@ SV.Beasts = {
         b.state = 'flee';
         b.t = 0;
         b.angle = Math.atan2(b.y - player.y, b.x - player.x);
+        if (this.events && this.events.flee) this.events.flee(b);
       } else SV.Deer.wander(area, b, dt, D.Speed || 50);
     } else if (b.state === 'flee') {
       const away = this.edge(area, b);
@@ -138,6 +140,7 @@ SV.Beasts = {
       if (pd < notice && !safe) {
         b.state = 'alert';
         b.t = 0;
+        if (events.alert) events.alert(b);
       } else SV.Deer.wander(area, b, dt, D.Speed || 40);
     } else if (b.state === 'alert') {
       // It stands and watches. Back off (or sneak) and it settles; come closer and it charges.
@@ -147,7 +150,10 @@ SV.Beasts = {
         b.wait = 2;
         b.tx = b.x;
         b.ty = b.y;
-      } else if (pd < notice * (D.Charge || 0.5) || (mode === 'run' && b.t > 0.6)) this.startCharge(b);
+      } else if (pd < notice * (D.Charge || 0.5) || (mode === 'run' && b.t > 0.6)) {
+        this.startCharge(b);
+        if (events.charge) events.charge(b);
+      }
     } else if (b.state === 'charge') {
       this.turn(b, toP, (SV.B().ChargeTurn || 2.2) * dt);
       this.step(area, b, D.ChargeSpeed || 400, dt);
@@ -250,6 +256,7 @@ SV.Beasts = {
       if (b.lunge <= 0 && !safe && pd < r * 1.5 && !area.beasts.some((o) => o.type === 'wolf' && o.state === 'lunge')) {
         b.state = 'lunge';
         b.t = 0;
+        if (events.lunge) events.lunge(b);
       }
     } else if (b.state === 'lunge') {
       this.turn(b, toP, 5 * dt);

@@ -75,11 +75,13 @@ SV.Hunt = {
       if (!SV.Run.count('arrow')) return;
       SV.Run.remove('arrow');
       this.work(0.5);
+      SV.Audio.play('bow');
       this.shot = { kind: 'arrow', x: p.x, y: p.y, angle, left: range, speed: (B.ArrowSpeed || 1500) * (0.6 + 0.4 * draw), dmg: draw >= 1 ? 2 : 1 };
     } else {
       if (!SV.Run.count('spear')) return;
       SV.Run.remove('spear');
       this.work(1);
+      SV.Audio.play('throw');
       this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1 };
     }
     this.view.drawShot(this.shot);
@@ -112,6 +114,7 @@ SV.Hunt = {
     if (s.x < 0 || s.y < 0 || s.x > a.size || s.y > a.size) land = true;
     this.view.drawShot(s);
     let kept = true; // the arrow or spear can be picked up again
+    if (hitR || hitD || hitB) SV.Audio.play('hit');
     if (hitR) {
       const D = SV.Animals.def();
       SV.Animals.removeRabbit(a, hitR);
@@ -194,8 +197,17 @@ SV.Hunt = {
     return {
       spawn: (b) => this.view.addBeast(b),
       leave: (b) => this.view.removeBeast(b),
-      howl: () => this.ui.toast('Wolves howl somewhere close. Get back to your fire!', SV.C.bad),
+      howl: () => {
+        SV.Audio.play('wolf_howl', 0.9);
+        this.ui.toast('Wolves howl somewhere close. Get back to your fire!', SV.C.bad);
+      },
+      alert: (b) => SV.Audio.playAt(b.type === 'bear' ? 'bear_growl' : 'boar_grunt', b.x, b.y),
+      charge: (b) => SV.Audio.playAt(b.type === 'bear' ? 'bear_roar' : 'boar_squeal', b.x, b.y),
+      lunge: (b) => SV.Audio.playAt('wolf_growl', b.x, b.y, 0.8),
+      flee: (b) => SV.Audio.playAt('flap', b.x, b.y, 0.6),
       bite: (b, n) => {
+        SV.Audio.play('hurt');
+        SV.Audio.play({ wolf: 'wolf_snarl', boar: 'boar_grunt', bear: 'bear_roar' }[b.type] || 'hurt', 0.9);
         SV.Body.wound(n, b.type);
         this.shake = 0.35;
         const say = { wolf: 'A wolf bites you!', boar: 'The boar slams into you!', bear: 'The bear swipes you!' };
@@ -214,7 +226,7 @@ SV.Hunt = {
   deerEvents() {
     const near = (t) => SV.util.dist(t.x, t.y, SV.run.player.x, SV.run.player.y) < 700;
     return {
-      flee: () => {},
+      flee: (d) => SV.Audio.playAt('flap', d.x, d.y, 0.7),
       bed: () => {},
       snared: (trap, d) => {
         this.view.removeDeer(d);

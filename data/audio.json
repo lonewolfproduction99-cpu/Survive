@@ -1,0 +1,45 @@
+{
+ "Loops": {
+  "birds": "loop_birds.wav",
+  "fire": "loop_fire.wav",
+  "rain": "loop_rain.wav",
+  "river": "loop_river.wav",
+  "storm": "loop_storm.wav",
+  "waves": "loop_waves.wav",
+  "wind": "loop_wind.wav"
+ },
+ "Music": {
+  "camp": "music_camp.mp3",
+  "menu": "music_menu.mp3"
+ },
+ "Sfx": {
+  "bear_growl": "sfx_bear_growl.wav",
+  "bear_roar": "sfx_bear_roar.wav",
+  "boar_grunt": "sfx_boar_grunt.wav",
+  "boar_squeal": "sfx_boar_squeal.wav",
+  "bow": "sfx_bow.wav",
+  "cast": "sfx_cast.wav",
+  "chop": "sfx_chop.wav",
+  "craft": "sfx_craft.wav",
+  "death": "sfx_death.wav",
+  "eat": "sfx_eat.wav",
+  "flap": "sfx_flap.wav",
+  "fox_yowl": "sfx_fox_yowl.wav",
+  "hit": "sfx_hit.wav",
+  "hurt": "sfx_hurt.wav",
+  "ignite": "sfx_ignite.wav",
+  "levelup": "sfx_levelup.wav",
+  "mine": "sfx_mine.wav",
+  "no": "sfx_no.wav",
+  "pick": "sfx_pick.wav",
+  "rescued": "sfx_rescued.wav",
+  "splash": "sfx_splash.wav",
+  "tap": "sfx_tap.wav",
+  "throw": "sfx_throw.wav",
+  "thunder": "sfx_thunder.wav",
+  "water": "sfx_water.wav",
+  "wolf_growl": "sfx_wolf_growl.wav",
+  "wolf_howl": "sfx_wolf_howl.wav",
+  "wolf_snarl": "sfx_wolf_snarl.wav"
+ }
+}
