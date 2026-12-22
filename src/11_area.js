@@ -212,8 +212,9 @@ SV.Area = class {
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
       else if (o.t === 'hill') label = 'Climb the rock';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
-      // A carcass comes before whatever bush or stick lies next to it.
-      if (label) consider({ kind: 'obj', obj: o, label }, d - reach - (o.t === 'carcass' ? 30 : 0));
+      else if (o.t === 'crate' && !(o.fall > 0)) label = 'Open the crate';
+      // A carcass (or a care package) comes before whatever bush or stick lies next to it.
+      if (label) consider({ kind: 'obj', obj: o, label }, d - reach - (o.t === 'carcass' || o.t === 'crate' ? 30 : 0));
     }
     // At the creek or the sea: fish with a rod, else drink (the sea is salt).
     if (!best && SV.World.nearWater(a, p.x, p.y)) {
@@ -356,6 +357,9 @@ SV.Area = class {
           break;
         case 'carcass':
           this.butcher(o);
+          break;
+        case 'crate':
+          this.openCrate(o);
           break;
         case 'hill':
           this.climb(o);
@@ -630,6 +634,8 @@ SV.Area = class {
     const dt = Math.min(0.1, this.scene.getElapsedTime() / 1000);
     const run = SV.run;
     const a = this.area;
+    SV.Platform.tick(this.scene);
+    if (SV.Platform.halted()) return; // the platform paused us (an ad, the tab hidden...)
     this.handleInput();
     if (run.over) {
       this.ui.updateToasts(dt);
@@ -674,6 +680,7 @@ SV.Area = class {
         this.timers.regrow = 0;
         for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
       }
+      this.updateCare(dt);
       if (this.panel === 'fireplow') this.updatePlow(dt);
       if (this.panel === 'fish') this.updateFish(dt);
       // Iron Man saves by itself every in-game hour.
@@ -749,4 +756,4 @@ SV.Area = class {
     this.ui.updateToasts(dt);
   }
 };
-Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing);
+Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing, SV.Care);

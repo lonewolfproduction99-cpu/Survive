@@ -206,6 +206,10 @@ SV.View = class {
       case 'item':
         anim = SV.View.icon(ob.item);
         break;
+      case 'crate':
+        anim = 'crate_closed';
+        z = SV.View.yz(ob.y + 10);
+        break;
       case 'carcass':
         anim = ob.beast ? ob.beast + '_dead' : 'carcass';
         sc = 1;
@@ -221,6 +225,35 @@ SV.View = class {
     o.setAnimationName(anim);
     o.setScale(sc);
     o.setZOrder(z);
+  }
+  // ---------- the care package coming down (a parachute drawn by code over the crate sprite) ----------
+  drawCrates(area, total) {
+    if (!this.chute) this.chute = SV.paint(this.scene, '', 0, 0, 900000);
+    const c = this.chute;
+    c.clear();
+    for (const ob of area.objs) {
+      if (ob.t !== 'crate') continue;
+      const o = this.objs[ob.id];
+      if (!o) continue;
+      const k = ob.fall > 0 ? ob.fall / total : 0;
+      const sway = Math.sin(Date.now() / 300) * 14 * k;
+      const cy = ob.y - 400 * k;
+      o.setPosition(ob.x + sway, cy);
+      o.setZOrder(k > 0 ? 899999 : SV.View.yz(ob.y + 10));
+      if (k <= 0) continue;
+      // Canopy and lines.
+      const tx = ob.x + sway * 1.6;
+      const ty = cy - 120;
+      c.setOutlineColor('70;60;50');
+      c.setOutlineOpacity(255);
+      c.setOutlineSize(2);
+      for (const dx of [-46, -16, 16, 46]) c.drawLineV2(tx + dx, ty + 4, ob.x + sway + dx * 0.3, cy - 14, 2);
+      SV.fill(c, '236;232;220', 1);
+      c.setOutlineSize(3);
+      c.drawArc(tx, ty + 6, 56, 180, 360, false, 1);
+      SV.fill(c, '214;96;60', 1);
+      c.drawArc(tx, ty + 6, 56, 240, 300, false, 1);
+    }
   }
   // ---------- rabbits (ScratchIO's rabbit) ----------
   addRabbit(r) {

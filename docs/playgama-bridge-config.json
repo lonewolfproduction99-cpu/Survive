@@ -1,0 +1,20 @@
+{
+    "advertisement": {
+        "interstitial": {
+            "preloadOnStart": true
+        },
+        "rewarded": {
+            "preloadOnStart": true
+        },
+        "useBuiltInErrorPopup": true,
+        "backfillId": ""
+    },
+    "payments": [],
+    "leaderboards": [
+        {
+            "id": "best_run",
+            "isMain": true
+        }
+    ],
+    "sendAnalyticsEvents": true
+}

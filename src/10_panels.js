@@ -101,8 +101,10 @@ SV.Panels = {
     const S = SV.Audio.settings();
     items.push({ tag: 'camp:sound', label: 'Sound: ' + (S.sound ? (S.music ? 'On' : 'No music') : 'Off'),
       sub: S.sound ? (S.music ? 'Tap: music off' : 'Tap: all off') : 'Tap: sound and music on', onTap: () => this.cycleSound() });
+    const care = this.careState();
+    if (care) items.push({ tag: 'camp:care', label: 'Care package', sub: care.sub, disabled: !care.can, onTap: () => this.callCare(), color: care.can ? '96;70;110' : null });
     items.push({ tag: 'camp:menu', label: 'Save & quit', sub: this.quitNote(), onTap: () => this.quit() });
-    let y = this.grid(box, items, box.y, items.length > 10 ? 88 : 96);
+    let y = this.grid(box, items, box.y, items.length > 12 ? 80 : items.length > 10 ? 88 : 96);
     this.ui.button('camp:forage', 'Forage', box.x, Math.min(box.bottom - 100, y + 6), box.w, 100, () => this.closePanel(), 'panel', 110,
       { size: 36, color: '90;110;50', sub: 'Leave camp to gather and hunt' });
   },
@@ -525,6 +527,12 @@ SV.Panels = {
       ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + ', walking ' + (run.miles || 0) + ' miles in ' + (run.hoursWalked || 0) + ' hours.']
       : [cause, 'You survived ' + plural(run.day, 'day') + ' and walked ' + (run.miles || 0) + ' miles (' + plural(run.areaNo, 'area') + ').'];
     lines.push('Food eaten: ' + run.stats.eaten + ' kcal · Rabbits: ' + run.stats.caught + ' · Items made: ' + run.stats.crafted);
+    const sc = SV.Board.record(run, kind);
+    if (sc) {
+      const P = sc.parts;
+      lines.push('Score ' + SV.Board.fmt(P.total) + (sc.best ? ' · your best yet!' : sc.rank ? ' · #' + sc.rank + ' of your best runs' : '') +
+        '  (miles ' + P.miles + ' + days ' + P.days + (P.rescue ? ' + rescued ' + P.rescue + (P.fast ? ' + speed ' + P.fast : '') : '') + (P.mul !== 1 ? ', x' + P.mul : '') + ')');
+    }
     let y = box.y;
     for (const l of lines) {
       const t = this.ui.text(l, box.x, y, 28, SV.C.text, 'panel', 110, { w: box.w, wrap: true });

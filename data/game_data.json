@@ -125,9 +125,9 @@
   "ChargeTurn": 2.2
  },
  "Difficulties": [
-   {"Id": "normal", "Name": "Normal", "Drain": 1.1, "Animals": 1, "ColdOffset": -1, "StartKcal": 2400, "RegrowMul": 1.2, "WeatherBad": 1.2, "CookWindowMul": 1, "SickMul": 1, "NoticeMul": 1, "ExtraAreas": 0, "LostChance": 0.2, "LookoutChance": 0.6, "Save": "camp", "Permadeath": false, "Desc": "Fair but tough: you will go hungry and get lost without care. The game saves whenever you enter camp; dying takes you back to that save.", "Danger": 1, "StrayChance": 0.25},
-   {"Id": "hard", "Name": "Hard", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7, "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 3, "LostChance": 0.35, "LookoutChance": 0.4, "Save": "sleep", "Permadeath": false, "Desc": "As hard as it gets: fast hunger and thirst, cold nights, more storms, scarce and wary animals, a longer way out, and you lose your way more easily. Saves only when you sleep.", "Danger": 1.25, "StrayChance": 0.4},
-   {"Id": "ironman", "Name": "Iron Man", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7, "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 3, "LostChance": 0.35, "LookoutChance": 0.4, "Save": "auto", "Permadeath": true, "Desc": "Hard, with one life. The game saves by itself and the run is deleted when you die.", "Danger": 1.4, "StrayChance": 0.4}
+   {"Id": "normal", "Name": "Normal", "Drain": 1.1, "Animals": 1, "ColdOffset": -1, "StartKcal": 2400, "RegrowMul": 1.2, "WeatherBad": 1.2, "CookWindowMul": 1, "SickMul": 1, "NoticeMul": 1, "ExtraAreas": 0, "LostChance": 0.2, "LookoutChance": 0.6, "Save": "camp", "Permadeath": false, "Desc": "Fair but tough: you will go hungry and get lost without care. The game saves whenever you enter camp; dying takes you back to that save.", "Danger": 1, "StrayChance": 0.25, "ScoreMul": 1},
+   {"Id": "hard", "Name": "Hard", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7, "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 3, "LostChance": 0.35, "LookoutChance": 0.4, "Save": "sleep", "Permadeath": false, "Desc": "As hard as it gets: fast hunger and thirst, cold nights, more storms, scarce and wary animals, a longer way out, and you lose your way more easily. Saves only when you sleep.", "Danger": 1.25, "StrayChance": 0.4, "ScoreMul": 1.5},
+   {"Id": "ironman", "Name": "Iron Man", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7, "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 3, "LostChance": 0.35, "LookoutChance": 0.4, "Save": "auto", "Permadeath": true, "Desc": "Hard, with one life. The game saves by itself and the run is deleted when you die.", "Danger": 1.4, "StrayChance": 0.4, "ScoreMul": 2}
  ],
  "Maps": [
    {"Id": "pinelake", "Name": "Pine Lake", "Playable": true, "Areas": 10, "Desc": "Training map. Mild weather, plenty of water and berries. Your floatplane went down at the lake's edge.", "Crash": "The floatplane's engine coughs, dies, and the plane slams into the shallows of Pine Lake. You drag yourself ashore. The radio is dead. Somewhere beyond the trees there must be a road.", "Wreck": ["stick", "stick", "dry_grass", "stone"], "Ground": "74;104;58", "GroundDark": "62;90;48", "GroundLight": "90;122;66", "TempDay": 19, "TempNight": 7, "CreekSafe": 0.85, "Trees": 55, "Bushes": 26, "Rocks": 22, "Sticks": 34, "Grass": 26, "Mushrooms": 12, "Burrows": 3, "Rabbits": 5, "Deer": 2, "Theme": "grass", "Fish": 8, "Herbs": 8, "FlintChance": 0.2, "Rescue": "You step out of the trees onto a gravel road. A truck slows down...", "Boars": 1, "Foxes": 1, "Wolves": 0.45, "BearChance": 0.25},
@@ -307,5 +307,35 @@
   "MaxHours": 4,
   "Paths": 3,
   "MilesPerHour": 2
+ },
+ "Platform": {
+  "_doc": "Web platforms through Playgama Bridge (src/13_platform.js). RewardedAds false (or build_project.py --no-ads) removes the care package. TestRewardedAds: away from a real platform the reward comes at once with no ad, so the button can be tried. Leaderboard: the board id in Bridge's config. SaasToken: the public token from the game's page on developer.playgama.com (Bridge SaaS > Leaderboards), needed for a leaderboard on Playgama itself.",
+  "Bridge": true,
+  "RewardedAds": true,
+  "TestRewardedAds": true,
+  "Leaderboard": "best_run",
+  "SaasToken": "",
+  "SaasPlatforms": ["playgama", "qa_tool"]
+ },
+ "Score": {
+  "_doc": "Run score for the leaderboard: miles x PerMile + days x PerDay; rescued adds Rescue, plus PerFastDay for each day under FastDays; then x the difficulty's ScoreMul. The intro is not scored.",
+  "PerMile": 10,
+  "PerDay": 50,
+  "Rescue": 5000,
+  "FastDays": 20,
+  "PerFastDay": 250,
+  "Keep": 10
+ },
+ "CarePackage": {
+  "_doc": "Watch a rewarded ad (camp menu) and a crate drops by parachute near camp. PerDay: how many per in-game day. Rolls from Table (weights), and a RareChance of one item from Rare.",
+  "PerDay": 1,
+  "MinDist": 260,
+  "MaxDist": 460,
+  "FallSeconds": 2.4,
+  "Rolls": 3,
+  "RareChance": 0.35,
+  "Table": [{"Item": "energy_bar", "Qty": 2, "Weight": 5}, {"Item": "bottle_safe", "Qty": 1, "Weight": 4}, {"Item": "matches", "Qty": 5, "Weight": 4}, {"Item": "bandage", "Qty": 1, "Weight": 3}, {"Item": "smoked_fish", "Qty": 2, "Weight": 3}, {"Item": "cordage", "Qty": 2, "Weight": 3}, {"Item": "arrow", "Qty": 4, "Weight": 2}, {"Item": "herbal_tea", "Qty": 1, "Weight": 2}, {"Item": "venison_jerky", "Qty": 2, "Weight": 2}],
+  "Rare": [{"Item": "compass", "Weight": 3}, {"Item": "hunting_knife", "Weight": 2}, {"Item": "fire_steel", "Weight": 2}, {"Item": "fishing_rod", "Weight": 2}, {"Item": "hatchet", "Weight": 1}, {"Item": "plant_guide", "Weight": 1}],
+  "Notes": ["No markings, no sender. Just a note: \"Keep heading for the road.\"", "Stencilled on the lid: PROPERTY OF ASSET 7. Whatever that means.", "A note in neat handwriting: \"We see you. Stay alive.\"", "Someone has drawn a little bear on the lid and crossed it out.", "No note. The crate smells of engine oil and pine.", "A torn map corner is taped inside. Most of it is blacked out."]
  }
 }

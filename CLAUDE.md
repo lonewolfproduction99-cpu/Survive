@@ -95,13 +95,25 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Professions: perks read with `SV.Run.perk(name, def)`; item flags with `SV.Run.hasFlag` (`Pick`, `Rod`,
   `FireSteel`, `Compass`, `Knife`, `Axe`). Fishing is the `SV.Fishing` mixin (src/10_fishing, panel `fish`,
   its big button in UI group `fishbtn`, cleared by `closePanel`). `Hud.setSecond` takes up to two buttons.
+- Web platforms: `SV.Platform` (`src/13_platform.js`) over Playgama Bridge. build_project bundles the extension
+  from `tools/vendor/playgama-bridge/` (MIT) and fills its config's `leaderboards` (and `saas` when
+  `Platform.SaasToken` is set); `tools/export.sh` writes `playgama-bridge-config.json` (tools/publish/bridge_config.py).
+  `tick(scene)` from both scenes: game_ready, pause/mute (`halted()` stops Area.update). Rewarded:
+  `rewardedMode()` platform / test (local, Bridge's `mock`) / none; `rewarded(placement, onReward, onEnd)`.
+  Leaderboard: `boardType()`, `submit(score)`, `entries(done)`, `showNative()`. Playgama itself has no leaderboard:
+  it needs a SaaS leaderboard made in the developer console (owner's decision; do not create it unasked).
+- Scores: `SV.Board` (`src/14_board.js`): `parts(run, outcome)`, `record()` once per run (`run.scored`) from the
+  end panel, local top list `survive.board`, menu screen `board`.
+- Care package: `SV.Care` mixin (`src/10_care.js`): camp item `camp:care`, `dropCare()` makes an object
+  `t: 'crate'` (`got`, `rare`, `note`, `fall` seconds; the parachute is drawn by `View.drawCrates`), action
+  'Open the crate' -> panel `care`. `run.careDay/careCount`. Art `crate_closed` = Ninja Adventure's chest. Test: `care`.
 - `data/game_data.json` keeps one row per line: after changing it from a script, run `python3 tools/fmt_data.py`.
 - The profession screen selects with `profession:<id>` and confirms with `profession:go`.
 
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

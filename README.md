@@ -128,6 +128,18 @@ interface are drawn by code.
   numbers: faster hunger and thirst, 5°C colder, fewer animals that notice you sooner, slower regrowth,
   more bad weather, a narrower cooking window, more sickness, a longer way to the road, fewer lookout rocks and
   more getting lost. They differ only in saving.
+- **Score and Best runs:** every finished run (rescued or dead; not the intro) gets a score: miles x 10 +
+  days x 50, and when rescued +5,000 plus 250 for each day under 20; Hard x 1.5, Iron Man x 2 (data `Score`,
+  `Difficulties[].ScoreMul`). The end of the run shows it; the title screen's **Best runs** lists the 10 best on
+  this device. On a web platform with a leaderboard (through Playgama Bridge) the score is sent there too, and
+  if the platform lets the game draw it, Best runs gets an **Everyone** tab.
+- **Care package (ad build):** in camp, **Care package** plays a rewarded ad the player chooses to watch; a
+  plane drones over and a crate drifts down on a parachute a short walk from camp. Open it for 3 random
+  supplies (energy bars, a boiled water bottle, matches, bandages, smoked fish, cordage, arrows, tea,
+  jerky) and, 35% of the time, one rare item (compass, hunting knife, fire steel, fishing rod, hatchet, plant
+  guide), plus an unsigned note. Once per in-game day, not at night, not in the intro (data `CarePackage`).
+  Away from a real platform the reward comes at once with no ad, marked TEST (`Platform.TestRewardedAds`).
+  A build without ads: `Platform.RewardedAds: false` or `python3 tools/build_project.py --no-ads`.
 - **Saving:** Normal saves on entering camp; Hard only when you sleep; Iron Man saves by itself and
   deletes the run when you die.
 
@@ -145,7 +157,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

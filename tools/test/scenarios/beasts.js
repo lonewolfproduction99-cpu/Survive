@@ -113,6 +113,12 @@ module.exports = async (t) => {
   });
   await sleep(400);
   s = await state();
+  // The pack comes on a 95% roll per night: let another night roll if this one missed.
+  for (let i = 0; i < 2 && s.beasts.filter((b) => b.type === 'wolf').length < 2; i++) {
+    await evalG(() => { gdjs.Survive.game.area.wolfNight = null; });
+    await sleep(400);
+    s = await state();
+  }
   const wolves = s.beasts.filter((b) => b.type === 'wolf');
   console.log('wolves arrive', wolves.length);
   if (wolves.length < 2) fail('no wolf pack at night');

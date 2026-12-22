@@ -144,6 +144,10 @@ def build():
     save("rock", tile(nat, 18, 9))
     save("hill", tile(nat, 17, 10, 4, 3))
     save("burrow", tile(nat, 7, 13))
+    # The care package: Ninja Adventure's big treasure chest (closed / open frames).
+    chest = load("Items/Treasure/BigTreasureChest.png")
+    save("crate_closed", chest.crop((0, 0, 16, 14)), 3)
+    save("crate_open", chest.crop((16, 0, 32, 14)), 3)
     bush = tile(nat, 1, 10)
     spots = [(4, 5), (10, 4), (12, 9), (5, 10), (8, 7), (3, 8)]
     for k in range(7):

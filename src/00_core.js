@@ -20,6 +20,9 @@ SV.loadData = function (scene) {
     animals: read('Animals', {}),
     travel: read('Travel', {}),
     weather: read('Weather', {}),
+    platform: read('Platform', {}),
+    score: read('Score', {}),
+    care: read('CarePackage', {}),
   };
   return SV.data;
 };

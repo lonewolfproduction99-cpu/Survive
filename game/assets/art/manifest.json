@@ -326,6 +326,32 @@
   "speed": 0,
   "w": 62
  },
+ "crate_closed": {
+  "frames": [
+   "crate_closed.png"
+  ],
+  "h": 42,
+  "loop": false,
+  "origin": [
+   24,
+   21
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "crate_open": {
+  "frames": [
+   "crate_open.png"
+  ],
+  "h": 42,
+  "loop": false,
+  "origin": [
+   24,
+   21
+  ],
+  "speed": 0,
+  "w": 48
+ },
  "deer_alert": {
   "frames": [
    "deer_alert.png"

@@ -95,9 +95,11 @@ SV.Menu = class {
       y += 140;
     }
     this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go(SV.Intro.seen() ? 'difficulty' : 'intro'), 'screen', 30, { size: 36 });
+    const half = (bw - 16) / 2;
     if (SV.Intro.seen()) {
-      this.ui.button('replayintro', 'Play the intro again', bx + bw * 0.2, y + 116, bw * 0.6, 64, () => SV.Intro.start(this), 'screen', 30, { size: 24 });
+      this.ui.button('replayintro', 'Play the intro again', bx, y + 116, half, 64, () => SV.Intro.start(this), 'screen', 30, { size: 24 });
     }
+    this.ui.button('board', 'Best runs', SV.Intro.seen() ? bx + half + 16 : bx + half / 2 + 8, y + 116, half, 64, () => this.go('board'), 'screen', 30, { size: 24 });
     // Sound and music on or off (kept on this device).
     const S = SV.Audio.settings();
     const hw = (bw - 20) / 2;
@@ -105,6 +107,57 @@ SV.Menu = class {
     this.ui.button('sound', 'Sound: ' + (S.sound ? 'On' : 'Off'), bx, sy, hw, 80, () => { SV.Audio.toggle('sound'); this.draw(); }, 'screen', 30, { size: 28 });
     this.ui.button('music', 'Music: ' + (S.music ? 'On' : 'Off'), bx + hw + 20, sy, hw, 80, () => { SV.Audio.toggle('music'); this.draw(); }, 'screen', 30, { size: 28 });
     this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · sounds: Ninja Adventure, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup · CC0 / public domain', 20, H - 120, 20, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center', wrap: true });
+  }
+  // Best runs: this device's top runs, and the platform's leaderboard where it has one we can draw.
+  board() {
+    const W = this.W();
+    const H = this.H();
+    const bw = Math.min(640, W - 40);
+    const bx = (W - bw) / 2;
+    const type = SV.Platform.boardType();
+    this.header('Best runs', type === 'in_game' && this.boardTab === 'all' ? 'Everyone' : 'On this device');
+    if (type === 'in_game') {
+      const tw = (bw - 12) / 2;
+      this.ui.button('board:mine', 'This device', bx, 170, tw, 64, () => { this.boardTab = 'mine'; this.draw(); }, 'screen', 30,
+        { size: 24, color: this.boardTab !== 'all' ? '70;88;46' : null });
+      this.ui.button('board:all', 'Everyone', bx + tw + 12, 170, tw, 64, () => { this.boardTab = 'all'; this.loadEntries(); this.draw(); }, 'screen', 30,
+        { size: 24, color: this.boardTab === 'all' ? '70;88;46' : null });
+    }
+    let y = type === 'in_game' ? 254 : 180;
+    const row = (rank, title, sub, score, hi) => {
+      this.ui.rect(bx, y, bw, 84, hi ? '50;74;50' : '0;0;0', 0.6, 'screen', 10, 10);
+      this.ui.text(String(rank), bx + 10, y + 22, 30, SV.C.accent, 'screen', 20, { w: 50, align: 'center' });
+      this.ui.text(title, bx + 70, y + 10, 26, SV.C.text, 'screen', 20, { w: bw - 230 });
+      if (sub) this.ui.text(sub, bx + 70, y + 48, 19, SV.C.quiet, 'screen', 20, { w: bw - 230 });
+      this.ui.text(SV.Board.fmt(score), bx + bw - 170, y + 22, 30, SV.C.accent, 'screen', 20, { w: 155, align: 'right' });
+      y += 92;
+    };
+    if (type === 'in_game' && this.boardTab === 'all') {
+      if (!this.entries) this.ui.text('Loading...', bx, y, 26, SV.C.quiet, 'screen', 20);
+      else if (!this.entries.length) this.ui.text('No scores yet. Be the first!', bx, y, 26, SV.C.quiet, 'screen', 20);
+      for (const e of (this.entries || []).slice(0, 10)) row(e.rank, e.name || 'Survivor', '', e.score, false);
+    } else {
+      const l = SV.Board.list();
+      if (!l.length) this.ui.text('No runs yet. Every run you finish (rescued or not) gets a score here.', bx, y, 26, SV.C.quiet, 'screen', 20, { w: bw, wrap: true });
+      l.slice(0, 10).forEach((e, i) => row(i + 1, (e.outcome === 'rescued' ? 'Rescued' : 'Died') + ' · day ' + e.days + ' · ' + e.miles + ' mi',
+        e.map + ' · ' + e.dif + ' · ' + e.prof, e.score, e.outcome === 'rescued'));
+      if (type === 'native' || type === 'native_popup') {
+        this.ui.text('Your best score also goes to the platform\'s leaderboard.', bx, Math.max(y + 10, H - 200), 22, SV.C.quiet, 'screen', 20, { w: bw, wrap: true });
+      }
+      if (type === 'native_popup') this.ui.button('board:native', 'Leaderboard', W - 260, H - 110, 236, 80, () => SV.Platform.showNative(), 'screen', 40, { size: 26 });
+    }
+    const S = SV.data.score || {};
+    const muls = SV.data.difficulties.filter((d) => (d.ScoreMul || 1) !== 1).map((d) => d.Name + ' x' + d.ScoreMul).join(', ');
+    this.ui.text('Score: miles x' + (S.PerMile || 10) + ', days x' + (S.PerDay || 50) + '; rescued +' + SV.Board.fmt(S.Rescue || 5000) + ' and +' +
+      (S.PerFastDay || 250) + ' per day under ' + (S.FastDays || 20) + '. ' + muls + '.', bx, H - 210, 22, SV.C.quiet, 'screen', 20, { w: bw, wrap: true, align: 'center' });
+    this.backButton('title');
+  }
+  loadEntries() {
+    this.entries = null;
+    SV.Platform.entries((list) => {
+      this.entries = list || [];
+      if (this.screen === 'board') this.draw();
+    });
   }
   // First New run: offer the intro (a guided few minutes) or skip straight to the setup.
   intro() {
@@ -279,6 +332,7 @@ SV.Menu = class {
       this.draw();
     }
     const dt = this.scene.getElapsedTime() / 1000;
+    SV.Platform.tick(this.scene);
     const ev = SV.Input.poll(this.scene);
     for (const p of ev.ended) this.ui.tap(p.sx, p.sy, p.x, p.y);
     this.ui.updateToasts(dt);

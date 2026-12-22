@@ -37,6 +37,35 @@ AUDIO = json.load(open(_AUDIO, encoding="utf-8")) if os.path.exists(_AUDIO) else
 DATA_TABLES = [k for k in GAME_DATA if not k.startswith("_")]
 
 
+VENDOR_BRIDGE = os.path.join(ROOT, "tools", "vendor", "playgama-bridge", "PlaygamaBridge.json")
+
+
+def bridge_extension():
+    """The Playgama Bridge extension (MIT, tools/vendor/playgama-bridge): rewarded ads and the leaderboard on web
+    platforms (src/13_platform.js). Its config gets the leaderboard id and, if Platform.SaasToken is set, Playgama's
+    SaaS leaderboard (needed on Playgama itself, which has no leaderboard of its own)."""
+    plat = GAME_DATA.get("Platform", {})
+    if plat.get("Bridge") is False or not os.path.exists(VENDOR_BRIDGE):
+        return None
+    ext = json.load(open(VENDOR_BRIDGE, encoding="utf-8"))
+    fn = next(f for f in ext["eventsFunctions"] if f["name"] == "onFirstSceneLoaded")
+    ev = fn["events"][0]
+    code = ev["inlineCode"]
+    nl = chr(10)
+    text = nl.join(code) if isinstance(code, list) else code
+    marker = '"leaderboards": [],'
+    if marker not in text:
+        raise SystemExit("PlaygamaBridge.json: no empty leaderboards list to fill (a new extension version?)")
+    boards = [{"id": plat.get("Leaderboard", "best_run"), "isMain": True}]
+    fill = '"leaderboards": ' + json.dumps(boards) + ","
+    if plat.get("SaasToken"):
+        saas = {"publicToken": plat["SaasToken"], "leaderboards": {"platforms": plat.get("SaasPlatforms", ["playgama", "qa_tool"])}}
+        fill += nl + '    "saas": ' + json.dumps(saas) + ","
+    text = text.replace(marker, fill, 1)
+    ev["inlineCode"] = text.split(nl) if isinstance(code, list) else text
+    return ext
+
+
 def var(name, value):
     if isinstance(value, bool):
         return {"name": name, "type": "boolean", "value": value}
@@ -269,7 +298,7 @@ def build():
             {"associatedLayout": "Area", "lastChangeTimeStamp": 0, "name": "Systems", "events": systems_events()},
             {"associatedLayout": "Area", "lastChangeTimeStamp": 0, "name": "MyEvents", "events": mine},
         ],
-        "tests": [], "eventsFunctionsExtensions": old.get("eventsFunctionsExtensions", []), "externalLayouts": [],
+        "tests": [], "eventsFunctionsExtensions": project_extensions(old), "externalLayouts": [],
     }
     os.makedirs(GAME, exist_ok=True)
     with open(PROJECT, "w", encoding="utf-8") as f:
@@ -279,7 +308,16 @@ def build():
           len(glob.glob(os.path.join(ROOT, "src", "*.js"))))
 
 
+def project_extensions(old):
+    keep = [e for e in old.get("eventsFunctionsExtensions", []) if e.get("name") != "PlaygamaBridge"]
+    br = bridge_extension()
+    return keep + ([br] if br else [])
+
+
 if __name__ == "__main__":
+    # A build without ads (no care package button): python3 tools/build_project.py --no-ads
+    if "--no-ads" in sys.argv:
+        GAME_DATA.setdefault("Platform", {})["RewardedAds"] = False
     if sync.edited_since_build() and "--force" not in sys.argv:
         print("game/Survive.json was changed in GDevelop since the last build.\n"
               "Run  python3 tools/sync_from_gdevelop.py  first to keep those changes,\n"
