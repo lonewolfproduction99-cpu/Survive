@@ -5636,7 +5636,7 @@ SV.Intro = {
     },
     {
       id: 'lookout',
-      text: 'There is the road! One way leads towards it; the others are detours. Remember which. Hills and big rocks show you the way.',
+      text: 'There is the road! One way leads towards it; the others are detours. Remember which. Look for a hill in every new area.',
       tag: (g) => (g.panel === 'lookout' ? 'lookout:down' : null),
       done: (g) => g.panel !== 'lookout',
     },
