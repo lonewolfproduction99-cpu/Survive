@@ -256,7 +256,7 @@ SV.Menu = class {
     let y = 200;
     this.options.forEach((o, i) => {
       this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,
-        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + o.hours + ' h walk', align: 'left' });
+        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + SV.Travel.hours(o) + ' h walk', align: 'left' });
       y += 170;
     });
   }

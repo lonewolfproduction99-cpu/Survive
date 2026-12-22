@@ -5,7 +5,7 @@ module.exports = async (t) => {
   const { shot, sleep, tapLabel, state, evalG, waitFor, stick, hold } = t;
   const fail = (m) => { throw new Error(m); };
   const step = () => evalG(() => { const T = gdjs.Survive.run && gdjs.Survive.run.tutorial; return T ? gdjs.Survive.Intro.steps[T.step].id : null; });
-  const ids = ['move', 'gather', 'berries', 'eat', 'drink', 'camp', 'fire', 'spear', 'hunt', 'fetch', 'dusk', 'bear'];
+  const ids = ['move', 'gather', 'berries', 'eat', 'drink', 'camp', 'fire', 'spear', 'hunt', 'fetch', 'hill', 'lookout', 'logs', 'heavy', 'travel', 'dusk', 'bear'];
   // Wait for step id (or a later one: a step already done is passed over). True when at exactly id.
   const expect = async (id, ms) => {
     const t0 = Date.now();
@@ -97,6 +97,45 @@ module.exports = async (t) => {
   await goArrow(10);
   await shot('92_intro_fetch');
   for (let i = 0; i < 3 && (await step()) === 'fetch'; i++) await tapLabel('action');
+  // The hill: the way home.
+  await expect('hill');
+  await sleep(300);
+  await shot('92a_intro_hill');
+  await evalG(() => { const SV = gdjs.Survive; const h = SV.game.area.objs.find((o) => o.t === 'hill'); SV.run.player.x = h.x; SV.run.player.y = h.y + 150; });
+  await sleep(400);
+  for (let i = 0; i < 5 && (await step()) === 'hill'; i++) {
+    console.log('by the hill:', (await state()).target);
+    await tapLabel('action');
+  }
+  await expect('lookout');
+  await sleep(300);
+  await shot('92b_intro_lookout');
+  await tapLabel('lookout:down');
+  // Logs: too heavy to travel, drop one.
+  await expect('logs');
+  for (let i = 0; i < 8 && (await step()) === 'logs'; i++) { await goArrow(10); await tapLabel('action'); }
+  await expect('heavy');
+  await shot('92c_intro_heavy');
+  await tapLabel('bag');
+  await sleep(300);
+  await shot('92d_intro_drop');
+  await tapLabel('bag:drop:log');
+  await expect('travel');
+  await tapLabel('bag:close');
+  await evalG(() => { const SV = gdjs.Survive; SV.run.player.x = SV.game.area.cx; SV.run.player.y = SV.game.area.cy + 60; });
+  await sleep(400);
+  await tapLabel('action');
+  await sleep(300);
+  await shot('92e_intro_camp_travel');
+  await tapLabel('camp:travel');
+  await sleep(300);
+  await shot('92f_intro_travel');
+  const tr = await evalG(() => { const SV = gdjs.Survive; return { load: SV.Travel.loadText(), mul: SV.Travel.loadMul(), paths: SV.Travel.paths(SV.game.area).map((o) => [o.dir, o.kind, o.hours, SV.Travel.hours(o)]) }; });
+  console.log('travel', JSON.stringify(tr));
+  const road = tr.paths.findIndex((o) => o[1] === 'toward');
+  await tapLabel('travel:' + road);
+  await waitFor(() => gdjs.Survive.run.areaNo === 2 && gdjs.Survive.game.debugState().scene === 'Area' && gdjs.Survive.Intro.g === gdjs.Survive.game, 20000);
+  await sleep(800);
   await expect('dusk');
   await sleep(2500);
   await shot('93_intro_dusk');

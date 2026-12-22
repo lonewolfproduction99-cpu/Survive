@@ -130,7 +130,12 @@ module.exports = async (t) => {
     console.log('drive', i, 'pit', s.traps.find((x) => x.kind === 'pit').state, 'deer', JSON.stringify(s.deer.slice(0, 1)));
   }
   if (!fell) fail('the deer never fell in the pit');
-  await evalG((p) => { gdjs.Survive.run.player.x = p.x - 50; gdjs.Survive.run.player.y = p.y + 40; }, pit);
+  // Nothing else lying by the pit to take the action button (sticks, stones, mushrooms are random).
+  await evalG((p) => {
+    const g = gdjs.Survive.game;
+    for (const o of g.area.objs.slice()) if (['stick', 'stone', 'grass', 'mushroom', 'herb', 'item'].includes(o.t) && Math.hypot(o.x - p.x, o.y - p.y) < 220) g.removeObj(o);
+    gdjs.Survive.run.player.x = p.x - 50; gdjs.Survive.run.player.y = p.y + 40;
+  }, pit);
   await sleep(500);
   await shot('82_pit_catch');
   s = await state();

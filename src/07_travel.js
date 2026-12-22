@@ -51,17 +51,37 @@ SV.Travel = {
     if (!k || k.areaNo !== SV.run.areaNo) return 'You do not know the way';
     return k.text;
   },
+  // Over the carry limit (times CarryTravelMax) you cannot set off at all.
   canTravel() {
     const B = SV.B();
-    return SV.Run.weight() <= SV.Run.carryLimit() * (B.CarryTravelMax || 1.5);
+    return SV.Run.weight() <= SV.Run.carryLimit() * (B.CarryTravelMax || 1) + 1e-9;
+  },
+  // A heavy bag slows every walk: hours x (1 + TravelLoadSlow x load²), load = weight / carry limit.
+  // So half full adds 15%, full adds 60% (with the default 0.6).
+  loadMul() {
+    const B = SV.B();
+    const load = SV.Run.weight() / SV.Run.carryLimit();
+    return 1 + (B.TravelLoadSlow === undefined ? 0.6 : B.TravelLoadSlow) * load * load;
+  },
+  // A way's walk time with the bag as it is now (half hours).
+  hours(o) {
+    return Math.max(o.hours, Math.round(o.hours * this.loadMul() * 2) / 2);
+  },
+  // One line about the load for the travel panel.
+  loadText() {
+    const w = SV.util.kg(SV.Run.weight()) + ' / ' + SV.Run.carryLimit() + ' kg';
+    if (!this.canTravel()) return 'Your bag is too heavy to travel (' + w + '). Drop something first.';
+    const pct = Math.round((this.loadMul() - 1) * 100);
+    return 'Bag ' + w + (pct >= 5 ? ': the load makes every walk ' + pct + '% longer.' : ': a light load, you walk at full pace.');
   },
   // Walk to a new area. Returns messages for the scene to show.
   go(opt) {
     const run = SV.run;
     const msgs = [];
     const over = SV.Run.weight() > SV.Run.carryLimit();
-    const steps = Math.max(1, Math.round(opt.hours * 4));
-    const h = opt.hours / steps;
+    const hours = this.hours(opt);
+    const steps = Math.max(1, Math.round(hours * 4));
+    const h = hours / steps;
     for (let i = 0; i < steps; i++) {
       SV.Run.advance(h);
       SV.Weather.wetTick(h, null, run.player);
@@ -69,7 +89,7 @@ SV.Travel = {
       for (const m of w) if (!msgs.includes(m)) msgs.push(m);
       if (SV.Body.dead()) break;
     }
-    const lvl = SV.Run.addXp('navigation', Math.round(10 * opt.hours));
+    const lvl = SV.Run.addXp('navigation', Math.round(10 * hours));
     if (lvl) msgs.push('Navigation is now level ' + lvl + '.');
     run.cameFrom = this.DIRS[(this.DIRS.indexOf(opt.dir) + 2) % 4];
     if (opt.kind === 'toward') run.remaining = Math.max(0, run.remaining - 1);
@@ -85,7 +105,7 @@ SV.Travel = {
       run.over = 'rescued';
       msgs.push(SV.Run.map().Rescue || 'You step out of the trees onto a gravel road. A truck slows down...');
     } else {
-      msgs.unshift('After ' + opt.hours + ' h walking ' + opt.dir.toLowerCase() + ' you make a new camp.');
+      msgs.unshift('After ' + hours + ' h walking ' + opt.dir.toLowerCase() + ' you make a new camp.');
     }
     return msgs;
   },

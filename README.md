@@ -38,7 +38,9 @@ interface are drawn by code.
     compass stops wrong turns on Hard and Iron Man.
 - **Intro:** the first New run offers a guided intro (or Skip): walk, gather sticks, a stone and grass,
   pick and eat berries, drink at the creek, open the camp, build and light a fire, craft a spear, throw it
-  at a rabbit and fetch it back. Then night falls and a bear comes out of the trees; you cannot outrun it.
+  at a rabbit and fetch it back, climb a hill to see which way the road lies, pick up logs until the bag
+  is too heavy to travel and drop one, then travel on towards the road. At the new camp night falls and a
+  bear comes out of the trees; you cannot outrun it.
   "Play the intro again" is on the title screen. The intro is never saved.
 - **Sound:** rain, storms, wind and snow, the creek (waves on the island), the camp fire crackling,
   birds by day, thunder; wolves howl at night, boars grunt and squeal, bears growl and roar, a fox calls in
@@ -108,7 +110,9 @@ interface are drawn by code.
   sickness (creek water, raw meat, red-cap mushrooms).
 - **Skills:** 13 skills, levels 1-50 from experience (Foraging, Woodcutting, Firecraft, Building,
   Toolmaking, Tracking, Hunting, Trapping, Cooking, Navigation train now).
-- **Carry weight** and **travel** between areas; one path in each choice leads towards the road.
+- **Carry weight** and **travel** between areas; one path in each choice leads towards the road. The heavier
+  the bag, the longer every walk takes (x 1 + 0.6 x load², so a full bag adds 60%); over the carry limit
+  you cannot travel at all (Balance `TravelLoadSlow`, `CarryTravelMax`).
 - **Getting lost:** you do not know where you are. The paths only say what you can see ("Along a
   stream", "The ground falls away"); some areas have a hill. Climb it in clear weather (not in fog or
   the dark, and it costs energy and time) to see the whole valley: which way the road is and roughly how

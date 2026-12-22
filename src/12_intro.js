@@ -90,13 +90,51 @@ SV.Intro = {
       done: () => SV.Run.count('spear') > 0,
     },
     {
+      id: 'hill',
+      text: 'This game is about getting back to civilization alive. To find the way, climb the hill and look around.',
+      arrow: (g) => (g.panel ? null : SV.Intro.nearest(g, (o) => o.t === 'hill')),
+      tag: (g) => (g.panel === 'bag' ? 'bag:close' : g.target && g.target.label === 'Climb the hill' ? 'action' : null),
+      done: (g) => !!g.area.scouted,
+    },
+    {
+      id: 'lookout',
+      text: 'There is the road! One way leads towards it; the others are detours. Remember which. Hills and big rocks show you the way.',
+      tag: (g) => (g.panel === 'lookout' ? 'lookout:down' : null),
+      done: (g) => g.panel !== 'lookout',
+    },
+    {
+      id: 'logs',
+      text: () => 'Firewood for your next camp? Pick up all those logs.\nLogs ' + Math.min(5, SV.Run.count('log')) + '/5',
+      arrow: (g) => (g.panel ? null : SV.Intro.nearest(g, (o) => o.t === 'item' && o.item === 'log')),
+      tag: (g) => (g.panel === 'bag' ? 'bag:close' : 'action'),
+      done: () => SV.Run.count('log') >= 5 || !SV.Travel.canTravel(),
+    },
+    {
+      id: 'heavy',
+      text: () => 'Too heavy! ' + SV.util.kg(SV.Run.weight()) + ' / ' + SV.Run.carryLimit() + ' kg (top right). Over the limit you cannot travel at all. Open the Bag and drop logs.',
+      tag: (g) => (g.panel === 'bag' ? 'bag:drop:log' : g.panel ? null : 'bag'),
+      done: () => SV.Travel.canTravel(),
+    },
+    {
+      id: 'travel',
+      text: 'Every kilo makes the walk longer. Now go to camp, tap Travel on and take the road you saw from the hill.',
+      arrow: (g) => (g.panel ? null : { x: g.area.cx, y: g.area.cy }),
+      tag: (g) => {
+        if (g.panel === 'bag') return 'bag:close';
+        if (g.panel === 'camp') return 'camp:travel';
+        if (g.panel === 'travel') return 'travel:' + SV.Travel.paths(g.area).findIndex((o) => o.kind === 'toward');
+        return g.target && g.target.kind === 'camp' ? 'action' : null;
+      },
+      done: () => SV.run.areaNo >= 2,
+    },
+    {
       id: 'dusk',
-      text: 'The sun goes down fast out here. Get back to your fire.',
+      text: 'A new valley, one step closer to home. But the walk took hours, night is falling, and there is no fire here...',
       enter: (g, T) => {
+        if (g.panel) g.closePanel();
         T.dusk = true;
         T.duskRate = Math.max(0.15, (21.3 - SV.run.hour) / 6); // night in about 6 seconds
       },
-      arrow: (g) => (g.panel ? null : { x: g.area.cx, y: g.area.cy }),
       done: (g, T) => T.t > 6.5 && (SV.run.hour >= 21.1 || SV.run.hour < 5),
     },
     {
@@ -124,7 +162,7 @@ SV.Intro = {
     run.player.water = 45;
     run.weather = { kind: 'clear', until: 1e9, next: 'clear', warned: false };
     run.areaNo = 1;
-    run.remaining = 99;
+    run.remaining = 3; // the hilltop shows the road about 3 areas away (the intro never gets there)
     const a = (run.area = SV.World.generate(1, 'side', ''));
     a.beasts = [];
     a.beastRespawns = [];
@@ -150,9 +188,46 @@ SV.Intro = {
       a.objs.push(o);
     }
     a.objs = a.objs.filter((o) => !((o.solid || o.t === 'tree' || o.t === 'rock') && SV.util.dist(o.x, o.y, sx, sy) < 120));
+    this.placeHill(a);
     SV.run = run;
     SV.pendingMessages = null;
     menu.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
+  },
+  // A hill a short walk from camp (away from the creek and from where you start), with 5 logs on the way.
+  placeHill(a) {
+    a.objs = a.objs.filter((o) => o.t !== 'hill');
+    const half = (SV.B().CampSize || 280) / 2;
+    const d = half + 420;
+    let hx = a.cx;
+    let hy = a.cy - d;
+    for (const ang of [-Math.PI / 2, Math.PI, 0, -2.4, -0.75, 2.4, 0.75]) {
+      const x = a.cx + Math.cos(ang) * d;
+      const y = a.cy + Math.sin(ang) * d;
+      const inside = x > 300 && y > 300 && x < a.size - 300 && y < a.size - 300;
+      const dry = !a.creek || SV.World.creekDist(a, x, y) > a.creek.w / 2 + 170;
+      if (inside && dry) {
+        hx = x;
+        hy = y;
+        break;
+      }
+    }
+    a.objs = a.objs.filter((o) => !((o.solid || o.t === 'tree' || o.t === 'rock') && SV.util.dist(o.x, o.y, hx, hy) < 190));
+    a.objs.push({ id: a.nextId++, t: 'hill', x: Math.round(hx), y: Math.round(hy), r: 105, solid: true, size: 1 });
+    const ux = (a.cx - hx) / d;
+    const uy = (a.cy - hy) / d;
+    for (let i = 0; i < 5; i++) {
+      const along = 170 + i * 45;
+      const side = (i % 2 ? 1 : -1) * (30 + i * 8);
+      const x = hx + ux * along - uy * side;
+      const y = hy + uy * along + ux * side;
+      a.objs = a.objs.filter((o) => !((o.solid || o.t === 'tree' || o.t === 'rock') && SV.util.dist(o.x, o.y, x, y) < 60));
+      a.objs.push({ id: a.nextId++, t: 'item', item: 'log', x: Math.round(x), y: Math.round(y), r: 12 });
+    }
+  },
+  // Travel on is locked until the intro's travel step.
+  canTravel() {
+    const T = SV.run && SV.run.tutorial;
+    return !T || T.step >= this.steps.findIndex((s) => s.id === 'travel');
   },
   active() {
     return !!(SV.run && SV.run.tutorial);
@@ -248,7 +323,7 @@ SV.Intro = {
     if (w) {
       let sx = w.x - g.camX + W / 2;
       let sy = w.y - g.camY + H / 2;
-      const top = 300;
+      const top = (ui.toastTop || 300) + 110; // below the hint and its toasts
       const bottom = H - 300;
       if (sx > 40 && sx < W - 40 && sy > top + 60 && sy < bottom + 200) {
         // Above it, bobbing, pointing down.
@@ -426,8 +501,8 @@ SV.Intro = {
     const lines = [
       g.deathCause(),
       'Bears are rare, but out here one bad night is all it takes.',
-      'That was the intro. You know the basics now: gather, eat, drink, build a fire, craft, hunt.',
-      'Keep your fire burning through the night, and give bears a wide berth.',
+      'That was the intro. You know the basics now: gather, eat, drink, build a fire, craft, hunt, find the way from a hilltop, and travel light.',
+      'Next time: make camp and light a fire before dark, and give bears a wide berth. Get back to civilization alive.',
     ];
     let y = box.y;
     lines.forEach((l, i) => {

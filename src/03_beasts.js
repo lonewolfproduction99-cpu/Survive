@@ -20,6 +20,7 @@ SV.Beasts = {
     const mul = SV.Run.difficulty().Animals || 1;
     area.beasts = [];
     area.beastRespawns = [];
+    if (SV.run.tutorial) return; // the intro has only its own bear
     for (let i = 0; i < Math.round((map.Boars || 0) * mul); i++) area.beasts.push(this.make(area, 'boar', rnd));
     for (let i = 0; i < Math.round((map.Foxes || 0) * mul); i++) area.beasts.push(this.make(area, 'fox', rnd));
     if (rnd() < (map.BearChance || 0)) area.beasts.push(this.make(area, 'bear', rnd));

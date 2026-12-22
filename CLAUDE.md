@@ -68,7 +68,9 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   enter / arrow (world point) / tag (button to frame). `SV.Intro.note('drink'|'throw')` hooks; the bear is
   `scripted` (Beasts.update skips it) and moved by `Intro.bear`, which calls die() itself. Seen flag
   `introDone` in survive.settings; play.js sets it for every scenario except `intro`. `SV.menuScreen` opens the
-  menu on a given screen. At fresh water a small Drink button shows when the action button does something else.
+  menu on a given screen. The intro places a hill and 5 logs (`placeHill`), its travel step unlocks Travel on
+  (`SV.Intro.canTravel`), and Beasts.populate adds nothing in it. Travel: `SV.Travel.hours(o)` is a way's
+  walk time with the current load (`loadMul`), `canTravel()` is false over the carry limit. At fresh water a small Drink button shows when the action button does something else.
 - Sound: `SV.Audio` (`src/05_audio.js`): `play(name)`, `playAt(name, x, y)`, ambient loops on channels
   2-5 from `ambience(area, p)` (weather, creek/sea, fire, birds), `music('menu'|'camp'|null)` on channel 1.
   Settings Sound/Music in `survive.settings` (title screen; the camp menu has one button that cycles all on -> no music -> all off). Files come from `python3 tools/audio/build_sounds.py`

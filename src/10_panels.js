@@ -95,7 +95,7 @@ SV.Panels = {
     items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
-    if (SV.run.tutorial) items.push({ tag: 'camp:travel', label: 'Travel on', sub: 'Not in the intro', disabled: true });
+    if (!SV.Intro.canTravel()) items.push({ tag: 'camp:travel', label: 'Travel on', sub: 'Later in the intro', disabled: true });
     else items.push({ tag: 'camp:travel', label: 'Travel on', sub: SV.Travel.knownText(), onTap: () => this.openTravel(), color: '60;80;100' });
     // Sound: all on -> music off -> all off -> all on (the same switches as on the title screen).
     const S = SV.Audio.settings();
@@ -470,7 +470,7 @@ SV.Panels = {
       const road = o.kind === 'toward';
       this.ui.rect(box.x, y, box.w, 96, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
       this.ui.text(o.dir + (road ? ' · the road' : ''), box.x + 16, y + 10, 28, road ? SV.C.good : SV.C.text, 'panel', 110);
-      this.ui.text(o.hint + ' · ' + o.hours + ' h', box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
+      this.ui.text(o.hint + ' · ' + SV.Travel.hours(o) + ' h', box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
       y += 106;
     }
     this.ui.button('lookout:down', 'Climb down', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
@@ -482,14 +482,15 @@ SV.Panels = {
     const scouted = !!this.area.scouted;
     const can = SV.Travel.canTravel();
     let y = box.y;
-    this.ui.text(can ? (scouted ? 'You saw the land from the hill. ' : 'You cannot see far from here: find a hill to get your bearings. ') + 'Fire, shelter and traps stay here.' :
-      'Your bag is far too heavy to travel (' + SV.util.kg(SV.Run.weight()) + ' kg). Drop something.', box.x, y, 24,
-    can ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w, wrap: true });
-    y += 90;
+    let t = this.ui.text(can ? (scouted ? 'You saw the land from the hill. ' : 'You cannot see far from here: find a hill to get your bearings. ') + 'Fire, shelter and traps stay here.' : '',
+      box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    if (can) y += t.getHeight() + 10;
+    t = this.ui.text(SV.Travel.loadText(), box.x, y, 24, !can ? SV.C.bad : SV.Travel.loadMul() >= 1.05 ? SV.C.accent : SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 20;
     this.travelOptions.forEach((o, i) => {
       const road = scouted && o.kind === 'toward';
       this.ui.button('travel:' + i, o.dir + (road ? ' · the road' : ''), box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
-        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + o.hours + ' h', disabled: !can, align: 'left', color: road ? '60;84;60' : null });
+        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + SV.Travel.hours(o) + ' h', disabled: !can || !SV.Intro.canTravel(), align: 'left', color: road ? '60;84;60' : null });
       y += 166;
     });
     this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
