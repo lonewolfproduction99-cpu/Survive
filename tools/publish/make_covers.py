@@ -6,7 +6,7 @@
 
 Writes cover_square.png (800x800), cover_portrait.png (1080x1920) and cover_landscape.png (1920x1080) in art/store
 from the HUD-free shots in art/store/screenshots/clean (the game's pack art, see CREDITS.md), with the title in the
-Ninja Adventure pack's font (CC0). Change TITLE / TAGLINE here if the game's name changes.
+Ninja Adventure pack's font (CC0). Change PRE / TITLE / TAGLINE here if the game's name changes.
 """
 import os
 import sys
@@ -16,7 +16,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CLEAN = os.path.join(ROOT, "art", "store", "screenshots", "clean")
 FONT = os.path.join(ROOT, "art", "third_party", "ninja_adventure", "Ui", "Font", "NormalFont.ttf")
-TITLE = "SURVIVE"
+PRE = "INTO THE"
+TITLE = "THICKET"
 TAGLINE = "FIND YOUR WAY BACK ALIVE"
 ACCENT = (232, 176, 84)
 INK = (16, 20, 12)
@@ -50,6 +51,9 @@ def words(im, cx, y, size, tag_size, gap):
     big = ImageFont.truetype(FONT, size)
     small = ImageFont.truetype(FONT, tag_size)
     stroke = max(4, size // 14)
+    pre = ImageFont.truetype(FONT, int(size * 0.42))
+    d.text((cx, y), PRE.replace(" ", "  "), font=pre, fill=(245, 240, 226), anchor="mt", stroke_width=max(3, size // 24), stroke_fill=INK)
+    y += int(size * 0.42) + size // 8
     d.text((cx + stroke, y + stroke * 1.4), TITLE, font=big, fill=INK, anchor="mt", stroke_width=stroke, stroke_fill=INK)
     d.text((cx, y), TITLE, font=big, fill=ACCENT, anchor="mt", stroke_width=stroke, stroke_fill=INK)
     ty = y + size + gap
@@ -62,18 +66,18 @@ def main():
     night = Image.open(os.path.join(CLEAN, "clean_night.png")).convert("RGB")
     # Portrait: camp, with the care package coming down beside it.
     im = crop_to(care, 1080, 1920, 0.5, 0.42, 1.25)
-    im = shade(im, 560, 1500)
+    im = shade(im, 720, 1500)
     words(im, 540, 150, 160, 50, 40)
     im.save(os.path.join(out, "cover_portrait.png"))
     # Square: the same scene, closer.
     im = crop_to(care, 800, 800, 0.5, 0.29, 1.05)
-    im = shade(im, 330, 660)
-    words(im, 400, 50, 118, 34, 22)
+    im = shade(im, 400, 660)
+    words(im, 400, 36, 110, 32, 20)
     im.save(os.path.join(out, "cover_square.png"))
     # Landscape: night at camp, wolves at the edge of the firelight.
     im = crop_to(night, 1920, 1080, 0.55, 0.31, 1.0)
-    im = shade(im, 400, 820, 210)
-    words(im, 960, 60, 150, 46, 30)
+    im = shade(im, 480, 820, 210)
+    words(im, 960, 44, 140, 44, 28)
     im.save(os.path.join(out, "cover_landscape.png"))
     print("Wrote cover_portrait.png, cover_square.png, cover_landscape.png in", out)
 

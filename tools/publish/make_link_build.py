@@ -34,7 +34,7 @@ b = inline.index("})();", a) + len("})();")
 inline = inline[:a] + "function svStart() {\n" + inline[a:b] + "\n}\nif (document.body) svStart();\nelse document.addEventListener('DOMContentLoaded', svStart);" + inline[b:]
 page = """<!DOCTYPE html>
 <html><head>
-<title>Survive (working title)</title>
+<title>Into the Thicket</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <style>
   :root { color-scheme: dark; }

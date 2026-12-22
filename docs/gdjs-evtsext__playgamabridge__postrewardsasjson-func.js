@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PostRewardsAsJSON = {};
 gdjs.evtsExt__PlaygamaBridge__PostRewardsAsJSON.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PostRewardsAsJSON.userFunc0x1494080 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PostRewardsAsJSON.userFunc0x10d1350 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = JSON.stringify(gdjs._playgamaBridgeExtension.postRewards);
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__PostRewardsAsJSON.eventsList0 = function(runtimeSc
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PostRewardsAsJSON.userFunc0x1494080(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PostRewardsAsJSON.userFunc0x10d1350(runtimeScene, eventsFunctionContext);
 
 }
 

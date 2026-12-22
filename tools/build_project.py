@@ -275,7 +275,7 @@ def build():
             "folderProject": False, "orientation": "portrait", "packageName": "com.lonewolfproduction.survive",
             "pixelsRounding": False, "projectUuid": uid("project"), "scaleMode": "linear",
             "sizeOnStartupMode": "adaptWidth", "templateSlug": "", "useDeprecatedZeroAsDefaultStringVariable": False,
-            "version": "0.1.0", "name": "Survive (working title)",
+            "version": "0.1.0", "name": "Into the Thicket",
             "description": "A top-down wilderness survival game for phones held upright.",
             "author": "", "windowWidth": 720, "windowHeight": 1280, "latestCompilationDirectory": "",
             "maxFPS": 60, "minFPS": 20, "verticalSync": False, "platformSpecificAssets": {},

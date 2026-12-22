@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnTasksAddProgressCompleted = {};
 gdjs.evtsExt__PlaygamaBridge__OnTasksAddProgressCompleted.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnTasksAddProgressCompleted.userFunc0x1791e08 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnTasksAddProgressCompleted.userFunc0x10db1d0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isTasksAddProgressCompleted;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__OnTasksAddProgressCompleted.eventsList0 = function
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnTasksAddProgressCompleted.userFunc0x1791e08(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnTasksAddProgressCompleted.userFunc0x10db1d0(runtimeScene, eventsFunctionContext);
 
 }
 

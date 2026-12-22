@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsInviteFriendsSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsInviteFriendsSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsInviteFriendsSupported.userFunc0x1559868 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsInviteFriendsSupported.userFunc0x11220b0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.social.isInviteFriendsSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsInviteFriendsSupported.eventsList0 = function(ru
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsInviteFriendsSupported.userFunc0x1559868(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsInviteFriendsSupported.userFunc0x11220b0(runtimeScene, eventsFunctionContext);
 
 }
 

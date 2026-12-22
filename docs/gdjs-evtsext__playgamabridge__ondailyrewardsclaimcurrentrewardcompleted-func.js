@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnDailyRewardsClaimCurrentRewardCompleted = {};
 gdjs.evtsExt__PlaygamaBridge__OnDailyRewardsClaimCurrentRewardCompleted.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnDailyRewardsClaimCurrentRewardCompleted.userFunc0x19d6b90 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnDailyRewardsClaimCurrentRewardCompleted.userFunc0x187c028 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isDailyRewardsClaimCurrentRewardCompleted;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__OnDailyRewardsClaimCurrentRewardCompleted.eventsLi
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnDailyRewardsClaimCurrentRewardCompleted.userFunc0x19d6b90(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnDailyRewardsClaimCurrentRewardCompleted.userFunc0x187c028(runtimeScene, eventsFunctionContext);
 
 }
 

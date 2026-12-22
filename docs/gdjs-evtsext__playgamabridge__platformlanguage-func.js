@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PlatformLanguage = {};
 gdjs.evtsExt__PlaygamaBridge__PlatformLanguage.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PlatformLanguage.userFunc0x1b56a00 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PlatformLanguage.userFunc0x1b53930 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.platform.language;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__PlatformLanguage.eventsList0 = function(runtimeSce
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PlatformLanguage.userFunc0x1b56a00(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PlatformLanguage.userFunc0x1b53930(runtimeScene, eventsFunctionContext);
 
 }
 

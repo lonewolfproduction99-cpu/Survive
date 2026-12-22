@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnCheckAdBlockCompleted = {};
 gdjs.evtsExt__PlaygamaBridge__OnCheckAdBlockCompleted.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnCheckAdBlockCompleted.userFunc0x1886b78 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnCheckAdBlockCompleted.userFunc0x17b2ff8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isCheckAdBlockCompleted;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__OnCheckAdBlockCompleted.eventsList0 = function(run
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnCheckAdBlockCompleted.userFunc0x1886b78(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnCheckAdBlockCompleted.userFunc0x17b2ff8(runtimeScene, eventsFunctionContext);
 
 }
 

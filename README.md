@@ -1,4 +1,7 @@
-# Survive (working title)
+# Into the Thicket
+
+A top-down wilderness survival game for phones held upright. (Code name `Survive`: the repository, `gdjs.Survive`,
+the `SV` namespace and the save keys `survive.*` keep that name so saves carry over.)
 
 A top-down wilderness survival game for phones held upright, made with GDevelop 5. You crash in the
 wild, pick a direction, and survive area by area until you reach a road. Everything you do happens with

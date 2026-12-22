@@ -1,5 +1,8 @@
 # Survive: notes for Claude sessions
 
+The game is called **Into the Thicket** (title screen, project name, covers, link page). Code names stay `Survive`
+(repo, `gdjs.Survive`, `SV`, `game/Survive.json`, save keys `survive.*`) so saves carry over.
+
 Top-down wilderness survival for phones held upright, GDevelop 5. Design: the owner's claude.ai doc
 "Wilderness survival game: design". Built the same way as the owner's Last Knight: Depths (RetroKnight repo).
 

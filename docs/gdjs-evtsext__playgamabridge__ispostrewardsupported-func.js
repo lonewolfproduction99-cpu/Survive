@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsPostRewardSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsPostRewardSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsPostRewardSupported.userFunc0x160f510 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsPostRewardSupported.userFunc0x10c6918 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.social.isPostRewardSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsPostRewardSupported.eventsList0 = function(runti
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsPostRewardSupported.userFunc0x160f510(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsPostRewardSupported.userFunc0x10c6918(runtimeScene, eventsFunctionContext);
 
 }
 

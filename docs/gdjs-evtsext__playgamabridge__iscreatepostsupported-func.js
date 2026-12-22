@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsCreatePostSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsCreatePostSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsCreatePostSupported.userFunc0x1199c28 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsCreatePostSupported.userFunc0x15ebb18 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.social.isCreatePostSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsCreatePostSupported.eventsList0 = function(runti
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsCreatePostSupported.userFunc0x1199c28(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsCreatePostSupported.userFunc0x15ebb18(runtimeScene, eventsFunctionContext);
 
 }
 

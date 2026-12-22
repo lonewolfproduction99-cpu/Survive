@@ -81,8 +81,9 @@ SV.Menu = class {
     SV.Audio.music('menu', 0.5);
     const W = this.W();
     const H = this.H();
-    this.ui.text('SURVIVE', 0, H * 0.14, 96, SV.C.accent, 'screen', 20, { w: W, align: 'center' });
-    this.ui.text('working title', 0, H * 0.14 + 110, 26, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });
+    this.ui.text('INTO THE', 0, H * 0.12, 52, SV.C.text, 'screen', 20, { w: W, align: 'center' });
+    this.ui.text('THICKET', 0, H * 0.12 + 58, 110, SV.C.accent, 'screen', 20, { w: W, align: 'center' });
+    this.ui.text('Find your way back alive', 0, H * 0.12 + 186, 26, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });
     const save = SV.Run.load();
     let y = H * 0.56;
     const bw = Math.min(520, W - 80);
@@ -106,7 +107,7 @@ SV.Menu = class {
     const sy = H - 230;
     this.ui.button('sound', 'Sound: ' + (S.sound ? 'On' : 'Off'), bx, sy, hw, 80, () => { SV.Audio.toggle('sound'); this.draw(); }, 'screen', 30, { size: 28 });
     this.ui.button('music', 'Music: ' + (S.music ? 'On' : 'Off'), bx + hw + 20, sy, hw, 80, () => { SV.Audio.toggle('music'); this.draw(); }, 'screen', 30, { size: 28 });
-    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · sounds: Ninja Adventure, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup · CC0 / public domain', 20, H - 120, 20, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center', wrap: true });
+    this.ui.text('Art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · sounds: Ninja Adventure, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup · CC0 / public domain', 20, H - 120, 20, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center', wrap: true });
   }
   // Best runs: this device's top runs, and the platform's leaderboard where it has one we can draw.
   board() {
