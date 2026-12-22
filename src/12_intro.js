@@ -91,14 +91,14 @@ SV.Intro = {
     },
     {
       id: 'hill',
-      text: 'This game is about getting back to civilization alive. To find the way, climb the hill and look around.',
+      text: 'This game is about getting back to civilization alive. To find the way, climb that big rock and look around.',
       arrow: (g) => (g.panel ? null : SV.Intro.nearest(g, (o) => o.t === 'hill')),
-      tag: (g) => (g.panel === 'bag' ? 'bag:close' : g.target && g.target.label === 'Climb the hill' ? 'action' : null),
+      tag: (g) => (g.panel === 'bag' ? 'bag:close' : g.target && g.target.label === 'Climb the rock' ? 'action' : null),
       done: (g) => !!g.area.scouted,
     },
     {
       id: 'lookout',
-      text: 'There is the road! One way leads towards it; the others are detours. Remember which. Look for a hill in every new area.',
+      text: 'There is the road! Once you walk on, it is easy to get turned around: find a big rock to climb in each new area and check your way.',
       tag: (g) => (g.panel === 'lookout' ? 'lookout:down' : null),
       done: (g) => g.panel !== 'lookout',
     },
@@ -117,7 +117,7 @@ SV.Intro = {
     },
     {
       id: 'travel',
-      text: 'Every kilo makes the walk longer. Now go to camp, tap Travel on and take the road you saw from the hill.',
+      text: 'A heavy bag makes every mile take longer. Now go to camp, tap Travel on and take the road you saw from the rock.',
       arrow: (g) => (g.panel ? null : { x: g.area.cx, y: g.area.cy }),
       tag: (g) => {
         if (g.panel === 'bag') return 'bag:close';
@@ -501,7 +501,7 @@ SV.Intro = {
     const lines = [
       g.deathCause(),
       'Bears are rare, but out here one bad night is all it takes.',
-      'That was the intro. You know the basics now: gather, eat, drink, build a fire, craft, hunt, find the way from a hilltop, and travel light.',
+      'That was the intro. You know the basics now: gather, eat, drink, build a fire, craft, hunt, find the way from a lookout rock, and travel light.',
       'Next time: make camp and light a fire before dark, and give bears a wide berth. Get back to civilization alive.',
     ];
     let y = box.y;

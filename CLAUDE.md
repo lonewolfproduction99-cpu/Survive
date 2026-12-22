@@ -70,7 +70,10 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   `introDone` in survive.settings; play.js sets it for every scenario except `intro`. `SV.menuScreen` opens the
   menu on a given screen. The intro places a hill and 5 logs (`placeHill`), its travel step unlocks Travel on
   (`SV.Intro.canTravel`), and Beasts.populate adds nothing in it. Travel: `SV.Travel.hours(o)` is a way's
-  walk time with the current load (`loadMul`), `canTravel()` is false over the carry limit. At fresh water a small Drink button shows when the action button does something else.
+  walk time with the current load (`loadMul`), `canTravel()` is false over the carry limit. Ways have `miles` (Travel.MilesPerHour 2, a bit of
+  noise); `run.miles` / `run.hoursWalked` count them. Getting lost: Travel.go uses the left area's `scouted`
+  with Difficulty StrayChance / LostChance (compass and Navigation lower them). The `hill` object is shown
+  to players as a lookout rock (its art is a rock outcrop). At fresh water a small Drink button shows when the action button does something else.
 - Sound: `SV.Audio` (`src/05_audio.js`): `play(name)`, `playAt(name, x, y)`, ambient loops on channels
   2-5 from `ambience(area, p)` (weather, creek/sea, fire, birds), `music('menu'|'camp'|null)` on channel 1.
   Settings Sound/Music in `survive.settings` (title screen; the camp menu has one button that cycles all on -> no music -> all off). Files come from `python3 tools/audio/build_sounds.py`
@@ -98,7 +101,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

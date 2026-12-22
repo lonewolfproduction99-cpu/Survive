@@ -452,14 +452,15 @@ SV.Panels = {
     const run = SV.run;
     const n = run.remaining;
     // On the harder difficulties distances are harder to judge.
-    const fuzzy = SV.Run.dif('LostChance', 0) > 0;
-    const text = n <= 1 ? 'The road is just beyond the next ridge!' : fuzzy ? 'The road looks ' + n + ' to ' + (n + 1) + ' areas away' : 'The road looks about ' + n + ' areas away';
+    const fuzzy = SV.Run.dif('LostChance', 0) >= 0.3; // Hard and Iron Man
+    const mi = (k) => ' (roughly ' + SV.Travel.milesFor(k) + ' miles)';
+    const text = n <= 1 ? 'The road is just beyond the next ridge!' : fuzzy ? 'The road looks ' + n + ' to ' + (n + 1) + ' areas away' + mi(n + 0.5) : 'The road looks about ' + n + ' areas away' + mi(n);
     run.known = { areaNo: run.areaNo, remaining: n, text };
     if (first) this.xp('navigation', 30);
     this.openLookout();
   },
   openLookout() {
-    const box = this.openPanel('lookout', this.lookoutTree ? 'From the treetop' : 'From the hilltop', 900);
+    const box = this.openPanel('lookout', this.lookoutTree ? 'From the treetop' : 'From the top of the rock', 900);
     let y = box.y;
     const intro = SV.Weather.raining() ? 'Through the rain you can just make out the land around you.' : 'The whole valley spreads out below you.';
     let t = this.ui.text(intro, box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
@@ -470,7 +471,7 @@ SV.Panels = {
       const road = o.kind === 'toward';
       this.ui.rect(box.x, y, box.w, 96, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
       this.ui.text(o.dir + (road ? ' · the road' : ''), box.x + 16, y + 10, 28, road ? SV.C.good : SV.C.text, 'panel', 110);
-      this.ui.text(o.hint + ' · ' + SV.Travel.hours(o) + ' h', box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
+      this.ui.text(o.hint + ' · ' + SV.Travel.wayText(o), box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
       y += 106;
     }
     this.ui.button('lookout:down', 'Climb down', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
@@ -482,7 +483,8 @@ SV.Panels = {
     const scouted = !!this.area.scouted;
     const can = SV.Travel.canTravel();
     let y = box.y;
-    let t = this.ui.text(can ? (scouted ? 'You saw the land from the hill. ' : 'You cannot see far from here: find a hill to get your bearings. ') + 'Fire, shelter and traps stay here.' : '',
+    const walked = SV.run.miles ? ' Walked so far: ' + SV.run.miles + ' miles.' : '';
+    let t = this.ui.text(can ? (scouted ? 'You saw the land from the rock.' : 'You cannot see far from here: without a look from a lookout rock it is easy to get turned around.') + walked : '',
       box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
     if (can) y += t.getHeight() + 10;
     t = this.ui.text(SV.Travel.loadText(), box.x, y, 24, !can ? SV.C.bad : SV.Travel.loadMul() >= 1.05 ? SV.C.accent : SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
@@ -490,7 +492,7 @@ SV.Panels = {
     this.travelOptions.forEach((o, i) => {
       const road = scouted && o.kind === 'toward';
       this.ui.button('travel:' + i, o.dir + (road ? ' · the road' : ''), box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
-        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + SV.Travel.hours(o) + ' h', disabled: !can || !SV.Intro.canTravel(), align: 'left', color: road ? '60;84;60' : null });
+        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + SV.Travel.wayText(o), disabled: !can || !SV.Intro.canTravel(), align: 'left', color: road ? '60;84;60' : null });
       y += 166;
     });
     this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
@@ -520,8 +522,8 @@ SV.Panels = {
     SV.Audio.play(kind === 'rescued' ? 'rescued' : 'death');
     const cause = this.deathCause();
     const lines = kind === 'rescued'
-      ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + '.']
-      : [cause, 'You survived ' + plural(run.day, 'day') + ' and walked through ' + plural(run.areaNo, 'area') + '.'];
+      ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + ', walking ' + (run.miles || 0) + ' miles in ' + (run.hoursWalked || 0) + ' hours.']
+      : [cause, 'You survived ' + plural(run.day, 'day') + ' and walked ' + (run.miles || 0) + ' miles (' + plural(run.areaNo, 'area') + ').'];
     lines.push('Food eaten: ' + run.stats.eaten + ' kcal · Rabbits: ' + run.stats.caught + ' · Items made: ' + run.stats.crafted);
     let y = box.y;
     for (const l of lines) {

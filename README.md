@@ -20,7 +20,7 @@ interface are drawn by code.
   - *Pine Lake*: the mild training map.
   - *Mountain Pass*: snow ground and snowy pines, freezing nights, snow instead of rain (it soaks you
     less, and a bottle fills with snow you must melt at the fire), lots of rock and flint, clean meltwater,
-    more hills to look out from.
+    more lookout rocks.
   - *Swamp*: dark grass, dead trees, a wide murky creek (often bad water), more rain and fog, lots of
     mushrooms, healing herbs and fish, few stones.
   - *Island*: sand and palms, hot (you get thirsty faster), salt sea along one edge (no drinking, good
@@ -34,11 +34,11 @@ interface are drawn by code.
   - *Fisher*: fishing rod, longer bites and more double catches. Anyone can make a rod.
   - *Medic*: 3 bandages, picks 2 herbs at a time, sickness is milder and shorter, heals faster.
     Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
-  - *Scout*: climbs a tall tree for the lookout where there is no hill, walks between areas faster, and the
+  - *Scout*: climbs a tall tree for the lookout where there is no lookout rock, walks between areas faster, and the
     compass stops wrong turns on Hard and Iron Man.
 - **Intro:** the first New run offers a guided intro (or Skip): walk, gather sticks, a stone and grass,
   pick and eat berries, drink at the creek, open the camp, build and light a fire, craft a spear, throw it
-  at a rabbit and fetch it back, climb a hill to see which way the road lies, pick up logs until the bag
+  at a rabbit and fetch it back, climb a big rock to see which way the road lies, pick up logs until the bag
   is too heavy to travel and drop one, then travel on towards the road. At the new camp night falls and a
   bear comes out of the trees; you cannot outrun it.
   "Play the intro again" is on the title screen. The intro is never saved.
@@ -113,14 +113,20 @@ interface are drawn by code.
 - **Carry weight** and **travel** between areas; one path in each choice leads towards the road. The heavier
   the bag, the longer every walk takes (x 1 + 0.6 x load², so a full bag adds 60%); over the carry limit
   you cannot travel at all (Balance `TravelLoadSlow`, `CarryTravelMax`).
-- **Getting lost:** you do not know where you are. The paths only say what you can see ("Along a
-  stream", "The ground falls away"); some areas have a hill. Climb it in clear weather (not in fog or
-  the dark, and it costs energy and time) to see the whole valley: which way the road is and roughly how
-  many areas away. From Navigation 5 you also get a hunch about which path is right. On Hard and Iron
-  Man, side paths can lead you astray (an extra area), and the hilltop estimate is vaguer.
+- **Getting lost:** the way out is long (10 areas on Pine Lake, 12 elsewhere, +3 on Hard and Iron Man) and
+  you do not know where you are. The paths only say what you can see ("Along a stream", "The ground falls
+  away"); some areas have a big lookout rock. Climb it in clear weather (not in fog or the dark, and it
+  costs energy and time) to see the whole valley: which way the road is and roughly how many areas (and
+  miles) away. That view is only good for the area you climbed in: leave an area without one and even the
+  right way may bring you no closer (StrayChance: Normal 25%, Hard 40%), and a detour can turn you around,
+  adding an area (LostChance 20% / 35%, halved after a look from a rock). A compass halves both, and
+  Navigation lowers them; from Navigation 5 you get a hunch about which path is right. On Hard and Iron Man
+  the rock's estimate is vaguer.
+- **Miles:** every way shows its distance and walk time ("7 mi · 3.5 h"; the time grows with the bag's
+  weight, the miles do not). The run counts miles and hours walked (Travel on panel, end of the run).
 - **Difficulty:** Normal is meant to be fair but tough. Hard and Iron Man share the same harshest
   numbers: faster hunger and thirst, 5°C colder, fewer animals that notice you sooner, slower regrowth,
-  more bad weather, a narrower cooking window, more sickness, a longer way to the road, fewer hills and
+  more bad weather, a narrower cooking window, more sickness, a longer way to the road, fewer lookout rocks and
   more getting lost. They differ only in saving.
 - **Saving:** Normal saves on entering camp; Hard only when you sleep; Iron Man saves by itself and
   deletes the run when you die.
@@ -139,7 +145,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

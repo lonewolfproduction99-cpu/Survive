@@ -210,7 +210,7 @@ SV.Area = class {
       else if (o.t === 'rock' && hasPick) label = 'Mine';
       else if (o.t === 'herb') label = 'Pick herbs';
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
-      else if (o.t === 'hill') label = 'Climb the hill';
+      else if (o.t === 'hill') label = 'Climb the rock';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
       // A carcass comes before whatever bush or stick lies next to it.
       if (label) consider({ kind: 'obj', obj: o, label }, d - reach - (o.t === 'carcass' ? 30 : 0));
