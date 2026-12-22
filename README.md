@@ -143,6 +143,12 @@ interface are drawn by code.
   guide), plus an unsigned note. Once per in-game day, not at night, not in the intro (data `CarePackage`).
   Away from a real platform the reward comes at once with no ad, marked TEST (`Platform.TestRewardedAds`).
   A build without ads: `Platform.RewardedAds: false` or `python3 tools/build_project.py --no-ads`.
+- **Web platforms (Playgama Bridge):** the game waits for Bridge and, on a real platform, for the saved data
+  (run, settings, best runs: one Bridge storage read) before the menu shows; saves go back to Bridge storage in
+  batches (never to the browser's own storage there). Interstitial ads are asked for at natural pauses (walking to
+  a new area, the end of a run, back to the menu; never in the intro); Bridge decides how often they show. The
+  game pauses and goes quiet while an ad is open, the platform pauses it, or the page is hidden. Local play uses
+  the browser's storage. `Platform.Interstitials: false` (or `--no-ads`) turns the interstitials off.
 - **Saving:** Normal saves on entering camp; Hard only when you sleep; Iron Man saves by itself and
   deletes the run when you die.
 
@@ -169,7 +175,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

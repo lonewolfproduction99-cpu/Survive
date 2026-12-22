@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertyName = {};
 gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertyName.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertyName.userFunc0x138bbf8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertyName.userFunc0x10f69d0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const propertyIndex = eventsFunctionContext.getArgument("PropertyIndex");
 
@@ -24,7 +24,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertyName.eventsList0 = functio
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertyName.userFunc0x138bbf8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertyName.userFunc0x10f69d0(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -228,7 +228,7 @@ def scene_events(cls, intro):
              link("Systems"),
              js_event("// Start the scene once every system above is defined.\n"
                       "const SV = gdjs.Survive;\n"
-                      "runtimeScene.__sv = new SV.%s(runtimeScene);\n" % cls)]},
+                      "runtimeScene.__sv = new SV.Boot(runtimeScene, '%s');\n" % cls)]},
         comment("Every frame: the game update, then your own events (external events \"MyEvents\")."),
         js_event("const g = runtimeScene.__sv;\nif (g) g.update();\n"),
         link("MyEvents"),
@@ -318,6 +318,7 @@ if __name__ == "__main__":
     # A build without ads (no care package button): python3 tools/build_project.py --no-ads
     if "--no-ads" in sys.argv:
         GAME_DATA.setdefault("Platform", {})["RewardedAds"] = False
+        GAME_DATA["Platform"]["Interstitials"] = False
     if sync.edited_since_build() and "--force" not in sys.argv:
         print("game/Survive.json was changed in GDevelop since the last build.\n"
               "Run  python3 tools/sync_from_gdevelop.py  first to keep those changes,\n"

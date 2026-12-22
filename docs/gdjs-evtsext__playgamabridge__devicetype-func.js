@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__DeviceType = {};
 gdjs.evtsExt__PlaygamaBridge__DeviceType.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__DeviceType.userFunc0x1407ef0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__DeviceType.userFunc0x1448860 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.device.type;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__DeviceType.eventsList0 = function(runtimeScene, ev
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__DeviceType.userFunc0x1407ef0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__DeviceType.userFunc0x1448860(runtimeScene, eventsFunctionContext);
 
 }
 

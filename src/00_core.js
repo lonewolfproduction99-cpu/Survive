@@ -67,7 +67,11 @@ SV.util = {
 
 // ----- Saved data (browser storage) -----
 SV.Store = {
+  // On a real platform the keys live in Bridge storage (SV.Platform.cache, read once at start, written in
+  // batches); in local play, in the browser's localStorage.
   get(key) {
+    const P = SV.Platform;
+    if (P && P.cache) return Object.prototype.hasOwnProperty.call(P.cache, key) ? P.cache[key] : null;
     try {
       return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
     } catch (e) {
@@ -75,6 +79,14 @@ SV.Store = {
     }
   },
   set(key, value) {
+    const P = SV.Platform;
+    if (P && P.cache) {
+      if (P.cache[key] === value) return;
+      P.cache[key] = value;
+      P.dirty[key] = true;
+      P.scheduleFlush();
+      return;
+    }
     try {
       localStorage.setItem(key, value);
     } catch (e) {
@@ -82,12 +94,55 @@ SV.Store = {
     }
   },
   remove(key) {
+    const P = SV.Platform;
+    if (P && P.cache) {
+      if (!(key in P.cache)) return;
+      delete P.cache[key];
+      P.dirty[key] = true;
+      P.scheduleFlush();
+      return;
+    }
     try {
       localStorage.removeItem(key);
     } catch (e) {
       // ignore
     }
   },
+};
+
+// ----- Boot: each scene starts once the platform is ready (Bridge up, the save loaded) -----
+SV.Boot = class {
+  constructor(scene, cls) {
+    this.scene = scene;
+    this.cls = cls;
+    this.game = null;
+    this.label = null;
+  }
+  update() {
+    if (this.game) {
+      this.game.update();
+      return;
+    }
+    if (!SV.Platform.ready()) {
+      if (!this.label && Date.now() - SV.Platform.t0 > 300) {
+        try {
+          const g = this.scene.getGame();
+          this.label = this.scene.createObject('UiText');
+          this.label.setLayer('UI');
+          this.label.setText('Loading...');
+          this.label.setCharacterSize(36);
+          this.label.setPosition(g.getGameResolutionWidth() / 2 - 80, g.getGameResolutionHeight() / 2);
+        } catch (e) {
+          this.label = null;
+        }
+      }
+      return;
+    }
+    if (this.label) this.label.deleteFromScene();
+    this.game = new SV[this.cls](this.scene);
+    SV.Platform.tick(this.scene);
+    SV.Platform.gameReady();
+  }
 };
 
 // ----- Viewport: always 1280 tall, width follows the phone (portrait, 560-860 wide) -----

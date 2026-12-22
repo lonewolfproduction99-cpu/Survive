@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsAddToFavoritesSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsAddToFavoritesSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsAddToFavoritesSupported.userFunc0x17d9740 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsAddToFavoritesSupported.userFunc0x1615f18 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.social.isAddToFavoritesSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsAddToFavoritesSupported.eventsList0 = function(r
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsAddToFavoritesSupported.userFunc0x17d9740(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsAddToFavoritesSupported.userFunc0x1615f18(runtimeScene, eventsFunctionContext);
 
 }
 

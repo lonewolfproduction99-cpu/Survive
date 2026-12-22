@@ -15,6 +15,10 @@ module.exports = async (t) => {
       if (!o) throw new Error('no ' + type);
       p.x = o.x + dx;
       p.y = o.y + dy;
+      // Loose sticks, stones and grass nearby would take the action button (not what this test is about).
+      for (const q of a.objs.slice()) {
+        if (['stick', 'stone', 'grass', 'item', 'mushroom'].includes(q.t) && Math.hypot(q.x - p.x, q.y - p.y) < 160) SV.game.removeObj(q);
+      }
     }, [type, dx || 0, dy || 40]);
     await sleep(300);
     return (await state()).target;

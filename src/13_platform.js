@@ -8,64 +8,160 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 //   - sends the run's score to the platform's leaderboard (src/14_board.js).
 // Anywhere else (your computer, GDevelop's preview, the play-test link) Bridge is missing or runs its local "mock"
 // platform: with Platform.TestRewardedAds the reward comes at once with no ad (marked TEST), so it can be tried.
-// Saves stay in the browser's storage for now.
+// Saves go to the platform's storage (Bridge storage) on a real platform, browser storage elsewhere (SV.Store).
 // Settings: global variable Platform (data/game_data.json).
 SV.Platform = SV.Platform || {
-  hooked: false,
+  state: 'start', // start -> waiting (for Bridge) -> loading (the saved data) -> ready
+  t0: 0,
+  bridge: null, // the Bridge SDK on a real platform; null in local play (browser storage)
+  cache: null, // platform storage, key -> string (null: browser storage is used)
+  dirty: {},
+  flushTimer: null,
+  readySent: false,
   paused: false, // the platform paused the game
   adOpen: false, // an ad is on screen
   audioOff: false, // the platform turned the sound off
   hidden: false, // the page is in the background
   pending: null, // the rewarded ad being shown
+  interstitials: 0, // how many were asked for (tests)
 
   data() {
     return (SV.data && SV.data.platform) || {};
   },
-  // Bridge once it has started (null before, or without the extension).
-  bridge() {
-    const b = typeof window !== 'undefined' ? window.bridge : null;
-    return b && b.isInitialized ? b : null;
+  extensionPresent() {
+    return typeof window !== 'undefined' && (!!window.bridgeOptions || !!gdjs._playgamaBridgeExtension);
   },
-  // A real platform (not Bridge's local mock).
+  // The real platform's Bridge once connected (null in local play and on Bridge's local "mock").
   real() {
-    const b = this.bridge();
-    return b && b.platform && b.platform.id && b.platform.id !== 'mock' ? b : null;
+    return this.bridge;
   },
-  // Every frame from both scenes: hook the platform's events once Bridge is up.
-  tick(scene) {
-    this.scene = scene;
-    if (!this.watching && typeof document !== 'undefined') {
-      this.watching = true;
-      document.addEventListener('visibilitychange', () => this.set('hidden', document.visibilityState === 'hidden'));
+  // Called by SV.Boot every frame until it says yes: waits for Bridge, then (on a real platform) for the saved
+  // data, so the menu never shows before the player's save is loaded.
+  ready() {
+    if (this.state === 'ready') return true;
+    if (this.state === 'start') {
+      this.state = 'waiting';
+      this.t0 = Date.now();
+      this.watchPage();
+      if (this.data().Bridge === false || (!this.extensionPresent() && !window.SV_TEST_BRIDGE)) return this.finish();
     }
-    const b = this.bridge();
-    if (!b || this.hooked) return;
-    this.hooked = true;
-    try {
-      b.platform.sendMessage('game_ready');
-    } catch (e) {
-      // ignore
+    if (this.state !== 'waiting') return false;
+    // SV_TEST_BRIDGE: a stand-in platform for the bridge play-test.
+    const b = typeof window !== 'undefined' ? window.SV_TEST_BRIDGE || window.bridge : null;
+    if (b && b.isInitialized) {
+      if (!b.platform || !b.platform.id || b.platform.id === 'mock') return this.finish();
+      this.state = 'loading';
+      this.connect(b);
+      return false;
     }
-    if (!this.real()) return;
+    if (Date.now() - this.t0 > (this.data().BridgeTimeout || 8) * 1000) {
+      console.warn('Into the Thicket: Playgama Bridge did not start; playing with browser storage');
+      return this.finish();
+    }
+    return false;
+  },
+  finish() {
+    this.state = 'ready';
+    return true;
+  },
+  connect(b) {
+    this.bridge = b;
     this.audioOff = b.platform.isAudioEnabled === false;
     try {
       b.platform.on('pause_state_changed', (p) => this.set('paused', !!p));
       b.platform.on('audio_state_changed', (on) => this.set('audioOff', !on));
-      const ad = (s) => {
-        if (s === 'opened') this.set('adOpen', true);
-        else if (s === 'closed' || s === 'failed') this.set('adOpen', false);
+      const ad = (st) => {
+        if (st === 'opened') this.set('adOpen', true);
+        else if (st === 'closed' || st === 'failed') this.set('adOpen', false);
       };
+      if (b.advertisement.interstitialState === 'opened') this.adOpen = true;
       b.advertisement.on('interstitial_state_changed', ad);
-      b.advertisement.on('rewarded_state_changed', (s) => {
-        ad(s);
-        this.onRewardedState(s);
+      b.advertisement.on('rewarded_state_changed', (st) => {
+        ad(st);
+        this.onRewardedState(st);
       });
     } catch (e) {
-      console.warn('Survive: Bridge events', e);
+      console.warn('Into the Thicket: Bridge events', e);
     }
-    this.apply();
+    const done = () => this.finish();
+    this.loadStored().then(done).catch((e) => {
+      console.warn('Into the Thicket: platform storage unavailable', e);
+      this.cache = this.cache || {};
+      done();
+    });
+  },
+  // Every key the game keeps, read in one call.
+  keys() {
+    return [SV.SAVE_KEY, SV.Audio.KEY, SV.Board.KEY];
+  },
+  loadStored() {
+    const keys = this.keys();
+    return this.bridge.storage.get(keys).then((vals) => {
+      this.cache = {};
+      keys.forEach((k, i) => {
+        const v = vals ? vals[i] : null;
+        if (v !== null && v !== undefined && v !== '') this.cache[k] = typeof v === 'string' ? v : JSON.stringify(v);
+      });
+    });
+  },
+  // Writes are gathered for a moment and sent together (Bridge asks for few writes, all changed keys at once).
+  scheduleFlush() {
+    if (this.flushTimer) return;
+    this.flushTimer = setTimeout(() => this.flush(), (this.data().SaveDelay || 1.5) * 1000);
+  },
+  flush() {
+    clearTimeout(this.flushTimer);
+    this.flushTimer = null;
+    const keys = Object.keys(this.dirty);
+    if (!keys.length || !this.bridge || !this.cache) return;
+    this.dirty = {};
+    const del = keys.filter((k) => this.cache[k] === undefined);
+    const put = keys.filter((k) => this.cache[k] !== undefined);
+    const retry = (e) => {
+      console.warn('Into the Thicket: platform save failed, trying again', e);
+      for (const k of keys) this.dirty[k] = true;
+      this.scheduleFlush();
+    };
+    try {
+      if (put.length) this.bridge.storage.set(put, put.map((k) => this.cache[k])).catch(retry);
+      if (del.length) this.bridge.storage.delete(del).catch(retry);
+    } catch (e) {
+      retry(e);
+    }
+  },
+  watchPage() {
+    if (typeof document === 'undefined' || this.pageWatched) return;
+    this.pageWatched = true;
+    document.addEventListener('visibilitychange', () => {
+      this.set('hidden', document.visibilityState === 'hidden');
+      if (this.hidden) this.flush(); // the player may be leaving: save now
+    });
+    window.addEventListener('pagehide', () => this.flush());
+  },
+  // Every frame from both scenes.
+  tick(scene) {
+    if (this.scene !== scene) {
+      this.scene = scene;
+      this.apply();
+    }
+  },
+  // The first screen is drawn and can be played: the platform hides its loading screen.
+  // Bridge keeps its own loading overlay over the game until then (also on its local "mock" platform).
+  gameReady() {
+    if (this.readySent) return;
+    this.readySent = true;
+    const w = typeof window !== 'undefined' ? window.bridge : null;
+    for (const b of new Set([this.bridge, w && w.isInitialized ? w : null])) {
+      if (!b) continue;
+      try {
+        b.platform.sendMessage('game_ready');
+      } catch (e) {
+        // ignore
+      }
+    }
   },
   set(flag, value) {
+    if (this[flag] === value) return;
     this[flag] = value;
     this.apply();
   },
@@ -75,9 +171,24 @@ SV.Platform = SV.Platform || {
   },
   apply() {
     try {
-      if (this.scene) gdjs.evtTools.sound.setGlobalVolume(this.scene, this.audioOff || this.adOpen || this.hidden ? 0 : 100);
+      if (this.scene) gdjs.evtTools.sound.setGlobalVolume(this.scene, this.audioOff || this.halted() ? 0 : 100);
     } catch (e) {
       // ignore
+    }
+  },
+
+  // ---- interstitial ads: asked for at natural pauses (a new area, the end of a run, back to the menu).
+  // Bridge decides whether one shows (the first is held back, then at most one a minute or the platform's
+  // own rule); never in the intro.
+  interstitial(placement) {
+    if (this.data().Interstitials === false || (SV.run && SV.run.tutorial)) return;
+    this.interstitials++;
+    const b = this.bridge;
+    if (!b || !b.advertisement || !b.advertisement.isInterstitialSupported) return;
+    try {
+      b.advertisement.showInterstitial(placement);
+    } catch (e) {
+      // no ad: the game goes on
     }
   },
 

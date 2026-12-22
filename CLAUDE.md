@@ -101,7 +101,12 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Web platforms: `SV.Platform` (`src/13_platform.js`) over Playgama Bridge. build_project bundles the extension
   from `tools/vendor/playgama-bridge/` (MIT) and fills its config's `leaderboards` (and `saas` when
   `Platform.SaasToken` is set); `tools/export.sh` writes `playgama-bridge-config.json` (tools/publish/bridge_config.py).
-  `tick(scene)` from both scenes: game_ready, pause/mute (`halted()` stops Area.update). Rewarded:
+  Scenes start through `SV.Boot` (build_project scene code): it waits for `SV.Platform.ready()` (Bridge up; on a
+  real platform `loadStored()` reads `keys()` in one storage.get into `cache`), then creates Menu/Area and sends
+  game_ready (also to Bridge's mock: its loading overlay covers the canvas until then). `SV.Store` uses `cache` +
+  batched `flush()` on a platform, localStorage otherwise. `interstitial(placement)` at new_area (travel),
+  game_over (openEnd) and menu (quit); none in the intro; Bridge does the timing, no timers of ours.
+  `tick(scene)` from both scenes; pause/mute (`halted()` stops Area.update). Rewarded:
   `rewardedMode()` platform / test (local, Bridge's `mock`) / none; `rewarded(placement, onReward, onEnd)`.
   Leaderboard: `boardType()`, `submit(score)`, `entries(done)`, `showNative()`. Playgama itself has no leaderboard:
   it needs a SaaS leaderboard made in the developer console (owner's decision; do not create it unasked).
@@ -109,7 +114,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   end panel, local top list `survive.board`, menu screen `board`.
 - Care package: `SV.Care` mixin (`src/10_care.js`): camp item `camp:care`, `dropCare()` makes an object
   `t: 'crate'` (`got`, `rare`, `note`, `fall` seconds; the parachute is drawn by `View.drawCrates`), action
-  'Open the crate' -> panel `care`. `run.careDay/careCount`. Art `crate_closed` = Ninja Adventure's chest. Test: `care`.
+  'Open the crate' -> panel `care`. `run.careDay/careCount`. Art `crate_closed` = Ninja Adventure's chest. Test: `care`. Fake platform: scenario `bridge` (play.js sets `window.SV_TEST_BRIDGE`, calls in `window.__fb`).
 - Store art: scenario `store` (not a test; run with `DSF=2.6667`) -> `art/store/screenshots` (+ `clean/` without the UI
   layer); `tools/publish/make_covers.py` -> `art/store/cover_*.png` (TITLE/TAGLINE constants). `play.js` reads `DSF`.
 - `data/game_data.json` keeps one row per line: after changing it from a script, run `python3 tools/fmt_data.py`.
@@ -118,7 +123,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

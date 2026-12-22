@@ -25,7 +25,7 @@ gdjs.AreaCode.GDForest_9595sandObjects1= [];
 gdjs.AreaCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.AreaCode.userFunc0x11da568 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1661970 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -96,7 +96,11 @@ SV.util = {
 
 // ----- Saved data (browser storage) -----
 SV.Store = {
+  // On a real platform the keys live in Bridge storage (SV.Platform.cache, read once at start, written in
+  // batches); in local play, in the browser's localStorage.
   get(key) {
+    const P = SV.Platform;
+    if (P && P.cache) return Object.prototype.hasOwnProperty.call(P.cache, key) ? P.cache[key] : null;
     try {
       return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
     } catch (e) {
@@ -104,6 +108,14 @@ SV.Store = {
     }
   },
   set(key, value) {
+    const P = SV.Platform;
+    if (P && P.cache) {
+      if (P.cache[key] === value) return;
+      P.cache[key] = value;
+      P.dirty[key] = true;
+      P.scheduleFlush();
+      return;
+    }
     try {
       localStorage.setItem(key, value);
     } catch (e) {
@@ -111,12 +123,55 @@ SV.Store = {
     }
   },
   remove(key) {
+    const P = SV.Platform;
+    if (P && P.cache) {
+      if (!(key in P.cache)) return;
+      delete P.cache[key];
+      P.dirty[key] = true;
+      P.scheduleFlush();
+      return;
+    }
     try {
       localStorage.removeItem(key);
     } catch (e) {
       // ignore
     }
   },
+};
+
+// ----- Boot: each scene starts once the platform is ready (Bridge up, the save loaded) -----
+SV.Boot = class {
+  constructor(scene, cls) {
+    this.scene = scene;
+    this.cls = cls;
+    this.game = null;
+    this.label = null;
+  }
+  update() {
+    if (this.game) {
+      this.game.update();
+      return;
+    }
+    if (!SV.Platform.ready()) {
+      if (!this.label && Date.now() - SV.Platform.t0 > 300) {
+        try {
+          const g = this.scene.getGame();
+          this.label = this.scene.createObject('UiText');
+          this.label.setLayer('UI');
+          this.label.setText('Loading...');
+          this.label.setCharacterSize(36);
+          this.label.setPosition(g.getGameResolutionWidth() / 2 - 80, g.getGameResolutionHeight() / 2);
+        } catch (e) {
+          this.label = null;
+        }
+      }
+      return;
+    }
+    if (this.label) this.label.deleteFromScene();
+    this.game = new SV[this.cls](this.scene);
+    SV.Platform.tick(this.scene);
+    SV.Platform.gameReady();
+  }
 };
 
 // ----- Viewport: always 1280 tall, width follows the phone (portrait, 560-860 wide) -----
@@ -223,7 +278,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0x1574e38 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1661118 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -398,7 +453,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0x14c5810 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a62db8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -631,7 +686,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1215710 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x16612d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -893,7 +948,7 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0x199dc90 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x157c308 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1247,7 +1302,7 @@ SV.Beasts = {
 };
 
 };
-gdjs.AreaCode.userFunc0x14609e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x157dc88 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1555,7 +1610,7 @@ SV.Deer = {
 };
 
 };
-gdjs.AreaCode.userFunc0x11e7eb8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xf731c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1702,7 +1757,7 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0x14c51f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b5c988 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1860,7 +1915,7 @@ SV.Weather = {
 };
 
 };
-gdjs.AreaCode.userFunc0x11dafe8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1398ae0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: sound (effects, ambient loops, music) and the sound settings =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2035,7 +2090,7 @@ SV.Audio = {
 };
 
 };
-gdjs.AreaCode.userFunc0x11db278 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b64600 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2222,7 +2277,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x11daad8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b5c7c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2567,7 +2622,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x1337268 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x14df158 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2718,7 +2773,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0x148ec80 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b5c5f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3397,7 +3452,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x1678b68 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x13c6df0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3602,7 +3657,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x19a0fd8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1393f40 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the care package (watch a rewarded ad: a mystery crate drops in by parachute) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3730,7 +3785,7 @@ SV.Care = {
 };
 
 };
-gdjs.AreaCode.userFunc0x14607f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a63038 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3995,7 +4050,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1215498 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x10ea168 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4206,7 +4261,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1460de8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x157b9f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4467,7 +4522,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1460f70 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x11688b0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4592,6 +4647,7 @@ SV.Panels = {
     const s = SV.Run.difficulty().Save;
     if (s !== 'sleep') SV.Run.save();
     this.leaving = true;
+    SV.Platform.interstitial('menu');
     this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
   },
   buildFire() {
@@ -4979,6 +5035,7 @@ SV.Panels = {
     else if (!SV.run.over && SV.Run.difficulty().Save !== 'sleep') SV.Run.save();
     if (SV.run.over === 'rescued') SV.Run.clear();
     this.leaving = true;
+    if (!SV.run.over) SV.Platform.interstitial('new_area'); // the walk to the next camp
     this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
   },
   // ---------- the end ----------
@@ -4987,6 +5044,7 @@ SV.Panels = {
       SV.Intro.openEnd(this);
       return;
     }
+    SV.Platform.interstitial('game_over');
     const run = SV.run;
     const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
     const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);
@@ -5042,7 +5100,7 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1214e78 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b5cf60 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -5805,7 +5863,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing, SV.Care);
 
 };
-gdjs.AreaCode.userFunc0x1460ad8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b5d060 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the intro (a guided first run that ends with a bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6331,7 +6389,7 @@ SV.Intro = {
 };
 
 };
-gdjs.AreaCode.userFunc0x198fba0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x16615c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: web platforms (Playgama Bridge): rewarded ads, the leaderboard =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6343,64 +6401,160 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 //   - sends the run's score to the platform's leaderboard (src/14_board.js).
 // Anywhere else (your computer, GDevelop's preview, the play-test link) Bridge is missing or runs its local "mock"
 // platform: with Platform.TestRewardedAds the reward comes at once with no ad (marked TEST), so it can be tried.
-// Saves stay in the browser's storage for now.
+// Saves go to the platform's storage (Bridge storage) on a real platform, browser storage elsewhere (SV.Store).
 // Settings: global variable Platform (data/game_data.json).
 SV.Platform = SV.Platform || {
-  hooked: false,
+  state: 'start', // start -> waiting (for Bridge) -> loading (the saved data) -> ready
+  t0: 0,
+  bridge: null, // the Bridge SDK on a real platform; null in local play (browser storage)
+  cache: null, // platform storage, key -> string (null: browser storage is used)
+  dirty: {},
+  flushTimer: null,
+  readySent: false,
   paused: false, // the platform paused the game
   adOpen: false, // an ad is on screen
   audioOff: false, // the platform turned the sound off
   hidden: false, // the page is in the background
   pending: null, // the rewarded ad being shown
+  interstitials: 0, // how many were asked for (tests)
 
   data() {
     return (SV.data && SV.data.platform) || {};
   },
-  // Bridge once it has started (null before, or without the extension).
-  bridge() {
-    const b = typeof window !== 'undefined' ? window.bridge : null;
-    return b && b.isInitialized ? b : null;
+  extensionPresent() {
+    return typeof window !== 'undefined' && (!!window.bridgeOptions || !!gdjs._playgamaBridgeExtension);
   },
-  // A real platform (not Bridge's local mock).
+  // The real platform's Bridge once connected (null in local play and on Bridge's local "mock").
   real() {
-    const b = this.bridge();
-    return b && b.platform && b.platform.id && b.platform.id !== 'mock' ? b : null;
+    return this.bridge;
   },
-  // Every frame from both scenes: hook the platform's events once Bridge is up.
-  tick(scene) {
-    this.scene = scene;
-    if (!this.watching && typeof document !== 'undefined') {
-      this.watching = true;
-      document.addEventListener('visibilitychange', () => this.set('hidden', document.visibilityState === 'hidden'));
+  // Called by SV.Boot every frame until it says yes: waits for Bridge, then (on a real platform) for the saved
+  // data, so the menu never shows before the player's save is loaded.
+  ready() {
+    if (this.state === 'ready') return true;
+    if (this.state === 'start') {
+      this.state = 'waiting';
+      this.t0 = Date.now();
+      this.watchPage();
+      if (this.data().Bridge === false || (!this.extensionPresent() && !window.SV_TEST_BRIDGE)) return this.finish();
     }
-    const b = this.bridge();
-    if (!b || this.hooked) return;
-    this.hooked = true;
-    try {
-      b.platform.sendMessage('game_ready');
-    } catch (e) {
-      // ignore
+    if (this.state !== 'waiting') return false;
+    // SV_TEST_BRIDGE: a stand-in platform for the bridge play-test.
+    const b = typeof window !== 'undefined' ? window.SV_TEST_BRIDGE || window.bridge : null;
+    if (b && b.isInitialized) {
+      if (!b.platform || !b.platform.id || b.platform.id === 'mock') return this.finish();
+      this.state = 'loading';
+      this.connect(b);
+      return false;
     }
-    if (!this.real()) return;
+    if (Date.now() - this.t0 > (this.data().BridgeTimeout || 8) * 1000) {
+      console.warn('Into the Thicket: Playgama Bridge did not start; playing with browser storage');
+      return this.finish();
+    }
+    return false;
+  },
+  finish() {
+    this.state = 'ready';
+    return true;
+  },
+  connect(b) {
+    this.bridge = b;
     this.audioOff = b.platform.isAudioEnabled === false;
     try {
       b.platform.on('pause_state_changed', (p) => this.set('paused', !!p));
       b.platform.on('audio_state_changed', (on) => this.set('audioOff', !on));
-      const ad = (s) => {
-        if (s === 'opened') this.set('adOpen', true);
-        else if (s === 'closed' || s === 'failed') this.set('adOpen', false);
+      const ad = (st) => {
+        if (st === 'opened') this.set('adOpen', true);
+        else if (st === 'closed' || st === 'failed') this.set('adOpen', false);
       };
+      if (b.advertisement.interstitialState === 'opened') this.adOpen = true;
       b.advertisement.on('interstitial_state_changed', ad);
-      b.advertisement.on('rewarded_state_changed', (s) => {
-        ad(s);
-        this.onRewardedState(s);
+      b.advertisement.on('rewarded_state_changed', (st) => {
+        ad(st);
+        this.onRewardedState(st);
       });
     } catch (e) {
-      console.warn('Survive: Bridge events', e);
+      console.warn('Into the Thicket: Bridge events', e);
     }
-    this.apply();
+    const done = () => this.finish();
+    this.loadStored().then(done).catch((e) => {
+      console.warn('Into the Thicket: platform storage unavailable', e);
+      this.cache = this.cache || {};
+      done();
+    });
+  },
+  // Every key the game keeps, read in one call.
+  keys() {
+    return [SV.SAVE_KEY, SV.Audio.KEY, SV.Board.KEY];
+  },
+  loadStored() {
+    const keys = this.keys();
+    return this.bridge.storage.get(keys).then((vals) => {
+      this.cache = {};
+      keys.forEach((k, i) => {
+        const v = vals ? vals[i] : null;
+        if (v !== null && v !== undefined && v !== '') this.cache[k] = typeof v === 'string' ? v : JSON.stringify(v);
+      });
+    });
+  },
+  // Writes are gathered for a moment and sent together (Bridge asks for few writes, all changed keys at once).
+  scheduleFlush() {
+    if (this.flushTimer) return;
+    this.flushTimer = setTimeout(() => this.flush(), (this.data().SaveDelay || 1.5) * 1000);
+  },
+  flush() {
+    clearTimeout(this.flushTimer);
+    this.flushTimer = null;
+    const keys = Object.keys(this.dirty);
+    if (!keys.length || !this.bridge || !this.cache) return;
+    this.dirty = {};
+    const del = keys.filter((k) => this.cache[k] === undefined);
+    const put = keys.filter((k) => this.cache[k] !== undefined);
+    const retry = (e) => {
+      console.warn('Into the Thicket: platform save failed, trying again', e);
+      for (const k of keys) this.dirty[k] = true;
+      this.scheduleFlush();
+    };
+    try {
+      if (put.length) this.bridge.storage.set(put, put.map((k) => this.cache[k])).catch(retry);
+      if (del.length) this.bridge.storage.delete(del).catch(retry);
+    } catch (e) {
+      retry(e);
+    }
+  },
+  watchPage() {
+    if (typeof document === 'undefined' || this.pageWatched) return;
+    this.pageWatched = true;
+    document.addEventListener('visibilitychange', () => {
+      this.set('hidden', document.visibilityState === 'hidden');
+      if (this.hidden) this.flush(); // the player may be leaving: save now
+    });
+    window.addEventListener('pagehide', () => this.flush());
+  },
+  // Every frame from both scenes.
+  tick(scene) {
+    if (this.scene !== scene) {
+      this.scene = scene;
+      this.apply();
+    }
+  },
+  // The first screen is drawn and can be played: the platform hides its loading screen.
+  // Bridge keeps its own loading overlay over the game until then (also on its local "mock" platform).
+  gameReady() {
+    if (this.readySent) return;
+    this.readySent = true;
+    const w = typeof window !== 'undefined' ? window.bridge : null;
+    for (const b of new Set([this.bridge, w && w.isInitialized ? w : null])) {
+      if (!b) continue;
+      try {
+        b.platform.sendMessage('game_ready');
+      } catch (e) {
+        // ignore
+      }
+    }
   },
   set(flag, value) {
+    if (this[flag] === value) return;
     this[flag] = value;
     this.apply();
   },
@@ -6410,9 +6564,24 @@ SV.Platform = SV.Platform || {
   },
   apply() {
     try {
-      if (this.scene) gdjs.evtTools.sound.setGlobalVolume(this.scene, this.audioOff || this.adOpen || this.hidden ? 0 : 100);
+      if (this.scene) gdjs.evtTools.sound.setGlobalVolume(this.scene, this.audioOff || this.halted() ? 0 : 100);
     } catch (e) {
       // ignore
+    }
+  },
+
+  // ---- interstitial ads: asked for at natural pauses (a new area, the end of a run, back to the menu).
+  // Bridge decides whether one shows (the first is held back, then at most one a minute or the platform's
+  // own rule); never in the intro.
+  interstitial(placement) {
+    if (this.data().Interstitials === false || (SV.run && SV.run.tutorial)) return;
+    this.interstitials++;
+    const b = this.bridge;
+    if (!b || !b.advertisement || !b.advertisement.isInterstitialSupported) return;
+    try {
+      b.advertisement.showInterstitial(placement);
+    } catch (e) {
+      // no ad: the game goes on
     }
   },
 
@@ -6501,7 +6670,7 @@ SV.Platform = SV.Platform || {
 };
 
 };
-gdjs.AreaCode.userFunc0x14c55a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xf72ff0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: run scores and the "Best runs" board =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6563,11 +6732,11 @@ SV.Board = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1215698 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1661868 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
-runtimeScene.__sv = new SV.Area(runtimeScene);
+runtimeScene.__sv = new SV.Boot(runtimeScene, 'Area');
 
 };
 gdjs.AreaCode.eventsList0 = function(runtimeScene) {
@@ -6575,7 +6744,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0x11da568(runtimeScene);
+gdjs.AreaCode.userFunc0x1661970(runtimeScene);
 
 }
 
@@ -6583,7 +6752,7 @@ gdjs.AreaCode.userFunc0x11da568(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1574e38(runtimeScene);
+gdjs.AreaCode.userFunc0x1661118(runtimeScene);
 
 }
 
@@ -6591,7 +6760,7 @@ gdjs.AreaCode.userFunc0x1574e38(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x14c5810(runtimeScene);
+gdjs.AreaCode.userFunc0x1a62db8(runtimeScene);
 
 }
 
@@ -6599,7 +6768,7 @@ gdjs.AreaCode.userFunc0x14c5810(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1215710(runtimeScene);
+gdjs.AreaCode.userFunc0x16612d0(runtimeScene);
 
 }
 
@@ -6607,7 +6776,7 @@ gdjs.AreaCode.userFunc0x1215710(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x199dc90(runtimeScene);
+gdjs.AreaCode.userFunc0x157c308(runtimeScene);
 
 }
 
@@ -6615,7 +6784,7 @@ gdjs.AreaCode.userFunc0x199dc90(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x14609e0(runtimeScene);
+gdjs.AreaCode.userFunc0x157dc88(runtimeScene);
 
 }
 
@@ -6623,7 +6792,7 @@ gdjs.AreaCode.userFunc0x14609e0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11e7eb8(runtimeScene);
+gdjs.AreaCode.userFunc0xf731c8(runtimeScene);
 
 }
 
@@ -6631,7 +6800,7 @@ gdjs.AreaCode.userFunc0x11e7eb8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x14c51f8(runtimeScene);
+gdjs.AreaCode.userFunc0x1b5c988(runtimeScene);
 
 }
 
@@ -6639,7 +6808,7 @@ gdjs.AreaCode.userFunc0x14c51f8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11dafe8(runtimeScene);
+gdjs.AreaCode.userFunc0x1398ae0(runtimeScene);
 
 }
 
@@ -6647,7 +6816,7 @@ gdjs.AreaCode.userFunc0x11dafe8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11db278(runtimeScene);
+gdjs.AreaCode.userFunc0x1b64600(runtimeScene);
 
 }
 
@@ -6655,7 +6824,7 @@ gdjs.AreaCode.userFunc0x11db278(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11daad8(runtimeScene);
+gdjs.AreaCode.userFunc0x1b5c7c0(runtimeScene);
 
 }
 
@@ -6663,7 +6832,7 @@ gdjs.AreaCode.userFunc0x11daad8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1337268(runtimeScene);
+gdjs.AreaCode.userFunc0x14df158(runtimeScene);
 
 }
 
@@ -6671,7 +6840,7 @@ gdjs.AreaCode.userFunc0x1337268(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x148ec80(runtimeScene);
+gdjs.AreaCode.userFunc0x1b5c5f0(runtimeScene);
 
 }
 
@@ -6679,7 +6848,7 @@ gdjs.AreaCode.userFunc0x148ec80(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1678b68(runtimeScene);
+gdjs.AreaCode.userFunc0x13c6df0(runtimeScene);
 
 }
 
@@ -6687,7 +6856,7 @@ gdjs.AreaCode.userFunc0x1678b68(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x19a0fd8(runtimeScene);
+gdjs.AreaCode.userFunc0x1393f40(runtimeScene);
 
 }
 
@@ -6695,7 +6864,7 @@ gdjs.AreaCode.userFunc0x19a0fd8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x14607f0(runtimeScene);
+gdjs.AreaCode.userFunc0x1a63038(runtimeScene);
 
 }
 
@@ -6703,7 +6872,7 @@ gdjs.AreaCode.userFunc0x14607f0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1215498(runtimeScene);
+gdjs.AreaCode.userFunc0x10ea168(runtimeScene);
 
 }
 
@@ -6711,7 +6880,7 @@ gdjs.AreaCode.userFunc0x1215498(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1460de8(runtimeScene);
+gdjs.AreaCode.userFunc0x157b9f8(runtimeScene);
 
 }
 
@@ -6719,7 +6888,7 @@ gdjs.AreaCode.userFunc0x1460de8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1460f70(runtimeScene);
+gdjs.AreaCode.userFunc0x11688b0(runtimeScene);
 
 }
 
@@ -6727,7 +6896,7 @@ gdjs.AreaCode.userFunc0x1460f70(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1214e78(runtimeScene);
+gdjs.AreaCode.userFunc0x1b5cf60(runtimeScene);
 
 }
 
@@ -6735,7 +6904,7 @@ gdjs.AreaCode.userFunc0x1214e78(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1460ad8(runtimeScene);
+gdjs.AreaCode.userFunc0x1b5d060(runtimeScene);
 
 }
 
@@ -6743,7 +6912,7 @@ gdjs.AreaCode.userFunc0x1460ad8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x198fba0(runtimeScene);
+gdjs.AreaCode.userFunc0x16615c8(runtimeScene);
 
 }
 
@@ -6751,7 +6920,7 @@ gdjs.AreaCode.userFunc0x198fba0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x14c55a0(runtimeScene);
+gdjs.AreaCode.userFunc0xf72ff0(runtimeScene);
 
 }
 
@@ -6759,12 +6928,12 @@ gdjs.AreaCode.userFunc0x14c55a0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1215698(runtimeScene);
+gdjs.AreaCode.userFunc0x1661868(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0x13eb1e8 = function GDJSInlineCode(runtimeScene) {
+};gdjs.AreaCode.userFunc0x16617c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -6790,7 +6959,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0x13eb1e8(runtimeScene);
+gdjs.AreaCode.userFunc0x16617c8(runtimeScene);
 
 }
 

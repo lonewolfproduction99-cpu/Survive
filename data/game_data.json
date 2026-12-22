@@ -309,13 +309,16 @@
   "MilesPerHour": 2
  },
  "Platform": {
-  "_doc": "Web platforms through Playgama Bridge (src/13_platform.js). RewardedAds false (or build_project.py --no-ads) removes the care package. TestRewardedAds: away from a real platform the reward comes at once with no ad, so the button can be tried. Leaderboard: the board id in Bridge's config. SaasToken: the public token from the game's page on developer.playgama.com (Bridge SaaS > Leaderboards), needed for a leaderboard on Playgama itself.",
+  "_doc": "Web platforms through Playgama Bridge (src/13_platform.js). On a real platform the game waits for Bridge (up to BridgeTimeout seconds), reads its saves from Bridge storage in one call and writes them in batches (SaveDelay seconds), and asks for interstitial ads at natural pauses (Interstitials false turns them off). RewardedAds false (or build_project.py --no-ads) removes the care package. TestRewardedAds: away from a real platform the reward comes at once with no ad, so the button can be tried. Leaderboard: the board id in Bridge's config. SaasToken: the public token from the game's page on developer.playgama.com (Bridge SaaS > Leaderboards), needed for a leaderboard on Playgama itself.",
   "Bridge": true,
   "RewardedAds": true,
   "TestRewardedAds": true,
   "Leaderboard": "best_run",
   "SaasToken": "",
-  "SaasPlatforms": ["playgama", "qa_tool"]
+  "SaasPlatforms": ["playgama", "qa_tool"],
+  "Interstitials": true,
+  "BridgeTimeout": 8,
+  "SaveDelay": 1.5
  },
  "Score": {
   "_doc": "Run score for the leaderboard: miles x PerMile + days x PerDay; rescued adds Rescue, plus PerFastDay for each day under FastDays; then x the difficulty's ScoreMul. The intro is not scored.",

@@ -34,13 +34,39 @@ server.listen(0, async () => {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + '\n' + (e.stack || '')));
   // Fresh storage; the intro counts as seen except in the intro scenario (New run then goes straight to the setup).
-  await page.addInitScript((intro) => {
+  await page.addInitScript(({ intro, fake }) => {
     try {
       localStorage.clear();
-      if (!intro) localStorage.setItem('survive.settings', JSON.stringify({ introDone: true }));
+      if (!intro && !fake) localStorage.setItem('survive.settings', JSON.stringify({ introDone: true }));
     } catch (e) { /* ignore */ }
     window.SV_TEST = true;
-  }, scenario === 'intro');
+    if (fake) {
+      // A stand-in platform (scenario bridge): its storage already holds settings and one best run; storage.get
+      // answers after 1.5 s, so the menu must wait for it. Every call is recorded in window.__fb.calls.
+      const fb = (window.__fb = { calls: [], store: {
+        'survive.settings': JSON.stringify({ introDone: true, sound: true, music: true }),
+        'survive.board': JSON.stringify([{ score: 4321, outcome: 'rescued', days: 9, miles: 80, map: 'Pine Lake', dif: 'Normal', prof: 'Hunter', at: 1 }]),
+      }, on: {} });
+      const later = (ms, f) => setTimeout(f, ms);
+      const emit = (ev, st) => { if (fb.on[ev]) fb.on[ev](st); };
+      window.SV_TEST_BRIDGE = {
+        isInitialized: true,
+        platform: { id: 'playgama', isAudioEnabled: true, on: (ev, f) => { fb.on[ev] = f; }, sendMessage: (m) => fb.calls.push(['msg', m]) },
+        advertisement: {
+          isInterstitialSupported: true, isRewardedSupported: true, interstitialState: 'closed',
+          on: (ev, f) => { fb.on[ev] = f; },
+          showInterstitial: (p) => { fb.calls.push(['interstitial', p]); emit('interstitial_state_changed', 'opened'); later(1500, () => emit('interstitial_state_changed', 'closed')); },
+          showRewarded: (p) => { fb.calls.push(['rewarded', p]); emit('rewarded_state_changed', 'opened'); later(600, () => emit('rewarded_state_changed', 'rewarded')); later(800, () => emit('rewarded_state_changed', 'closed')); },
+        },
+        storage: {
+          get: (keys) => { fb.calls.push(['get', keys.slice()]); return new Promise((r) => later(1500, () => r(keys.map((k) => (k in fb.store ? fb.store[k] : null))))); },
+          set: (keys, vals) => { fb.calls.push(['set', keys.slice()]); keys.forEach((k, i) => { fb.store[k] = vals[i]; }); return Promise.resolve(); },
+          delete: (keys) => { fb.calls.push(['delete', keys.slice()]); keys.forEach((k) => delete fb.store[k]); return Promise.resolve(); },
+        },
+        leaderboards: { type: 'not_available' },
+      };
+    }
+  }, { intro: scenario === 'intro', fake: scenario === 'bridge' });
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(() => window.gdjs && gdjs.Survive && gdjs.Survive.game, null, { timeout: 90000 });
   await sleep(1200);

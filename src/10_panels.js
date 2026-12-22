@@ -121,6 +121,7 @@ SV.Panels = {
     const s = SV.Run.difficulty().Save;
     if (s !== 'sleep') SV.Run.save();
     this.leaving = true;
+    SV.Platform.interstitial('menu');
     this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
   },
   buildFire() {
@@ -508,6 +509,7 @@ SV.Panels = {
     else if (!SV.run.over && SV.Run.difficulty().Save !== 'sleep') SV.Run.save();
     if (SV.run.over === 'rescued') SV.Run.clear();
     this.leaving = true;
+    if (!SV.run.over) SV.Platform.interstitial('new_area'); // the walk to the next camp
     this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');
   },
   // ---------- the end ----------
@@ -516,6 +518,7 @@ SV.Panels = {
       SV.Intro.openEnd(this);
       return;
     }
+    SV.Platform.interstitial('game_over');
     const run = SV.run;
     const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
     const box = this.openPanel('end', kind === 'rescued' ? 'Rescued!' : 'You died', 900);
