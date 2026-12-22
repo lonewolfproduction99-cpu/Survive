@@ -12,4 +12,4 @@ cuts them into `game/assets/art/`. Some pictures there are put together from the
 forest textures, the camp clearing, bushes with berry dots, a recoloured brown mushroom, the boar lying
 down as the carcass); nothing is newly drawn and no AI is involved.
 
-Stand-ins until real art exists: the **Hamster** (brown) is the rabbit and the **Wild Boar** is the deer.
+Stand-ins until real art exists: the **Wild Boar** is the deer. (The rabbit now comes from ScratchIO.)

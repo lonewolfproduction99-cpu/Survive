@@ -92,7 +92,7 @@ SV.Menu = class {
       y += 140;
     }
     this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
-    this.ui.text('Prototype build · art: Ninja Adventure pack by Pixel-Boy & AAA (CC0)', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
+    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), rabbit: ScratchIO · CC0', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();

@@ -1,8 +1,8 @@
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
 // Pictures: the CC0 Ninja Adventure pack (Pixel-Boy & AAA), cut by tools/art/slice_pack.py into the "Art"
-// sprite object (one animation per picture) and the tiled "Ground" and "Forest" objects. The rabbit is the
-// pack's hamster and the deer its wild boar until real ones arrive. The creek, tracks, aiming cone, night
+// sprite object (one animation per picture) and the tiled "Ground" and "Forest" objects. The rabbit is
+// ScratchIO's (CC0); the deer is the pack's wild boar until a real one arrives. The creek, tracks, aiming cone, night
 // and weather are still drawn by code (in the pack's colours).
 // Z order: ground 1, creek 2, camp ground 3, tracks 5, flat things 10-30, aim 50, then everything that
 // stands up is sorted by where its feet are (100 + y), shots 5000.
@@ -201,7 +201,7 @@ SV.View = class {
     o.setScale(sc);
     o.setZOrder(z);
   }
-  // ---------- rabbits (the pack's hamster for now) ----------
+  // ---------- rabbits (ScratchIO's rabbit) ----------
   addRabbit(r) {
     const o = SV.sprite(this.scene, '', 'rabbit_idle', r.x, r.y, SV.View.yz(r.y));
     o.lx = r.x;
@@ -235,7 +235,8 @@ SV.View = class {
     for (const r of this.area.rabbits) {
       const o = this.rabbits[r.id];
       if (!o) continue;
-      SV.View.moveAnimal(o, r.x, r.y, r.angle, 'rabbit_run', 'rabbit_idle');
+      // Hops along while grazing, sprints when it flees.
+      SV.View.moveAnimal(o, r.x, r.y, r.angle, r.state === 'flee' ? 'rabbit_run' : 'rabbit_hop', 'rabbit_idle');
     }
   }
   // ---------- deer (the pack's wild boar for now) ----------

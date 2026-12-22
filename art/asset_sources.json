@@ -2,6 +2,16 @@
  "_doc": "Where every shipped picture comes from. First matching pattern wins. source: owner, third-party or placeholder. No generative AI in shipped content.",
  "entries": [
   {
+   "pattern": "game/assets/art/rabbit_*",
+   "source": "third-party",
+   "pack": "Animated Wild Animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "kept_in": "art/third_party/scratchio_wild_animals",
+   "made_by": "tools/art/slice_pack.py (mirrored, scaled 1.5x)"
+  },
+  {
    "pattern": "game/assets/art/*",
    "source": "third-party",
    "pack": "Ninja Adventure Asset Pack",
@@ -10,7 +20,7 @@
    "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
    "kept_in": "art/third_party/ninja_adventure",
    "made_by": "tools/art/slice_pack.py",
-   "notes": "rabbit = Hamster, deer = Wild Boar (stand-ins)"
+   "notes": "deer = Wild Boar (stand-in); rabbit_* frames come from ScratchIO (next entry)"
   },
   {
    "pattern": "(code) creek, tracks, blood, aiming cone, night, weather, HUD and panels",

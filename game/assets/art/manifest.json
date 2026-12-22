@@ -758,32 +758,67 @@
   "speed": 0,
   "w": 32
  },
- "rabbit_idle": {
+ "rabbit_hop": {
   "frames": [
-   "rabbit_idle.png"
-  ],
-  "h": 39,
-  "loop": false,
-  "origin": [
-   22,
-   19
-  ],
-  "speed": 0,
-  "w": 45
- },
- "rabbit_run": {
-  "frames": [
-   "rabbit_run_0.png",
-   "rabbit_run_1.png"
+   "rabbit_hop_0.png",
+   "rabbit_hop_1.png",
+   "rabbit_hop_2.png",
+   "rabbit_hop_3.png",
+   "rabbit_hop_4.png",
+   "rabbit_hop_5.png",
+   "rabbit_hop_6.png",
+   "rabbit_hop_7.png",
+   "rabbit_hop_8.png",
+   "rabbit_hop_9.png"
   ],
   "h": 39,
   "loop": true,
   "origin": [
-   22,
+   24,
    19
   ],
-  "speed": 0.12,
-  "w": 45
+  "speed": 0.08,
+  "w": 48
+ },
+ "rabbit_idle": {
+  "frames": [
+   "rabbit_idle_0.png",
+   "rabbit_idle_1.png",
+   "rabbit_idle_2.png",
+   "rabbit_idle_3.png",
+   "rabbit_idle_4.png",
+   "rabbit_idle_5.png",
+   "rabbit_idle_6.png",
+   "rabbit_idle_7.png",
+   "rabbit_idle_8.png",
+   "rabbit_idle_9.png"
+  ],
+  "h": 39,
+  "loop": true,
+  "origin": [
+   24,
+   19
+  ],
+  "speed": 0.2,
+  "w": 48
+ },
+ "rabbit_run": {
+  "frames": [
+   "rabbit_run_0.png",
+   "rabbit_run_1.png",
+   "rabbit_run_2.png",
+   "rabbit_run_3.png",
+   "rabbit_run_4.png",
+   "rabbit_run_5.png"
+  ],
+  "h": 39,
+  "loop": true,
+  "origin": [
+   24,
+   19
+  ],
+  "speed": 0.07,
+  "w": 48
  },
  "rack": {
   "frames": [

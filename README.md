@@ -8,8 +8,8 @@ trails, stalk deer with a bow, rub sticks for fire, and pull food off the fire b
 The design document is the owner's "Wilderness survival game: design" doc on claude.ai.
 
 **Status: first prototype**, labelled as one on the title screen. The art is the free **Ninja Adventure**
-pack by Pixel-Boy and AAA (CC0, no generative AI; see CREDITS.md). Until real ones are found, its hamster
-stands in for the rabbit and its wild boar for the deer. The creek, tracks, aiming, night, weather and the
+pack by Pixel-Boy and AAA (CC0, no generative AI; see CREDITS.md). The rabbit is ScratchIO's (CC0); until a real deer is
+found, the pack's wild boar stands in for it. The creek, tracks, aiming, night, weather and the
 interface are drawn by code.
 
 ## What is in the prototype

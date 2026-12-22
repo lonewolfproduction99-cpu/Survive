@@ -18,10 +18,11 @@ import json
 import os
 import random
 
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageEnhance, ImageOps
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PACK = os.path.join(ROOT, "art", "third_party", "ninja_adventure")
+SCRATCHIO = os.path.join(ROOT, "art", "third_party", "scratchio_wild_animals")  # CC0, ScratchIO (2019)
 OUT = os.path.join(ROOT, "game", "assets", "art")
 TS = "Backgrounds/Tilesets/"
 
@@ -40,7 +41,7 @@ def tile(f, c, r, w=1, h=1, size=16):
 
 
 def up(im, s):
-    return im.resize((im.width * s, im.height * s), Image.NEAREST)
+    return im.resize((int(round(im.width * s)), int(round(im.height * s))), Image.NEAREST)
 
 
 def save(name, im, scale=3, origin=None, frame=0):
@@ -153,9 +154,16 @@ def build():
         save("hunter_attack_" + d, tile("Actor/Character/Hunter/SeparateAnim/Attack.png", i, 0))
     save("hunter_dead", tile("Actor/Character/Hunter/SeparateAnim/Dead.png", 0, 0))
 
-    # ---- animals (stand-ins: the hamster plays the rabbit, the boar plays the deer; both face left) ----
-    anim("rabbit_run", strip("Actor/Animal/Hamster/SpriteSheetBrown.png", 2, 15, 13), 3, 0.12)
-    save("rabbit_idle", strip("Actor/Animal/Hamster/SpriteSheetBrown.png", 2, 15, 13)[0])
+    # ---- animals ----
+    # The rabbit: ScratchIO's (side view, drawn facing left: mirrored here so every animal faces right).
+    # Its 32 x 26 frames are scaled 1.5x so it is about the hunter's size.
+    def scratchio(f, w, h):
+        im = Image.open(os.path.join(SCRATCHIO, f)).convert("RGBA")
+        return [ImageOps.mirror(im.crop((i * w, 0, (i + 1) * w, h))) for i in range(im.width // w)]
+    anim("rabbit_idle", scratchio("Rabbit/Rabbit_Idle.png", 32, 26), 1.5, 0.2)
+    anim("rabbit_hop", scratchio("Rabbit/Rabbit_Hop.png", 32, 26), 1.5, 0.08)
+    anim("rabbit_run", scratchio("Rabbit/Rabbit_Run.png", 32, 26), 1.5, 0.07)
+    # The deer: the pack's wild boar stands in (it faces right).
     anim("deer_run", strip("Actor/Animal/WildBoar/SpriteSheet.png", 2, 17, 16), 3, 0.14)
     save("deer_idle", strip("Actor/Animal/WildBoar/SpriteSheet.png", 2, 17, 16)[0])
     lying = strip("Actor/Animal/WildBoar/SpriteSheet.png", 2, 17, 16)[0].rotate(90, expand=True)

@@ -9,7 +9,7 @@ and only CC0, CC-BY or commercial-OK licences. Record each pack's author, licenc
 |---|---|---|---|---|
 | `ninja_adventure/` | Pixel-Boy & AAA | CC0 | yes: the page says no generative AI | **shipping** (main style) |
 | `inkbubi_forest_animals_free/` | inkBubi | CC0 | **no** (itch page unreachable from here) | library, best style match for animals |
-| `scratchio_wild_animals/` | ScratchIO | CC0 | 2019, before AI tools | library |
+| `scratchio_wild_animals/` | ScratchIO | CC0 | 2019, before AI tools | **shipping**: the rabbit; the rest is library |
 
 ## What there is for Survive
 
