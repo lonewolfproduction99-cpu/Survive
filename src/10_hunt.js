@@ -96,11 +96,15 @@ SV.Hunt = {
     const reach = s.kind === 'arrow' ? 8 : 12;
     let hitR = null;
     let hitD = null;
+    let hitB = null;
     for (const r of a.rabbits) {
       if (r.state !== 'hidden' && SV.util.dist(s.x, s.y, r.x, r.y) < (SV.Animals.def().Radius || 14) + reach) hitR = r;
     }
     for (const d of a.deer || []) {
       if (SV.util.dist(s.x, s.y, d.x, d.y) < (SV.Deer.def().Radius || 26) + reach) hitD = d;
+    }
+    for (const b of a.beasts || []) {
+      if (SV.util.dist(s.x, s.y, b.x, b.y) < (SV.Beasts.def(b.type).Radius || 24) + reach) hitB = b;
     }
     for (const o of a.objs) {
       if (o.solid && SV.util.dist(s.x, s.y, o.x, o.y) < (o.t === 'tree' ? 16 : o.r)) land = true;
@@ -133,6 +137,22 @@ SV.Hunt = {
         if (s.kind === 'arrow') kept = false;
       }
       land = true;
+    } else if (hitB) {
+      const D = SV.Beasts.def(hitB.type);
+      const res = SV.Beasts.hit(a, hitB, s.dmg);
+      if (res === 'dead') {
+        this.view.removeBeast(hitB);
+        this.view.addObj(a.objs[a.objs.length - 1]);
+        SV.run.stats.beasts = (SV.run.stats.beasts || 0) + 1;
+        this.xp('hunting', D.HuntXp || 50);
+        this.ui.toast('The ' + D.Name.toLowerCase() + ' is down!' + (D.Kind === 'pack' ? ' The rest of the pack runs.' : ''), SV.C.good);
+      } else {
+        this.xp('hunting', 10);
+        const what = { pack: 'Yelping, the wolves scatter into the dark.', charger: hitB.state === 'flee' ? 'Hit! It runs, badly hurt.' : 'Hit! It turns on you... get out of the way!', shy: 'Hit! It is away.' };
+        this.ui.toast(what[D.Kind] || 'Hit!', D.Kind === 'charger' && hitB.state === 'charge' ? SV.C.bad : SV.C.accent);
+        if (s.kind === 'arrow') kept = false;
+      }
+      land = true;
     }
     if (land) {
       this.shot = null;
@@ -142,7 +162,7 @@ SV.Hunt = {
         this.ui.toast('The arrow broke.');
       }
       if (kept) this.dropItem(s.kind === 'arrow' ? 'arrow' : 'spear', s.x, s.y);
-      if (!hitR && !hitD) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : 'Missed. Go and get your spear.');
+      if (!hitR && !hitD && !hitB) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : 'Missed. Go and get your spear.');
     }
   },
   butcher(o) {
@@ -150,16 +170,46 @@ SV.Hunt = {
       this.ui.toast('You need a knife to butcher it. (Craft a stone knife from 2 stones.)', SV.C.bad);
       return;
     }
-    const D = SV.Deer.def();
-    SV.Run.add(D.Drop || 'raw_venison', o.meat || D.DropQty || 3);
-    if (D.Hide) SV.Run.add(D.Hide);
+    const D = o.beast ? SV.Beasts.def(o.beast) : SV.Deer.def();
+    const got = [];
+    const meat = o.beast ? o.meat || 0 : o.meat || D.DropQty || 3;
+    if (D.Drop && meat) {
+      SV.Run.add(D.Drop, meat);
+      got.push('+' + meat + ' ' + SV.item(D.Drop).Name.toLowerCase());
+    }
+    if (D.Hide) {
+      SV.Run.add(D.Hide);
+      got.push('+1 ' + SV.item(D.Hide).Name.toLowerCase());
+    }
     this.removeObj(o);
-    this.work(4);
-    SV.Run.advance(0.5);
+    this.work(D.Kind === 'shy' ? 2 : 4);
+    SV.Run.advance(o.beast === 'bear' ? 1 : 0.5);
     this.xp('hunting', D.ButcherXp || 15);
     const w = SV.Run.weight();
-    this.ui.toast('+' + (o.meat || 3) + ' raw venison, +1 deer hide (' + SV.util.kg(w) + ' kg carried)', SV.C.good);
+    this.ui.toast(got.join(', ') + ' (' + SV.util.kg(w) + ' kg carried)', SV.C.good);
     if (w > SV.Run.carryLimit()) this.ui.toast('Heavy! Too much to carry fast. Cook, smoke or drop some.', SV.C.bad);
+  },
+  beastEvents() {
+    const near = (b) => SV.util.dist(b.x, b.y, SV.run.player.x, SV.run.player.y) < 700;
+    return {
+      spawn: (b) => this.view.addBeast(b),
+      leave: (b) => this.view.removeBeast(b),
+      howl: () => this.ui.toast('Wolves howl somewhere close. Get back to your fire!', SV.C.bad),
+      bite: (b, n) => {
+        SV.Body.wound(n, b.type);
+        this.shake = 0.35;
+        const say = { wolf: 'A wolf bites you!', boar: 'The boar slams into you!', bear: 'The bear swipes you!' };
+        this.ui.toast((say[b.type] || 'You are hurt!') + ' Health -' + n, SV.C.bad);
+      },
+      pit: (trap, b) => {
+        this.view.removeBeast(b);
+        this.view.drawTraps();
+        const c = this.area.objs[this.area.objs.length - 1];
+        if (c && c.t === 'carcass') this.view.addObj(c);
+        this.xp('trapping', SV.B().DeerTrapXp || 60);
+        this.ui.toast(near(trap) ? 'The ' + SV.Beasts.def(b.type).Name.toLowerCase() + ' crashed into your pit!' : 'A crash of branches, then silence...', SV.C.good);
+      },
+    };
   },
   deerEvents() {
     const near = (t) => SV.util.dist(t.x, t.y, SV.run.player.x, SV.run.player.y) < 700;

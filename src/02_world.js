@@ -120,6 +120,8 @@ SV.World = {
     SV.Animals.seedTracks(area, R);
     // Deer graze in the open, away from camp.
     SV.Deer.populate(area, R);
+    // Boars, foxes and maybe a bear (wolves come at night).
+    SV.Beasts.populate(area, R);
     return area;
   },
 

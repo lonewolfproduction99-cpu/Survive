@@ -518,6 +518,9 @@ SV.Panels = {
   },
   deathCause() {
     const p = SV.run.player;
+    if (p.hurtBy && SV.now() - (p.hurtAt || 0) < 2) {
+      return { wolf: 'The wolves dragged you down.', bear: 'The bear mauled you.', boar: 'The boar gored you.' }[p.hurtBy] || 'A wild animal killed you.';
+    }
     if (p.water <= 0) return 'You died of thirst.';
     if (p.heat <= 15) return 'The cold took you in the night.';
     if (p.kcal <= 0) return 'You starved.';

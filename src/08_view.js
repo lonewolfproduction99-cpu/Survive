@@ -13,6 +13,7 @@ SV.View = class {
     this.objs = {}; // area object id -> sprite
     this.rabbits = {}; // rabbit id -> sprite
     this.deer = {}; // deer id -> sprite
+    this.beasts = {}; // boar, fox, wolf, bear id -> sprite
     this.trapShapes = [];
     this.campParts = [];
     this.campSig = '';
@@ -98,6 +99,7 @@ SV.View = class {
     for (const ob of a.objs) this.addObj(ob);
     for (const r of a.rabbits) this.addRabbit(r);
     this.rebuildDeer();
+    this.rebuildBeasts();
     this.drawCamp();
     this.drawTraps();
     // Night: a dark layer with a lit circle around the camp fire.
@@ -135,6 +137,9 @@ SV.View = class {
       flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
       smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
       coconut: 'icon_coconut', bottle_snow: 'icon_bottle', deer_snare: 'snare', stakes: 'icon_stave',
+      raw_pork: 'icon_raw_meat', raw_bear: 'icon_raw_meat', cooked_pork: 'icon_cooked_meat', cooked_bear: 'icon_cooked_meat',
+      pork_jerky: 'icon_dried_meat', bear_jerky: 'icon_dried_meat', boar_hide: 'icon_hide_boar', fox_pelt: 'icon_pelt_fox',
+      wolf_pelt: 'icon_pelt_wolf', bear_hide: 'icon_hide_bear', fur_hat: 'icon_fur_hat', fur_cloak: 'icon_fur_cloak',
     };
     return map[id] || 'icon_pouch';
   }
@@ -202,7 +207,7 @@ SV.View = class {
         anim = SV.View.icon(ob.item);
         break;
       case 'carcass':
-        anim = 'carcass';
+        anim = ob.beast ? ob.beast + '_dead' : 'carcass';
         sc = 1;
         z = 15;
         break;
@@ -289,6 +294,40 @@ SV.View = class {
       o.setColor(hurt ? '255;170;170' : '255;255;255');
     }
   }
+  // ---------- boars, foxes, wolves, bears ----------
+  rebuildBeasts() {
+    for (const o of Object.values(this.beasts || {})) o.deleteFromScene();
+    this.beasts = {};
+    for (const b of this.area.beasts || []) this.addBeast(b);
+  }
+  addBeast(b) {
+    this.beasts = this.beasts || {};
+    if (this.beasts[b.id]) return;
+    const o = SV.sprite(this.scene, '', b.type + '_walk', b.x, b.y, SV.View.yz(b.y));
+    o.lx = b.x;
+    o.ly = b.y;
+    this.beasts[b.id] = o;
+  }
+  removeBeast(b) {
+    const o = (this.beasts || {})[b.id];
+    if (o) o.deleteFromScene();
+    if (this.beasts) delete this.beasts[b.id];
+  }
+  updateBeasts() {
+    for (const b of this.area.beasts || []) {
+      const o = this.beasts[b.id];
+      if (!o) continue;
+      const D = SV.data.animals[b.type] || {};
+      const run = b.state === 'charge' || b.state === 'flee' || b.state === 'lunge' || b.state === 'back';
+      // Standing: the boar and bear root about or watch you, the fox sniffs, a wolf howls once it arrives.
+      let still = b.type + (b.type === 'wolf' ? (b.t < 3 && b.state === 'prowl' ? '_howl' : '_stand') : '_idle');
+      if (b.state === 'alert') still = b.type + '_stand';
+      SV.View.moveAnimal(o, b.x, b.y, b.angle, run ? b.type + '_run' : b.type + '_walk', still);
+      o.setColor(b.hp < (D.Hp || 1) ? '255;170;170' : '255;255;255');
+      // A charging animal shows its intent: a red tint when it comes for you.
+      if (b.state === 'charge' || b.state === 'lunge') o.setColor('255;200;190');
+    }
+  }
   // ---------- a spear or arrow in flight ----------
   drawShot(s) {
     const v = this.shot;
@@ -321,6 +360,27 @@ SV.View = class {
       SV.fill(o, '58;42;26', 0.6 * fresh * fade);
       const c = Math.cos(k.a);
       const s = Math.sin(k.a);
+      if (k.k === 'b') {
+        // A boar: a small split hoof with dew claws behind.
+        o.drawEllipse(k.x + c * 3 - s * 2.5, k.y + s * 3 + c * 2.5, 5, 3);
+        o.drawEllipse(k.x + c * 3 + s * 2.5, k.y + s * 3 - c * 2.5, 5, 3);
+        o.drawCircle(k.x - c * 3 - s * 4, k.y - s * 3 + c * 4, 1.6);
+        o.drawCircle(k.x - c * 3 + s * 4, k.y - s * 3 - c * 4, 1.6);
+        continue;
+      }
+      if (k.k === 'f' || k.k === 'w') {
+        // Fox or wolf: a pad and four toes in a line of single prints (a wolf's are bigger).
+        const z = k.k === 'w' ? 1.5 : 1;
+        o.drawCircle(k.x, k.y, 3.4 * z);
+        for (const [f, sd] of [[5, -2.4], [5, 2.4], [3.4, -4.6], [3.4, 4.6]]) o.drawCircle(k.x + c * f * z - s * sd * z, k.y + s * f * z + c * sd * z, 1.5 * z);
+        continue;
+      }
+      if (k.k === 'B') {
+        // A bear: a broad pad and five toes.
+        o.drawEllipse(k.x - s * 0, k.y, 9, 7);
+        for (let i = -2; i <= 2; i++) o.drawCircle(k.x + c * 11 - s * i * 4.2, k.y + s * 11 + c * i * 4.2, 2.4);
+        continue;
+      }
       if (k.k === 'd') {
         // A deer's split hoof: two slim halves.
         o.drawEllipse(k.x + c * 4 - s * 3, k.y + s * 4 + c * 3, 7, 4);

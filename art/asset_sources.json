@@ -22,6 +22,46 @@
    "made_by": "tools/art/slice_pack.py (mirrored, scaled 1.2x; deer_bedded = frame 0 with the lower legs cut off)"
   },
   {
+   "pattern": "game/assets/art/bear_*",
+   "source": "third-party",
+   "pack": "Animated Wild Animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "kept_in": "art/third_party/scratchio_wild_animals",
+   "made_by": "tools/art/slice_pack.py (mirrored and scaled; bear_dead = a walk frame turned on its side, darkened)"
+  },
+  {
+   "pattern": "game/assets/art/wolf_*",
+   "source": "third-party",
+   "pack": "Animated Wild Animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "kept_in": "art/third_party/scratchio_wild_animals",
+   "made_by": "tools/art/slice_pack.py (mirrored and scaled; wolf_dead = a walk frame turned on its side, darkened)"
+  },
+  {
+   "pattern": "game/assets/art/fox_*",
+   "source": "third-party",
+   "pack": "Animated Wild Animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "kept_in": "art/third_party/scratchio_wild_animals",
+   "made_by": "tools/art/slice_pack.py (mirrored and scaled; fox_dead = a walk frame turned on its side, darkened)"
+  },
+  {
+   "pattern": "game/assets/art/boar_*",
+   "source": "third-party",
+   "pack": "Animated Wild Animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "kept_in": "art/third_party/scratchio_wild_animals",
+   "made_by": "tools/art/slice_pack.py (mirrored and scaled; boar_dead = a walk frame turned on its side, darkened)"
+  },
+  {
    "pattern": "game/assets/art/carcass.png",
    "source": "third-party",
    "pack": "Animated Wild Animals",
@@ -40,7 +80,7 @@
    "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
    "kept_in": "art/third_party/ninja_adventure",
    "made_by": "tools/art/slice_pack.py",
-   "notes": "rabbit_*, deer_* and carcass.png come from ScratchIO (entries above). Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened"
+   "notes": "The animals (rabbit, deer, boar, fox, wolf, bear) and carcass.png come from ScratchIO (entries above). Pelt icons = Items/Object/Bag recoloured; fur hood = Hat/HoodSnowLeather, fur cloak = Cloth/PonchoDamaged. Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened"
   },
   {
    "pattern": "(code) creek, tracks, blood, aiming cone, night, weather, HUD and panels",

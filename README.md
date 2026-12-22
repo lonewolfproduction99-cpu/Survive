@@ -8,7 +8,7 @@ trails, stalk deer with a bow, rub sticks for fire, and pull food off the fire b
 The design document is the owner's "Wilderness survival game: design" doc on claude.ai.
 
 **Status: first prototype**, labelled as one on the title screen. The art is the free **Ninja Adventure**
-pack by Pixel-Boy and AAA (CC0, no generative AI; see CREDITS.md). The rabbit and the deer are ScratchIO's
+pack by Pixel-Boy and AAA (CC0, no generative AI; see CREDITS.md). The animals are ScratchIO's
 (CC0). The creek, tracks, aiming, night, weather and the
 interface are drawn by code.
 
@@ -36,6 +36,18 @@ interface are drawn by code.
     Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
   - *Scout*: climbs a tall tree for the lookout where there is no hill, walks between areas faster, and the
     compass stops wrong turns on Hard and Iron Man.
+- **Wild animals** (besides rabbits and deer; which ones live where depends on the map):
+  - *Boar* (Pine Lake, swamp, island): get too close, or run near it, and it charges. A charge is fast
+    but turns slowly, so sidestep at the last moment. Three hits; a badly hurt boar runs. Boar meat and a
+    hide (a second way to make the hide pack).
+  - *Fox*: shy and quick; one hit gives a pelt for a fur hood.
+  - *Wolves* (Pine Lake, mountain, a few in the swamp): a pack may come at night. Out in the dark they
+    circle you and lunge one at a time; inside your fire's light they keep off. Hurt one and the pack
+    runs; they leave at dawn. Sleep with no fire and they may come into camp. Two pelts make a fur cloak.
+  - *Bear* (a chance per area; more in the mountains): stands and watches, charges hard if you come close.
+    Five hits: a bow or a spike pit (a charging bear falls in). Lots of meat; its hide makes a fur cloak.
+  - Fur hood (+3 °C felt) and fur cloak (+6 °C) are worn just by carrying them. Hard and Iron Man animals
+    hit harder (difficulty `Danger`).
 - **Traps for deer:**
   - *Deer snare* (4 cordage, 2 sticks, a log; knife; Trapping 4): set it from the bag on a deer run. A deer
     that walks or runs into it is held alive: finish it with a knife, then butcher it. Leave it too long
@@ -114,7 +126,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

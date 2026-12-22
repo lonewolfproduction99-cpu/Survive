@@ -11,7 +11,21 @@ SV.Body = {
     if (area && area.fire.lit && SV.util.dist(x, y, area.cx, area.cy) < (B.FireRadius || 230)) t += B.FireWarmth || 14;
     if (area && area.shelter && SV.World.inCamp(area, x, y)) t += B.ShelterWarmth || 7;
     t -= SV.Weather.chill(SV.run.player);
+    t += this.furWarmth();
     return t;
+  },
+  // Fur clothes in the bag are worn: each kind counts once (a hood and a cloak).
+  furWarmth() {
+    let w = 0;
+    for (const id of Object.keys(SV.run.inv)) if (SV.run.inv[id] > 0 && SV.item(id).Warmth) w += SV.item(id).Warmth;
+    return w;
+  },
+  // An animal's bite or charge.
+  wound(n, by) {
+    const p = SV.run.player;
+    p.health = Math.max(0, p.health - n);
+    p.hurtBy = by;
+    p.hurtAt = SV.now();
   },
   // act: {kcal, water, energy} extra costs already summed for this step; temp: felt temperature
   tick(hours, act, temp) {

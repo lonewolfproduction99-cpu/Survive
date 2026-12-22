@@ -25,7 +25,7 @@ gdjs.AreaCode.GDForest_9595sandObjects1= [];
 gdjs.AreaCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.AreaCode.userFunc0xb152f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb458f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -220,7 +220,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0xb366d8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb45aa0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -395,7 +395,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb15e48 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb45c50 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -519,6 +519,8 @@ SV.World = {
     SV.Animals.seedTracks(area, R);
     // Deer graze in the open, away from camp.
     SV.Deer.populate(area, R);
+    // Boars, foxes and maybe a bear (wolves come at night).
+    SV.Beasts.populate(area, R);
     return area;
   },
 
@@ -626,7 +628,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb1c190 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb45e00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -858,7 +860,7 @@ SV.Animals = {
     const caught = [];
     for (const trap of area.traps) {
       if (trap.kind || trap.state !== 'set' || !area.rabbits.length) continue;
-      const near = area.tracks.filter((k) => k.k !== 'd' && SV.util.dist(k.x, k.y, trap.x, trap.y) < 60).length;
+      const near = area.tracks.filter((k) => !k.k && SV.util.dist(k.x, k.y, trap.x, trap.y) < 60).length;
       const pHour = Math.min(0.6, near * (B.SnareOfflinePerTrack || 0.045)) * (1 + SV.Run.perk('SnareBonus', 0));
       const p = 1 - Math.pow(1 - pHour, hours);
       if (Math.random() < p) {
@@ -888,7 +890,352 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb1c280 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb45fb0 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// area.beasts = [{id, type, x, y, state, hp, t, angle, ...}], each type's numbers in Animals.<type>,
+// its Kind deciding how it acts:
+// - shy (fox): grazes, bolts far from you like a deer; one hit. Gives a pelt.
+// - charger (boar, bear): grazes; come too close (or hurt it) and it charges you. A charge is fast but
+//   turns slowly (ChargeTurn), so step aside at the last moment. After a hit it backs off, then may
+//   charge again. A badly hurt boar runs instead. Neither comes near a lit camp fire.
+// - pack (wolves): come at night (map Wolves = chance per night), circle you at Circle px and lunge one
+//   at a time. They keep off a lit fire. Hurt one and the pack runs; at dawn they leave.
+// Running animals (charging, fleeing, lunging) fall into a set spike pit like a deer.
+// Map counts: Boars, Foxes, Wolves, BearChance. Difficulty Danger scales the damage they do.
+SV.Beasts = {
+  def(type) {
+    return SV.data.animals[type] || {};
+  },
+  populate(area, R) {
+    const rnd = R ? R.next : Math.random;
+    const map = SV.Run.map();
+    const mul = SV.Run.difficulty().Animals || 1;
+    area.beasts = [];
+    area.beastRespawns = [];
+    for (let i = 0; i < Math.round((map.Boars || 0) * mul); i++) area.beasts.push(this.make(area, 'boar', rnd));
+    for (let i = 0; i < Math.round((map.Foxes || 0) * mul); i++) area.beasts.push(this.make(area, 'fox', rnd));
+    if (rnd() < (map.BearChance || 0)) area.beasts.push(this.make(area, 'bear', rnd));
+  },
+  make(area, type, rnd) {
+    const [x, y] = SV.Deer.openSpot(area, rnd);
+    const D = this.def(type);
+    return { id: area.nextId++, type, x, y, tx: x, ty: y, state: 'graze', wait: (rnd || Math.random)() * 4,
+      angle: (rnd || Math.random)() * 6.28, hp: D.Hp || 1, t: 0, lastTx: x, lastTy: y };
+  },
+  danger() {
+    return SV.Run.difficulty().Danger || 1;
+  },
+  isNight(hour) {
+    const B = SV.B();
+    const from = B.WolfNightFrom || 21;
+    const to = B.WolfNightTo || 5;
+    return hour >= from || hour < to;
+  },
+  // A lit camp fire keeps animals off: true when (x, y) is inside its reach.
+  nearFire(area, x, y, extra) {
+    return area.fire.lit && SV.util.dist(x, y, area.cx, area.cy) < (SV.B().FireRadius || 230) + (extra || 0);
+  },
+  noticeRange(D, mode) {
+    const base = (D.Notice || {})[mode] || 300;
+    return Math.max(90, base - SV.Run.level('hunting') * 2.5) * SV.Weather.noticeMul() * SV.Run.dif('NoticeMul');
+  },
+  // Turn towards angle `to` at most `rate` radians.
+  turn(b, to, rate) {
+    b.angle += SV.util.clamp(to - b.angle - Math.round((to - b.angle) / 6.283) * 6.283, -rate, rate);
+  },
+  step(area, b, speed, dt) {
+    [b.x, b.y] = SV.World.collide(area, b.x + Math.cos(b.angle) * speed * dt, b.y + Math.sin(b.angle) * speed * dt, 20);
+  },
+  // Steer back in from the edge of the area.
+  edge(area, b) {
+    const S = area.size;
+    if (b.x < 130 || b.x > S - 130 || b.y < 130 || b.y > S - 130) return Math.atan2(S / 2 - b.y, S / 2 - b.x);
+    return null;
+  },
+  // Real-time update. events: {bite(b, dmg), dead(b), pit(trap, b), howl(), leave(b), spawn(b)}
+  update(area, dt, player, mode, events) {
+    if (!area.beasts) return;
+    this.night(area, player, events);
+    const now = SV.now();
+    const sp = (SV.B().TrackSpacing || 58) * 1.3;
+    for (const b of area.beasts.slice()) {
+      const D = this.def(b.type);
+      b.t += dt;
+      if (D.Kind === 'pack') this.pack(area, b, D, dt, player, events);
+      else if (D.Kind === 'charger') this.charger(area, b, D, dt, player, mode, events);
+      else this.shy(area, b, D, dt, player, mode);
+      if (b.gone) {
+        area.beasts.splice(area.beasts.indexOf(b), 1);
+        if (events.leave) events.leave(b);
+        continue;
+      }
+      if (D.Track && SV.util.dist(b.x, b.y, b.lastTx, b.lastTy) >= sp) {
+        area.tracks.push({ x: Math.round(b.x), y: Math.round(b.y), a: Math.round(b.angle * 100) / 100, t: now, k: D.Track });
+        b.lastTx = b.x;
+        b.lastTy = b.y;
+      }
+      this.pits(area, b, events);
+    }
+    this.respawn(area, now, events);
+  },
+  running(b) {
+    return b.state === 'flee' || b.state === 'charge' || b.state === 'lunge' || b.state === 'back';
+  },
+  // A running animal across a set pit falls in (like a deer).
+  pits(area, b, events) {
+    if (!this.running(b)) return;
+    const B = SV.B();
+    for (const trap of area.traps) {
+      if (trap.kind !== 'pit' || trap.state !== 'set') continue;
+      if (SV.util.dist(b.x, b.y, trap.x, trap.y) > (B.PitRadius || 40)) {
+        if (b.tried === trap.id) b.tried = null;
+        continue;
+      }
+      if (b.tried === trap.id) continue;
+      b.tried = trap.id;
+      if (Math.random() >= (B.PitRunCatch || 0.9)) continue;
+      this.kill(area, b, trap.x, trap.y);
+      trap.state = 'sprung';
+      trap.t = SV.now();
+      if (events.pit) events.pit(trap, b);
+      return;
+    }
+  },
+  shy(area, b, D, dt, player, mode) {
+    const pd = SV.util.dist(b.x, b.y, player.x, player.y);
+    if (b.state === 'graze') {
+      if (pd < this.noticeRange(D, mode)) {
+        b.state = 'flee';
+        b.t = 0;
+        b.angle = Math.atan2(b.y - player.y, b.x - player.x);
+      } else SV.Deer.wander(area, b, dt, D.Speed || 50);
+    } else if (b.state === 'flee') {
+      const away = this.edge(area, b);
+      this.turn(b, away === null ? Math.atan2(b.y - player.y, b.x - player.x) : away, 4 * dt);
+      this.step(area, b, D.FleeSpeed || 450, dt);
+      if (b.t > (D.FleeSeconds || 3) && pd > this.noticeRange(D, mode) * 1.3) {
+        b.state = 'graze';
+        b.wait = 2;
+        b.tx = b.x;
+        b.ty = b.y;
+      }
+    }
+  },
+  charger(area, b, D, dt, player, mode, events) {
+    const pd = SV.util.dist(b.x, b.y, player.x, player.y);
+    const notice = this.noticeRange(D, mode);
+    const toP = Math.atan2(player.y - b.y, player.x - b.x);
+    const safe = this.nearFire(area, player.x, player.y, 40);
+    if (b.state === 'graze') {
+      if (pd < notice && !safe) {
+        b.state = 'alert';
+        b.t = 0;
+      } else SV.Deer.wander(area, b, dt, D.Speed || 40);
+    } else if (b.state === 'alert') {
+      // It stands and watches. Back off (or sneak) and it settles; come closer and it charges.
+      b.angle = toP;
+      if (safe || pd > notice * 1.1 || (mode === 'sneak' && b.t > 3 && pd > notice * D.Charge)) {
+        b.state = 'graze';
+        b.wait = 2;
+        b.tx = b.x;
+        b.ty = b.y;
+      } else if (pd < notice * (D.Charge || 0.5) || (mode === 'run' && b.t > 0.6)) this.startCharge(b);
+    } else if (b.state === 'charge') {
+      this.turn(b, toP, (SV.B().ChargeTurn || 2.2) * dt);
+      this.step(area, b, D.ChargeSpeed || 400, dt);
+      if (pd < (D.Radius || 26) + 22) {
+        if (events.bite) events.bite(b, Math.round((D.Damage || 15) * this.danger()));
+        this.backOff(b, toP + Math.PI);
+      } else if (b.t > (D.ChargeSeconds || 2.2) || this.nearFire(area, b.x, b.y, 60)) this.backOff(b, b.angle + Math.PI * (0.7 + Math.random() * 0.6));
+    } else if (b.state === 'back') {
+      // Trots off a little, then turns to face you again (or calms down if you are gone).
+      this.step(area, b, (D.ChargeSpeed || 400) * 0.35, dt);
+      if (b.t > 1.6) {
+        b.state = pd < notice ? 'alert' : 'graze';
+        b.t = 0;
+        b.wait = 1;
+        b.tx = b.x;
+        b.ty = b.y;
+      }
+    } else if (b.state === 'flee') {
+      const away = this.edge(area, b);
+      this.turn(b, away === null ? toP + Math.PI : away, 4 * dt);
+      this.step(area, b, (D.ChargeSpeed || 400) * 0.8, dt);
+      if (b.t > 4 && pd > notice * 1.4) {
+        b.state = 'graze';
+        b.tx = b.x;
+        b.ty = b.y;
+      }
+    }
+  },
+  // It lowers its head and comes straight for you.
+  startCharge(b) {
+    const p = SV.run.player;
+    b.state = 'charge';
+    b.t = 0;
+    b.angle = Math.atan2(p.y - b.y, p.x - b.x);
+  },
+  backOff(b, angle) {
+    b.state = 'back';
+    b.t = 0;
+    b.angle = angle;
+  },
+  // Wolves: arrive at night, circle, lunge, leave at dawn.
+  night(area, player, events) {
+    const map = SV.Run.map();
+    if (!map.Wolves) return;
+    const run = SV.run;
+    const night = this.isNight(run.hour);
+    const key = run.day + (run.hour < 12 ? -1 : 0); // one roll per night (evening and the small hours)
+    if (night && area.wolfNight !== key) {
+      area.wolfNight = key;
+      if (Math.random() < Math.min(0.95, map.Wolves * this.danger())) {
+        const [lo, hi] = SV.B().WolfPack || [2, 3];
+        const n = lo + Math.floor(Math.random() * (hi - lo + 1));
+        const a = Math.random() * 6.28;
+        for (let i = 0; i < n; i++) {
+          const S = area.size;
+          const x = SV.util.clamp(player.x + Math.cos(a + i * 0.3) * 900, 60, S - 60);
+          const y = SV.util.clamp(player.y + Math.sin(a + i * 0.3) * 900, 60, S - 60);
+          const w = { id: area.nextId++, type: 'wolf', x, y, state: 'prowl', hp: this.def('wolf').Hp || 2, t: 0, angle: a + Math.PI,
+            slot: (i / n) * 6.28, lunge: this.lungeDelay(i), lastTx: x, lastTy: y };
+          area.beasts.push(w);
+          if (events.spawn) events.spawn(w);
+        }
+        if (events.howl) events.howl();
+      }
+    }
+    if (!night) for (const b of area.beasts) if (b.type === 'wolf' && b.state !== 'flee') this.scatter(b);
+  },
+  lungeDelay(i) {
+    const [lo, hi] = this.def('wolf').LungeAfter || [4, 8];
+    return lo + Math.random() * (hi - lo) + (i || 0) * 2;
+  },
+  scatter(b) {
+    b.state = 'flee';
+    b.t = 0;
+  },
+  pack(area, b, D, dt, player, events) {
+    const pd = SV.util.dist(b.x, b.y, player.x, player.y);
+    const toP = Math.atan2(player.y - b.y, player.x - b.x);
+    // In the fire's light the wolves hold back at the edge of it.
+    const safe = this.nearFire(area, player.x, player.y, 20);
+    if (b.state === 'prowl') {
+      b.slot += dt * 0.35;
+      let r = D.Circle || 250;
+      let cx = player.x;
+      let cy = player.y;
+      if (safe) {
+        cx = area.cx;
+        cy = area.cy;
+        r = (SV.B().FireRadius || 230) + (D.FireKeepOff || 140);
+      }
+      const tx = cx + Math.cos(b.slot) * r;
+      const ty = cy + Math.sin(b.slot) * r;
+      const dd = SV.util.dist(b.x, b.y, tx, ty);
+      if (dd > 6) {
+        this.turn(b, Math.atan2(ty - b.y, tx - b.x), 6 * dt);
+        this.step(area, b, Math.min(dd / dt, dd > 300 ? D.RunSpeed || 380 : D.Speed * 1.6 || 150), dt);
+      } else b.angle = toP;
+      b.moving = dd > 6;
+      b.lunge -= dt;
+      if (b.lunge <= 0 && !safe && pd < r * 1.5 && !area.beasts.some((o) => o.type === 'wolf' && o.state === 'lunge')) {
+        b.state = 'lunge';
+        b.t = 0;
+      }
+    } else if (b.state === 'lunge') {
+      this.turn(b, toP, 5 * dt);
+      this.step(area, b, D.RunSpeed || 380, dt);
+      if (pd < (D.Radius || 22) + 20) {
+        if (events.bite) events.bite(b, Math.round((D.Damage || 10) * this.danger()));
+        b.state = 'prowl';
+        b.lunge = this.lungeDelay(0);
+      } else if (b.t > 2 || safe) {
+        b.state = 'prowl';
+        b.lunge = this.lungeDelay(0) * 0.5;
+      }
+    } else if (b.state === 'flee') {
+      // Off and away: gone once out of the area.
+      const S = area.size;
+      const out = Math.atan2(b.y - S / 2, b.x - S / 2);
+      this.turn(b, pd < 400 ? Math.atan2(b.y - player.y, b.x - player.x) : out, 4 * dt);
+      [b.x, b.y] = [b.x + Math.cos(b.angle) * (D.RunSpeed || 380) * dt, b.y + Math.sin(b.angle) * (D.RunSpeed || 380) * dt];
+      if (b.x < -40 || b.y < -40 || b.x > S + 40 || b.y > S + 40 || b.t > 12) b.gone = true;
+    }
+  },
+  // A shot hits for dmg. Returns 'dead' or 'hurt'.
+  hit(area, b, dmg) {
+    const D = this.def(b.type);
+    b.hp -= dmg;
+    if (b.hp <= 0) {
+      this.kill(area, b, b.x, b.y);
+      if (D.Kind === 'pack') {
+        for (const o of area.beasts) if (o.type === 'wolf') this.scatter(o);
+      }
+      return 'dead';
+    }
+    if (D.Kind === 'pack') {
+      for (const o of area.beasts) if (o.type === 'wolf') this.scatter(o);
+    } else if (D.Kind === 'charger') {
+      if (b.hp <= (D.FleeBelowHp || 0)) this.scatter(b);
+      else this.startCharge(b);
+    } else this.scatter(b);
+    return 'hurt';
+  },
+  kill(area, b, x, y) {
+    const D = this.def(b.type);
+    const i = area.beasts.indexOf(b);
+    if (i >= 0) area.beasts.splice(i, 1);
+    if (D.Kind !== 'pack' && b.type !== 'bear') area.beastRespawns.push({ type: b.type, at: SV.now() + (SV.B().BeastRespawnHours || 40) });
+    const ob = { id: area.nextId++, t: 'carcass', beast: b.type, x: Math.round(x), y: Math.round(y), r: 30, a: b.angle, meat: D.DropQty || 0 };
+    area.objs.push(ob);
+    return ob;
+  },
+  respawn(area, now, events) {
+    if (!area.beastRespawns || !area.beastRespawns.length) return;
+    const due = area.beastRespawns.filter((r) => now >= r.at);
+    if (!due.length) return;
+    area.beastRespawns = area.beastRespawns.filter((r) => now < r.at);
+    for (const r of due) {
+      const b = this.make(area, r.type);
+      area.beasts.push(b);
+      if (events && events.spawn) events.spawn(b);
+    }
+  },
+  // Sleeping or resting: the animals wander off to new spots, and wolves may come into a dark camp.
+  // Returns {bitten} (health lost).
+  offline(area, hours, fireLitAtEnd) {
+    const res = { bitten: 0 };
+    if (!area.beasts) return res;
+    this.respawn(area, SV.now());
+    area.beasts = area.beasts.filter((b) => b.type !== 'wolf');
+    for (const b of area.beasts) {
+      [b.x, b.y] = SV.Deer.openSpot(area);
+      b.tx = b.x;
+      b.ty = b.y;
+      b.state = 'graze';
+    }
+    const map = SV.Run.map();
+    const B = SV.B();
+    if (!map.Wolves || fireLitAtEnd) return res;
+    // Night hours slept without a fire.
+    let nightHours = 0;
+    for (let h = 0; h < hours; h++) if (this.isNight((SV.run.hour - hours + h + 48) % 24)) nightHours++;
+    if (!nightHours) return res;
+    const p = Math.min(0.9, (B.WolfCampChance || 0.35) * map.Wolves * 2 * this.danger() * Math.min(1, nightHours / 6));
+    if (Math.random() < p) {
+      res.bitten = Math.round((B.WolfCampBite || 18) * this.danger() * (area.shelter ? 0.6 : 1));
+      SV.run.player.health = Math.max(1, SV.run.player.health - res.bitten);
+      SV.run.player.hurtBy = 'wolf';
+    }
+    return res;
+  },
+};
+
+};
+gdjs.AreaCode.userFunc0xb46160 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1196,7 +1543,7 @@ SV.Deer = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb16600 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb46310 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1211,7 +1558,21 @@ SV.Body = {
     if (area && area.fire.lit && SV.util.dist(x, y, area.cx, area.cy) < (B.FireRadius || 230)) t += B.FireWarmth || 14;
     if (area && area.shelter && SV.World.inCamp(area, x, y)) t += B.ShelterWarmth || 7;
     t -= SV.Weather.chill(SV.run.player);
+    t += this.furWarmth();
     return t;
+  },
+  // Fur clothes in the bag are worn: each kind counts once (a hood and a cloak).
+  furWarmth() {
+    let w = 0;
+    for (const id of Object.keys(SV.run.inv)) if (SV.run.inv[id] > 0 && SV.item(id).Warmth) w += SV.item(id).Warmth;
+    return w;
+  },
+  // An animal's bite or charge.
+  wound(n, by) {
+    const p = SV.run.player;
+    p.health = Math.max(0, p.health - n);
+    p.hurtBy = by;
+    p.hurtAt = SV.now();
   },
   // act: {kcal, water, energy} extra costs already summed for this step; temp: felt temperature
   tick(hours, act, temp) {
@@ -1329,7 +1690,7 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb15960 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb464c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1487,7 +1848,7 @@ SV.Weather = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb154f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb46670 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1670,7 +2031,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0xb14e68 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb46820 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1766,7 +2127,7 @@ SV.Menu = class {
       y += 140;
     }
     this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });
-    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), rabbit and deer: ScratchIO · CC0', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
+    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), animals: ScratchIO · CC0', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });
   }
   cards(list, pick, tagPrefix, subFn) {
     const W = this.W();
@@ -1934,7 +2295,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0xb14c68 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb469d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2030,7 +2391,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb0d710 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb46b80 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2047,6 +2408,7 @@ SV.View = class {
     this.objs = {}; // area object id -> sprite
     this.rabbits = {}; // rabbit id -> sprite
     this.deer = {}; // deer id -> sprite
+    this.beasts = {}; // boar, fox, wolf, bear id -> sprite
     this.trapShapes = [];
     this.campParts = [];
     this.campSig = '';
@@ -2132,6 +2494,7 @@ SV.View = class {
     for (const ob of a.objs) this.addObj(ob);
     for (const r of a.rabbits) this.addRabbit(r);
     this.rebuildDeer();
+    this.rebuildBeasts();
     this.drawCamp();
     this.drawTraps();
     // Night: a dark layer with a lit circle around the camp fire.
@@ -2169,6 +2532,9 @@ SV.View = class {
       flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
       smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
       coconut: 'icon_coconut', bottle_snow: 'icon_bottle', deer_snare: 'snare', stakes: 'icon_stave',
+      raw_pork: 'icon_raw_meat', raw_bear: 'icon_raw_meat', cooked_pork: 'icon_cooked_meat', cooked_bear: 'icon_cooked_meat',
+      pork_jerky: 'icon_dried_meat', bear_jerky: 'icon_dried_meat', boar_hide: 'icon_hide_boar', fox_pelt: 'icon_pelt_fox',
+      wolf_pelt: 'icon_pelt_wolf', bear_hide: 'icon_hide_bear', fur_hat: 'icon_fur_hat', fur_cloak: 'icon_fur_cloak',
     };
     return map[id] || 'icon_pouch';
   }
@@ -2236,7 +2602,7 @@ SV.View = class {
         anim = SV.View.icon(ob.item);
         break;
       case 'carcass':
-        anim = 'carcass';
+        anim = ob.beast ? ob.beast + '_dead' : 'carcass';
         sc = 1;
         z = 15;
         break;
@@ -2323,6 +2689,40 @@ SV.View = class {
       o.setColor(hurt ? '255;170;170' : '255;255;255');
     }
   }
+  // ---------- boars, foxes, wolves, bears ----------
+  rebuildBeasts() {
+    for (const o of Object.values(this.beasts || {})) o.deleteFromScene();
+    this.beasts = {};
+    for (const b of this.area.beasts || []) this.addBeast(b);
+  }
+  addBeast(b) {
+    this.beasts = this.beasts || {};
+    if (this.beasts[b.id]) return;
+    const o = SV.sprite(this.scene, '', b.type + '_walk', b.x, b.y, SV.View.yz(b.y));
+    o.lx = b.x;
+    o.ly = b.y;
+    this.beasts[b.id] = o;
+  }
+  removeBeast(b) {
+    const o = (this.beasts || {})[b.id];
+    if (o) o.deleteFromScene();
+    if (this.beasts) delete this.beasts[b.id];
+  }
+  updateBeasts() {
+    for (const b of this.area.beasts || []) {
+      const o = this.beasts[b.id];
+      if (!o) continue;
+      const D = SV.data.animals[b.type] || {};
+      const run = b.state === 'charge' || b.state === 'flee' || b.state === 'lunge' || b.state === 'back';
+      // Standing: the boar and bear root about or watch you, the fox sniffs, a wolf howls once it arrives.
+      let still = b.type + (b.type === 'wolf' ? (b.t < 3 && b.state === 'prowl' ? '_howl' : '_stand') : '_idle');
+      if (b.state === 'alert') still = b.type + '_stand';
+      SV.View.moveAnimal(o, b.x, b.y, b.angle, run ? b.type + '_run' : b.type + '_walk', still);
+      o.setColor(b.hp < (D.Hp || 1) ? '255;170;170' : '255;255;255');
+      // A charging animal shows its intent: a red tint when it comes for you.
+      if (b.state === 'charge' || b.state === 'lunge') o.setColor('255;200;190');
+    }
+  }
   // ---------- a spear or arrow in flight ----------
   drawShot(s) {
     const v = this.shot;
@@ -2355,6 +2755,27 @@ SV.View = class {
       SV.fill(o, '58;42;26', 0.6 * fresh * fade);
       const c = Math.cos(k.a);
       const s = Math.sin(k.a);
+      if (k.k === 'b') {
+        // A boar: a small split hoof with dew claws behind.
+        o.drawEllipse(k.x + c * 3 - s * 2.5, k.y + s * 3 + c * 2.5, 5, 3);
+        o.drawEllipse(k.x + c * 3 + s * 2.5, k.y + s * 3 - c * 2.5, 5, 3);
+        o.drawCircle(k.x - c * 3 - s * 4, k.y - s * 3 + c * 4, 1.6);
+        o.drawCircle(k.x - c * 3 + s * 4, k.y - s * 3 - c * 4, 1.6);
+        continue;
+      }
+      if (k.k === 'f' || k.k === 'w') {
+        // Fox or wolf: a pad and four toes in a line of single prints (a wolf's are bigger).
+        const z = k.k === 'w' ? 1.5 : 1;
+        o.drawCircle(k.x, k.y, 3.4 * z);
+        for (const [f, sd] of [[5, -2.4], [5, 2.4], [3.4, -4.6], [3.4, 4.6]]) o.drawCircle(k.x + c * f * z - s * sd * z, k.y + s * f * z + c * sd * z, 1.5 * z);
+        continue;
+      }
+      if (k.k === 'B') {
+        // A bear: a broad pad and five toes.
+        o.drawEllipse(k.x - s * 0, k.y, 9, 7);
+        for (let i = -2; i <= 2; i++) o.drawCircle(k.x + c * 11 - s * i * 4.2, k.y + s * 11 + c * i * 4.2, 2.4);
+        continue;
+      }
       if (k.k === 'd') {
         // A deer's split hoof: two slim halves.
         o.drawEllipse(k.x + c * 4 - s * 3, k.y + s * 4 + c * 3, 7, 4);
@@ -2613,7 +3034,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0xb0d410 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb46d30 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2818,7 +3239,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0xb0cf50 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb46ee0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3083,7 +3504,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb19b80 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb47090 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3292,7 +3713,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb19808 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb47240 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3392,11 +3813,15 @@ SV.Hunt = {
     const reach = s.kind === 'arrow' ? 8 : 12;
     let hitR = null;
     let hitD = null;
+    let hitB = null;
     for (const r of a.rabbits) {
       if (r.state !== 'hidden' && SV.util.dist(s.x, s.y, r.x, r.y) < (SV.Animals.def().Radius || 14) + reach) hitR = r;
     }
     for (const d of a.deer || []) {
       if (SV.util.dist(s.x, s.y, d.x, d.y) < (SV.Deer.def().Radius || 26) + reach) hitD = d;
+    }
+    for (const b of a.beasts || []) {
+      if (SV.util.dist(s.x, s.y, b.x, b.y) < (SV.Beasts.def(b.type).Radius || 24) + reach) hitB = b;
     }
     for (const o of a.objs) {
       if (o.solid && SV.util.dist(s.x, s.y, o.x, o.y) < (o.t === 'tree' ? 16 : o.r)) land = true;
@@ -3429,6 +3854,22 @@ SV.Hunt = {
         if (s.kind === 'arrow') kept = false;
       }
       land = true;
+    } else if (hitB) {
+      const D = SV.Beasts.def(hitB.type);
+      const res = SV.Beasts.hit(a, hitB, s.dmg);
+      if (res === 'dead') {
+        this.view.removeBeast(hitB);
+        this.view.addObj(a.objs[a.objs.length - 1]);
+        SV.run.stats.beasts = (SV.run.stats.beasts || 0) + 1;
+        this.xp('hunting', D.HuntXp || 50);
+        this.ui.toast('The ' + D.Name.toLowerCase() + ' is down!' + (D.Kind === 'pack' ? ' The rest of the pack runs.' : ''), SV.C.good);
+      } else {
+        this.xp('hunting', 10);
+        const what = { pack: 'Yelping, the wolves scatter into the dark.', charger: hitB.state === 'flee' ? 'Hit! It runs, badly hurt.' : 'Hit! It turns on you... get out of the way!', shy: 'Hit! It is away.' };
+        this.ui.toast(what[D.Kind] || 'Hit!', D.Kind === 'charger' && hitB.state === 'charge' ? SV.C.bad : SV.C.accent);
+        if (s.kind === 'arrow') kept = false;
+      }
+      land = true;
     }
     if (land) {
       this.shot = null;
@@ -3438,7 +3879,7 @@ SV.Hunt = {
         this.ui.toast('The arrow broke.');
       }
       if (kept) this.dropItem(s.kind === 'arrow' ? 'arrow' : 'spear', s.x, s.y);
-      if (!hitR && !hitD) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : 'Missed. Go and get your spear.');
+      if (!hitR && !hitD && !hitB) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : 'Missed. Go and get your spear.');
     }
   },
   butcher(o) {
@@ -3446,16 +3887,46 @@ SV.Hunt = {
       this.ui.toast('You need a knife to butcher it. (Craft a stone knife from 2 stones.)', SV.C.bad);
       return;
     }
-    const D = SV.Deer.def();
-    SV.Run.add(D.Drop || 'raw_venison', o.meat || D.DropQty || 3);
-    if (D.Hide) SV.Run.add(D.Hide);
+    const D = o.beast ? SV.Beasts.def(o.beast) : SV.Deer.def();
+    const got = [];
+    const meat = o.beast ? o.meat || 0 : o.meat || D.DropQty || 3;
+    if (D.Drop && meat) {
+      SV.Run.add(D.Drop, meat);
+      got.push('+' + meat + ' ' + SV.item(D.Drop).Name.toLowerCase());
+    }
+    if (D.Hide) {
+      SV.Run.add(D.Hide);
+      got.push('+1 ' + SV.item(D.Hide).Name.toLowerCase());
+    }
     this.removeObj(o);
-    this.work(4);
-    SV.Run.advance(0.5);
+    this.work(D.Kind === 'shy' ? 2 : 4);
+    SV.Run.advance(o.beast === 'bear' ? 1 : 0.5);
     this.xp('hunting', D.ButcherXp || 15);
     const w = SV.Run.weight();
-    this.ui.toast('+' + (o.meat || 3) + ' raw venison, +1 deer hide (' + SV.util.kg(w) + ' kg carried)', SV.C.good);
+    this.ui.toast(got.join(', ') + ' (' + SV.util.kg(w) + ' kg carried)', SV.C.good);
     if (w > SV.Run.carryLimit()) this.ui.toast('Heavy! Too much to carry fast. Cook, smoke or drop some.', SV.C.bad);
+  },
+  beastEvents() {
+    const near = (b) => SV.util.dist(b.x, b.y, SV.run.player.x, SV.run.player.y) < 700;
+    return {
+      spawn: (b) => this.view.addBeast(b),
+      leave: (b) => this.view.removeBeast(b),
+      howl: () => this.ui.toast('Wolves howl somewhere close. Get back to your fire!', SV.C.bad),
+      bite: (b, n) => {
+        SV.Body.wound(n, b.type);
+        this.shake = 0.35;
+        const say = { wolf: 'A wolf bites you!', boar: 'The boar slams into you!', bear: 'The bear swipes you!' };
+        this.ui.toast((say[b.type] || 'You are hurt!') + ' Health -' + n, SV.C.bad);
+      },
+      pit: (trap, b) => {
+        this.view.removeBeast(b);
+        this.view.drawTraps();
+        const c = this.area.objs[this.area.objs.length - 1];
+        if (c && c.t === 'carcass') this.view.addObj(c);
+        this.xp('trapping', SV.B().DeerTrapXp || 60);
+        this.ui.toast(near(trap) ? 'The ' + SV.Beasts.def(b.type).Name.toLowerCase() + ' crashed into your pit!' : 'A crash of branches, then silence...', SV.C.good);
+      },
+    };
   },
   deerEvents() {
     const near = (t) => SV.util.dist(t.x, t.y, SV.run.player.x, SV.run.player.y) < 700;
@@ -3489,7 +3960,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb18608 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb473f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4011,6 +4482,9 @@ SV.Panels = {
   },
   deathCause() {
     const p = SV.run.player;
+    if (p.hurtBy && SV.now() - (p.hurtAt || 0) < 2) {
+      return { wolf: 'The wolves dragged you down.', bear: 'The bear mauled you.', boar: 'The boar gored you.' }[p.hurtBy] || 'A wild animal killed you.';
+    }
     if (p.water <= 0) return 'You died of thirst.';
     if (p.heat <= 15) return 'The cold took you in the night.';
     if (p.kcal <= 0) return 'You starved.';
@@ -4020,7 +4494,7 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0xb14a30 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb475a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4044,6 +4518,7 @@ SV.Area = class {
     this.area = SV.run.area;
     // Areas from saves made before deer, cooking slots and the rack.
     if (!this.area.deer) SV.Deer.populate(this.area);
+    if (!this.area.beasts) SV.Beasts.populate(this.area);
     this.area.blood = this.area.blood || [];
     this.area.fire.cook = this.area.fire.cook || [];
     if (this.area.rack === undefined) this.area.rack = null;
@@ -4058,6 +4533,7 @@ SV.Area = class {
     this.aim = null; // {t, angle, w: 'spear'|'bow'}
     this.shot = null; // a spear or arrow in flight
     SV.Deer.onSpawn = (d) => this.view.addDeer(d);
+    this.beastEv = this.beastEvents();
     this.target = null;
     this.timers = { regrow: 0, track: 0, auto: SV.now() };
     const p = SV.run.player;
@@ -4079,6 +4555,7 @@ SV.Area = class {
       tracks: this.area && this.area.tracks.length, known: run && run.known, scouted: this.area && !!this.area.scouted,
       paths: this.area && this.area.paths, fish: this.area && this.area.fish, fishing: this.fish && { state: this.fish.state, prog: this.fish.prog, tension: this.fish.tension, t: this.fish.t }, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
+      beasts: this.area && (this.area.beasts || []).map((b) => ({ type: b.type, x: Math.round(b.x), y: Math.round(b.y), state: b.state, hp: b.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
       weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
       weapon: this.currentWeapon && this.currentWeapon(), aim: this.aim && { w: this.aim.w, t: this.aim.t, draw: this.draw() }, shot: !!this.shot, over: run && run.over, areaNo: run && run.areaNo,
@@ -4137,11 +4614,13 @@ SV.Area = class {
     const msgs = this.passTime(hours, isSleep ? { sleep: true } : { rest: true });
     const caught = SV.Animals.offline(this.area, hours);
     const deer = SV.Deer.offline(this.area, hours);
+    const beasts = SV.Beasts.offline(this.area, hours, this.area.fire.lit);
     for (const o of this.area.objs) if (o.t === 'carcass' && !this.view.objs[o.id]) this.view.addObj(o);
     for (const r of Object.values(this.view.rabbits)) r.deleteFromScene();
     this.view.rabbits = {};
     for (const r of this.area.rabbits) this.view.addRabbit(r);
     this.view.rebuildDeer();
+    this.view.rebuildBeasts();
     this.view.drawTraps();
     this.view.drawCamp();
     if (SV.Body.dead()) {
@@ -4155,6 +4634,10 @@ SV.Area = class {
     if (deer.snared) this.ui.toast('A deer is thrashing in your deer snare! Hurry.', SV.C.good);
     if (deer.pits) this.ui.toast('Something fell into your pit in the night.', SV.C.good);
     if (deer.escaped) this.ui.toast('Your deer snare is torn: something big broke free.', SV.C.bad);
+    if (beasts.bitten) {
+      this.ui.toast('Wolves came into the dark camp in the night! Health -' + beasts.bitten, SV.C.bad);
+      this.ui.toast('Keep the fire going through the night.', SV.C.accent);
+    }
     if (isSleep) SV.Run.save();
     this.openCamp();
   }
@@ -4224,7 +4707,8 @@ SV.Area = class {
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
       else if (o.t === 'hill') label = 'Climb the hill';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
-      if (label) consider({ kind: 'obj', obj: o, label }, d - reach);
+      // A carcass comes before whatever bush or stick lies next to it.
+      if (label) consider({ kind: 'obj', obj: o, label }, d - reach - (o.t === 'carcass' ? 30 : 0));
     }
     // At the creek or the sea: fish with a rod, else drink (the sea is salt).
     if (!best && SV.World.nearWater(a, p.x, p.y)) {
@@ -4674,6 +5158,7 @@ SV.Area = class {
       };
       SV.Animals.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, events);
       SV.Deer.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, this.deerEvents());
+      SV.Beasts.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, this.beastEv);
       for (const [m, c] of this.cookTick(hours)) this.ui.toast(m, c);
       this.updateCookPanel();
       this.timers.regrow += hours;
@@ -4729,6 +5214,7 @@ SV.Area = class {
     this.view.placePlayer(p, this.aim ? this.aim.w : this.currentWeapon(), this.aim ? this.draw() : 0);
     this.view.updateRabbits();
     this.view.updateDeer();
+    this.view.updateBeasts();
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
     this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());
@@ -4747,7 +5233,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing);
 
 };
-gdjs.AreaCode.userFunc0xb157f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0xb45130 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -4759,7 +5245,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0xb152f0(runtimeScene);
+gdjs.AreaCode.userFunc0xb458f0(runtimeScene);
 
 }
 
@@ -4767,7 +5253,7 @@ gdjs.AreaCode.userFunc0xb152f0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb366d8(runtimeScene);
+gdjs.AreaCode.userFunc0xb45aa0(runtimeScene);
 
 }
 
@@ -4775,7 +5261,7 @@ gdjs.AreaCode.userFunc0xb366d8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb15e48(runtimeScene);
+gdjs.AreaCode.userFunc0xb45c50(runtimeScene);
 
 }
 
@@ -4783,7 +5269,7 @@ gdjs.AreaCode.userFunc0xb15e48(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb1c190(runtimeScene);
+gdjs.AreaCode.userFunc0xb45e00(runtimeScene);
 
 }
 
@@ -4791,7 +5277,7 @@ gdjs.AreaCode.userFunc0xb1c190(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb1c280(runtimeScene);
+gdjs.AreaCode.userFunc0xb45fb0(runtimeScene);
 
 }
 
@@ -4799,7 +5285,7 @@ gdjs.AreaCode.userFunc0xb1c280(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb16600(runtimeScene);
+gdjs.AreaCode.userFunc0xb46160(runtimeScene);
 
 }
 
@@ -4807,7 +5293,7 @@ gdjs.AreaCode.userFunc0xb16600(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb15960(runtimeScene);
+gdjs.AreaCode.userFunc0xb46310(runtimeScene);
 
 }
 
@@ -4815,7 +5301,7 @@ gdjs.AreaCode.userFunc0xb15960(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb154f0(runtimeScene);
+gdjs.AreaCode.userFunc0xb464c0(runtimeScene);
 
 }
 
@@ -4823,7 +5309,7 @@ gdjs.AreaCode.userFunc0xb154f0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb14e68(runtimeScene);
+gdjs.AreaCode.userFunc0xb46670(runtimeScene);
 
 }
 
@@ -4831,7 +5317,7 @@ gdjs.AreaCode.userFunc0xb14e68(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb14c68(runtimeScene);
+gdjs.AreaCode.userFunc0xb46820(runtimeScene);
 
 }
 
@@ -4839,7 +5325,7 @@ gdjs.AreaCode.userFunc0xb14c68(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb0d710(runtimeScene);
+gdjs.AreaCode.userFunc0xb469d0(runtimeScene);
 
 }
 
@@ -4847,7 +5333,7 @@ gdjs.AreaCode.userFunc0xb0d710(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb0d410(runtimeScene);
+gdjs.AreaCode.userFunc0xb46b80(runtimeScene);
 
 }
 
@@ -4855,7 +5341,7 @@ gdjs.AreaCode.userFunc0xb0d410(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb0cf50(runtimeScene);
+gdjs.AreaCode.userFunc0xb46d30(runtimeScene);
 
 }
 
@@ -4863,7 +5349,7 @@ gdjs.AreaCode.userFunc0xb0cf50(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb19b80(runtimeScene);
+gdjs.AreaCode.userFunc0xb46ee0(runtimeScene);
 
 }
 
@@ -4871,7 +5357,7 @@ gdjs.AreaCode.userFunc0xb19b80(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb19808(runtimeScene);
+gdjs.AreaCode.userFunc0xb47090(runtimeScene);
 
 }
 
@@ -4879,7 +5365,7 @@ gdjs.AreaCode.userFunc0xb19808(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb18608(runtimeScene);
+gdjs.AreaCode.userFunc0xb47240(runtimeScene);
 
 }
 
@@ -4887,7 +5373,7 @@ gdjs.AreaCode.userFunc0xb18608(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb14a30(runtimeScene);
+gdjs.AreaCode.userFunc0xb473f0(runtimeScene);
 
 }
 
@@ -4895,12 +5381,20 @@ gdjs.AreaCode.userFunc0xb14a30(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xb157f0(runtimeScene);
+gdjs.AreaCode.userFunc0xb475a0(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0xb151f0 = function GDJSInlineCode(runtimeScene) {
+{
+
+
+gdjs.AreaCode.userFunc0xb45130(runtimeScene);
+
+}
+
+
+};gdjs.AreaCode.userFunc0xb454f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -4926,7 +5420,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0xb151f0(runtimeScene);
+gdjs.AreaCode.userFunc0xb454f0(runtimeScene);
 
 }
 

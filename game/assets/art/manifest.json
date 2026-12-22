@@ -12,6 +12,177 @@
   "speed": 0,
   "w": 39
  },
+ "bear_dead": {
+  "frames": [
+   "bear_dead.png"
+  ],
+  "h": 122,
+  "loop": false,
+  "origin": [
+   31,
+   61
+  ],
+  "speed": 0,
+  "w": 63
+ },
+ "bear_idle": {
+  "frames": [
+   "bear_idle_0.png",
+   "bear_idle_1.png",
+   "bear_idle_2.png",
+   "bear_idle_3.png",
+   "bear_idle_4.png",
+   "bear_idle_5.png",
+   "bear_idle_6.png",
+   "bear_idle_7.png",
+   "bear_idle_8.png",
+   "bear_idle_9.png",
+   "bear_idle_10.png",
+   "bear_idle_11.png"
+  ],
+  "h": 63,
+  "loop": true,
+  "origin": [
+   61,
+   31
+  ],
+  "speed": 0.18,
+  "w": 122
+ },
+ "bear_run": {
+  "frames": [
+   "bear_run_0.png",
+   "bear_run_1.png",
+   "bear_run_2.png",
+   "bear_run_3.png",
+   "bear_run_4.png"
+  ],
+  "h": 63,
+  "loop": true,
+  "origin": [
+   61,
+   31
+  ],
+  "speed": 0.08,
+  "w": 122
+ },
+ "bear_stand": {
+  "frames": [
+   "bear_stand.png"
+  ],
+  "h": 63,
+  "loop": false,
+  "origin": [
+   61,
+   31
+  ],
+  "speed": 0,
+  "w": 122
+ },
+ "bear_walk": {
+  "frames": [
+   "bear_walk_0.png",
+   "bear_walk_1.png",
+   "bear_walk_2.png",
+   "bear_walk_3.png",
+   "bear_walk_4.png",
+   "bear_walk_5.png",
+   "bear_walk_6.png",
+   "bear_walk_7.png"
+  ],
+  "h": 63,
+  "loop": true,
+  "origin": [
+   61,
+   31
+  ],
+  "speed": 0.12,
+  "w": 122
+ },
+ "boar_dead": {
+  "frames": [
+   "boar_dead.png"
+  ],
+  "h": 86,
+  "loop": false,
+  "origin": [
+   27,
+   43
+  ],
+  "speed": 0,
+  "w": 54
+ },
+ "boar_idle": {
+  "frames": [
+   "boar_idle_0.png",
+   "boar_idle_1.png",
+   "boar_idle_2.png",
+   "boar_idle_3.png",
+   "boar_idle_4.png",
+   "boar_idle_5.png",
+   "boar_idle_6.png",
+   "boar_idle_7.png"
+  ],
+  "h": 54,
+  "loop": true,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0.18,
+  "w": 86
+ },
+ "boar_run": {
+  "frames": [
+   "boar_run_0.png",
+   "boar_run_1.png",
+   "boar_run_2.png",
+   "boar_run_3.png",
+   "boar_run_4.png",
+   "boar_run_5.png"
+  ],
+  "h": 54,
+  "loop": true,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0.08,
+  "w": 86
+ },
+ "boar_stand": {
+  "frames": [
+   "boar_stand.png"
+  ],
+  "h": 54,
+  "loop": false,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0,
+  "w": 86
+ },
+ "boar_walk": {
+  "frames": [
+   "boar_walk_0.png",
+   "boar_walk_1.png",
+   "boar_walk_2.png",
+   "boar_walk_3.png",
+   "boar_walk_4.png",
+   "boar_walk_5.png",
+   "boar_walk_6.png",
+   "boar_walk_7.png"
+  ],
+  "h": 54,
+  "loop": true,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0.12,
+  "w": 86
+ },
  "bow": {
   "frames": [
    "bow.png"
@@ -284,6 +455,88 @@
   ],
   "speed": 0.1,
   "w": 36
+ },
+ "fox_dead": {
+  "frames": [
+   "fox_dead.png"
+  ],
+  "h": 70,
+  "loop": false,
+  "origin": [
+   20,
+   35
+  ],
+  "speed": 0,
+  "w": 40
+ },
+ "fox_idle": {
+  "frames": [
+   "fox_idle_0.png",
+   "fox_idle_1.png",
+   "fox_idle_2.png",
+   "fox_idle_3.png",
+   "fox_idle_4.png",
+   "fox_idle_5.png"
+  ],
+  "h": 40,
+  "loop": true,
+  "origin": [
+   35,
+   20
+  ],
+  "speed": 0.18,
+  "w": 70
+ },
+ "fox_run": {
+  "frames": [
+   "fox_run_0.png",
+   "fox_run_1.png",
+   "fox_run_2.png",
+   "fox_run_3.png",
+   "fox_run_4.png",
+   "fox_run_5.png"
+  ],
+  "h": 40,
+  "loop": true,
+  "origin": [
+   35,
+   20
+  ],
+  "speed": 0.08,
+  "w": 70
+ },
+ "fox_stand": {
+  "frames": [
+   "fox_stand.png"
+  ],
+  "h": 40,
+  "loop": false,
+  "origin": [
+   35,
+   20
+  ],
+  "speed": 0,
+  "w": 70
+ },
+ "fox_walk": {
+  "frames": [
+   "fox_walk_0.png",
+   "fox_walk_1.png",
+   "fox_walk_2.png",
+   "fox_walk_3.png",
+   "fox_walk_4.png",
+   "fox_walk_5.png",
+   "fox_walk_6.png",
+   "fox_walk_7.png"
+  ],
+  "h": 40,
+  "loop": true,
+  "origin": [
+   35,
+   20
+  ],
+  "speed": 0.12,
+  "w": 70
  },
  "herb": {
   "frames": [
@@ -726,6 +979,32 @@
   "speed": 0,
   "w": 32
  },
+ "icon_fur_cloak": {
+  "frames": [
+   "icon_fur_cloak.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "icon_fur_hat": {
+  "frames": [
+   "icon_fur_hat.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
  "icon_hatchet": {
   "frames": [
    "icon_hatchet.png"
@@ -755,6 +1034,32 @@
  "icon_hide": {
   "frames": [
    "icon_hide.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
+ "icon_hide_bear": {
+  "frames": [
+   "icon_hide_bear.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
+ "icon_hide_boar": {
+  "frames": [
+   "icon_hide_boar.png"
   ],
   "h": 32,
   "loop": false,
@@ -820,6 +1125,32 @@
  "icon_pack": {
   "frames": [
    "icon_pack.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
+ "icon_pelt_fox": {
+  "frames": [
+   "icon_pelt_fox.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
+ "icon_pelt_wolf": {
+  "frames": [
+   "icon_pelt_wolf.png"
   ],
   "h": 32,
   "loop": false,
@@ -1216,5 +1547,91 @@
   ],
   "speed": 0,
   "w": 96
+ },
+ "wolf_dead": {
+  "frames": [
+   "wolf_dead.png"
+  ],
+  "h": 86,
+  "loop": false,
+  "origin": [
+   27,
+   43
+  ],
+  "speed": 0,
+  "w": 54
+ },
+ "wolf_howl": {
+  "frames": [
+   "wolf_howl_0.png",
+   "wolf_howl_1.png",
+   "wolf_howl_2.png",
+   "wolf_howl_3.png",
+   "wolf_howl_4.png",
+   "wolf_howl_5.png",
+   "wolf_howl_6.png",
+   "wolf_howl_7.png",
+   "wolf_howl_8.png",
+   "wolf_howl_9.png"
+  ],
+  "h": 54,
+  "loop": true,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0.18,
+  "w": 86
+ },
+ "wolf_run": {
+  "frames": [
+   "wolf_run_0.png",
+   "wolf_run_1.png",
+   "wolf_run_2.png",
+   "wolf_run_3.png",
+   "wolf_run_4.png",
+   "wolf_run_5.png"
+  ],
+  "h": 54,
+  "loop": true,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0.08,
+  "w": 86
+ },
+ "wolf_stand": {
+  "frames": [
+   "wolf_stand.png"
+  ],
+  "h": 54,
+  "loop": false,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0,
+  "w": 86
+ },
+ "wolf_walk": {
+  "frames": [
+   "wolf_walk_0.png",
+   "wolf_walk_1.png",
+   "wolf_walk_2.png",
+   "wolf_walk_3.png",
+   "wolf_walk_4.png",
+   "wolf_walk_5.png",
+   "wolf_walk_6.png",
+   "wolf_walk_7.png"
+  ],
+  "h": 54,
+  "loop": true,
+  "origin": [
+   43,
+   27
+  ],
+  "speed": 0.12,
+  "w": 86
  }
 }

@@ -63,6 +63,13 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   escapes at `DeerEscapePerHour`) and `offline` (returns `{snared, pits, escaped}`). Area: `deerTrap(tr)`;
   events in `Hunt.deerEvents`. A carcass by a deer trap takes the action button before the trap's reset.
 - A deer that bolts from alert turns straight away from the player (`d.angle`), so it can be driven.
+- Other animals: `SV.Beasts` (`src/03_beasts.js`), `area.beasts = [{id, type, state, hp, ...}]`, numbers in
+  `Animals.<type>` with `Kind` shy (fox) / charger (boar, bear) / pack (wolves: spawned at night, one roll per
+  night, `area.wolfNight`). Map counts `Boars`, `Foxes`, `Wolves` (chance per night), `BearChance`; difficulty
+  `Danger` scales damage (`SV.Body.wound`, `player.hurtBy` for the death text). Lit fire = safe
+  (`Beasts.nearFire`). Carcasses have `beast: type` (anim `<type>_dead`); `Hunt.butcher` reads that type's
+  Drop/Hide. Running beasts fall into set pits. Items with `Warmth` add to the felt temperature when carried.
+  Track kinds: d deer, b boar, f fox, w wolf, B bear, none = rabbit. Test: `beasts`.
 - Maps (data `Maps`): `Theme` picks the scene objects `Ground_<theme>`/`Forest_<theme>` (grass, snow, swamp,
   sand; build_project `THEMES`, textures from slice_pack). Per map: `TreeKinds` (animation weights, saved as
   `obj.kind`), `CreekColors`, `CreekWidth`, `CreekEdge` (a band along the area edge), `Salt` (no drinking or
@@ -78,7 +85,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

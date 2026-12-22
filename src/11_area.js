@@ -20,6 +20,7 @@ SV.Area = class {
     this.area = SV.run.area;
     // Areas from saves made before deer, cooking slots and the rack.
     if (!this.area.deer) SV.Deer.populate(this.area);
+    if (!this.area.beasts) SV.Beasts.populate(this.area);
     this.area.blood = this.area.blood || [];
     this.area.fire.cook = this.area.fire.cook || [];
     if (this.area.rack === undefined) this.area.rack = null;
@@ -34,6 +35,7 @@ SV.Area = class {
     this.aim = null; // {t, angle, w: 'spear'|'bow'}
     this.shot = null; // a spear or arrow in flight
     SV.Deer.onSpawn = (d) => this.view.addDeer(d);
+    this.beastEv = this.beastEvents();
     this.target = null;
     this.timers = { regrow: 0, track: 0, auto: SV.now() };
     const p = SV.run.player;
@@ -55,6 +57,7 @@ SV.Area = class {
       tracks: this.area && this.area.tracks.length, known: run && run.known, scouted: this.area && !!this.area.scouted,
       paths: this.area && this.area.paths, fish: this.area && this.area.fish, fishing: this.fish && { state: this.fish.state, prog: this.fish.prog, tension: this.fish.tension, t: this.fish.t }, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
+      beasts: this.area && (this.area.beasts || []).map((b) => ({ type: b.type, x: Math.round(b.x), y: Math.round(b.y), state: b.state, hp: b.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
       weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
       weapon: this.currentWeapon && this.currentWeapon(), aim: this.aim && { w: this.aim.w, t: this.aim.t, draw: this.draw() }, shot: !!this.shot, over: run && run.over, areaNo: run && run.areaNo,
@@ -113,11 +116,13 @@ SV.Area = class {
     const msgs = this.passTime(hours, isSleep ? { sleep: true } : { rest: true });
     const caught = SV.Animals.offline(this.area, hours);
     const deer = SV.Deer.offline(this.area, hours);
+    const beasts = SV.Beasts.offline(this.area, hours, this.area.fire.lit);
     for (const o of this.area.objs) if (o.t === 'carcass' && !this.view.objs[o.id]) this.view.addObj(o);
     for (const r of Object.values(this.view.rabbits)) r.deleteFromScene();
     this.view.rabbits = {};
     for (const r of this.area.rabbits) this.view.addRabbit(r);
     this.view.rebuildDeer();
+    this.view.rebuildBeasts();
     this.view.drawTraps();
     this.view.drawCamp();
     if (SV.Body.dead()) {
@@ -131,6 +136,10 @@ SV.Area = class {
     if (deer.snared) this.ui.toast('A deer is thrashing in your deer snare! Hurry.', SV.C.good);
     if (deer.pits) this.ui.toast('Something fell into your pit in the night.', SV.C.good);
     if (deer.escaped) this.ui.toast('Your deer snare is torn: something big broke free.', SV.C.bad);
+    if (beasts.bitten) {
+      this.ui.toast('Wolves came into the dark camp in the night! Health -' + beasts.bitten, SV.C.bad);
+      this.ui.toast('Keep the fire going through the night.', SV.C.accent);
+    }
     if (isSleep) SV.Run.save();
     this.openCamp();
   }
@@ -200,7 +209,8 @@ SV.Area = class {
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
       else if (o.t === 'hill') label = 'Climb the hill';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
-      if (label) consider({ kind: 'obj', obj: o, label }, d - reach);
+      // A carcass comes before whatever bush or stick lies next to it.
+      if (label) consider({ kind: 'obj', obj: o, label }, d - reach - (o.t === 'carcass' ? 30 : 0));
     }
     // At the creek or the sea: fish with a rod, else drink (the sea is salt).
     if (!best && SV.World.nearWater(a, p.x, p.y)) {
@@ -650,6 +660,7 @@ SV.Area = class {
       };
       SV.Animals.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, events);
       SV.Deer.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, this.deerEvents());
+      SV.Beasts.update(a, dt, p, this.moveMode === 'stand' ? 'sneak' : this.moveMode, this.beastEv);
       for (const [m, c] of this.cookTick(hours)) this.ui.toast(m, c);
       this.updateCookPanel();
       this.timers.regrow += hours;
@@ -705,6 +716,7 @@ SV.Area = class {
     this.view.placePlayer(p, this.aim ? this.aim.w : this.currentWeapon(), this.aim ? this.draw() : 0);
     this.view.updateRabbits();
     this.view.updateDeer();
+    this.view.updateBeasts();
     this.view.fadeTrees(p.x, p.y);
     this.view.tick(dt);
     this.view.drawAim(p, this.aim ? this.aim.angle : null, this.aimCone(), this.aimRange());

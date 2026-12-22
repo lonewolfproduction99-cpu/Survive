@@ -9,7 +9,7 @@ sharp when GDevelop scales the screen. Writes game/assets/art/*.png and game/ass
 
 A few pictures are put together here from the pack's pieces (no new drawing): the grass ground and forest
 textures, the camp clearing, a bush with 0-6 berries (berry pixels in the pack's red), a brown mushroom
-(the red one recoloured), and the deer lying down and dead (ScratchIO frames cut and turned).
+(the red one recoloured), the deer lying down and dead animals (ScratchIO frames cut and turned), and pelt icons (the bag recoloured).
 
 Run: python3 tools/art/slice_pack.py
 """
@@ -221,6 +221,19 @@ def build():
     save("deer_bedded", lying, DS)
     # Dead: lying on its side (legs out), a little darker.
     save("carcass", ImageEnhance.Brightness(idle[0].rotate(-90, expand=True)).enhance(0.8), DS)
+    # The other wild animals from the same pack: boar, fox, wolf (it howls) and bear, each with a dead
+    # picture (frame 0 on its side, darker), like the deer's.
+    for kind, w, h, acts, sc in [("boar", 64, 40, ("Idle", "Walk", "Run"), 1.35), ("fox", 64, 36, ("Idle", "Walk", "Run"), 1.1),
+                                 ("wolf", 64, 40, ("Howl", "Walk", "Run"), 1.35), ("bear", 64, 33, ("Idle", "Walk", "Run"), 1.9)]:
+        first = None
+        frames = {}
+        for act in acts:
+            fr = scratchio("%s/%s_%s.png" % (kind.title(), kind.title(), act), w, h)
+            first = first or fr[0]
+            frames[act] = fr
+            anim("%s_%s" % (kind, act.lower()), fr, sc, {"Run": 0.08, "Walk": 0.12}.get(act, 0.18))
+        save(kind + "_stand", frames["Walk"][0] if kind == "wolf" else first, sc)  # wolf: a walk frame stands
+        save(kind + "_dead", ImageEnhance.Brightness(frames["Walk"][0].rotate(-90, expand=True)).enhance(0.8), sc)
 
     # ---- weapons, all pointing right ----
     save("arrow", load("Items/WeaponCharacter/Bow/Arrow.png"), 3)
@@ -251,6 +264,24 @@ def build():
         save("icon_" + k, load(f), 2)
     save("icon_smoked_fish", ImageEnhance.Brightness(load("Items/Food/Fish.png")).enhance(0.55), 2)
     save("icon_flint", ImageEnhance.Brightness(load("Items/Resource/Rock.png")).enhance(0.4), 2)
+    # Pelts and hides: the bag icon recoloured; fur clothes from the pack's hood and poncho.
+    def recolour(im, rgb):
+        im = im.copy()
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, gg, b, al = px[x, y]
+                if al:
+                    v = (r + gg + b) / 3 / 255
+                    px[x, y] = (int(rgb[0] * v * 1.4), int(rgb[1] * v * 1.4), int(rgb[2] * v * 1.4), al)
+        return im
+    bag = load("Items/Object/Bag.png")
+    save("icon_pelt_fox", recolour(bag, (190, 90, 40)), 2)
+    save("icon_pelt_wolf", recolour(bag, (110, 110, 118)), 2)
+    save("icon_hide_bear", recolour(bag, (110, 66, 40)), 2)
+    save("icon_hide_boar", recolour(bag, (120, 82, 50)), 2)
+    save("icon_fur_hat", load("Items/Equipment/Hat/HoodSnowLeather.png"), 2)
+    save("icon_fur_cloak", load("Items/Equipment/Cloth/PonchoDamaged.png"), 2)
     save("icon_charred", ImageEnhance.Brightness(load("Items/Food/Meat.png")).enhance(0.35), 2)
     save("icon_cordage", tile(camp, 10, 7, 2, 2).resize((16, 16), Image.NEAREST), 2)
 
