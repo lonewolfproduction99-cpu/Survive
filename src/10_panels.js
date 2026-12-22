@@ -4,6 +4,9 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 SV.Panels = {
   closePanel() {
     this.ui.clear('panel');
+    this.ui.clear('fishbtn');
+    this.fish = null;
+    this.fishBtnLabel = null;
     this.panel = null;
   },
   // A panel box filling most of the screen; returns {x, y (content top), w, bottom}.
@@ -57,7 +60,8 @@ SV.Panels = {
       items.push({ tag: 'camp:buildfire', label: 'Build fire pit', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildFire() });
     } else if (!fire.lit) {
       const m = SV.Run.count('matches');
-      items.push({ tag: 'camp:light', label: 'Light fire', sub: m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)', onTap: () => this.lightFire(), color: '110;70;34' });
+      const how = SV.Run.hasFlag('FireSteel') ? 'Strike flint and steel' : m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)';
+      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34' });
     } else {
       items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h more · have ' + SV.Run.count('stick'),
         disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
@@ -109,6 +113,18 @@ SV.Panels = {
     this.openCamp();
   },
   lightFire() {
+    // Flint and steel: sparks every time, but they struggle in the rain like a match.
+    if (SV.Run.hasFlag('FireSteel')) {
+      this.work(0.5);
+      if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
+        this.ui.toast('Sparks hiss out on the wet tinder. Try again, or build a lean-to.', SV.C.bad);
+        if (this.panel === 'cook') this.openCook();
+        else this.openCamp();
+        return;
+      }
+      this.fireLit('steel');
+      return;
+    }
     if (SV.Run.count('matches')) {
       SV.Run.remove('matches');
       if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
@@ -128,7 +144,8 @@ SV.Panels = {
     f.lit = true;
     f.fuel = Math.max(f.fuel, (B.FireStickHours || 0.75) * 3);
     this.xp('firecraft', (SV.data.camp.Fire || {}).Xp || 20);
-    this.ui.toast(match ? 'The match catches. Your fire is burning.' : 'Smoke, then a flame! Your fire is burning.', SV.C.good);
+    this.ui.toast(match === 'steel' ? 'A shower of sparks, and the tinder catches. Your fire is burning.' : match ? 'The match catches. Your fire is burning.' :
+      'Smoke, then a flame! Your fire is burning.', SV.C.good);
     this.view.drawCamp();
     this.openCamp();
   },
@@ -293,6 +310,7 @@ SV.Panels = {
       const acts = [];
       if (it.Kcal) acts.push(['Eat', () => this.eat(id)]);
       if (it.Drink) acts.push(['Drink', () => this.drinkBottle(id)]);
+      if (it.Heal) acts.push(['Use', () => this.useHeal(id)]);
       if (it.Trap && !inCamp) acts.push(['Set here', () => this.setSnare(id)]);
       acts.push(['Drop', () => this.drop(id)]);
       let bx = box.x + box.w;
@@ -320,6 +338,20 @@ SV.Panels = {
     SV.Run.add(it.Empties || 'bottle_empty');
     const m = SV.Body.drink(it.Drink || 40, it.Unsafe ? 1 - (SV.Run.map().CreekSafe || 0.85) : 0);
     this.ui.toast(m || 'Water +' + (it.Drink || 40) + '%', m ? SV.C.bad : SV.C.good);
+    if (it.Cures && SV.run.player.sick > 0) {
+      SV.run.player.sick = 0;
+      this.xp('medicine', 10);
+      this.ui.toast('The bitter tea settles your stomach. You feel better.', SV.C.good);
+    }
+    this.openBag(this.bagPage);
+  },
+  useHeal(id) {
+    if (SV.run.player.health >= 100) {
+      this.ui.toast('You are not hurt.');
+      return;
+    }
+    this.ui.toast(SV.Body.heal(id), SV.C.good);
+    this.xp('medicine', 8);
     this.openBag(this.bagPage);
   },
   setSnare(id) {
@@ -347,14 +379,19 @@ SV.Panels = {
     this.openBag(this.bagPage);
   },
   // ---------- the hilltop: where am I? ----------
-  climb(o) {
+  // A hill, or (for a scout) a tall tree: tree is true for a tree, which takes longer and is more tiring.
+  climb(o, tree) {
     const T = SV.data.travel || {};
+    const B = SV.B();
     const p = SV.run.player;
+    const hours = tree ? B.TreeLookoutHours || 1 : T.LookoutHours || 0.75;
+    const energy = tree ? B.TreeLookoutEnergy || 12 : T.LookoutEnergy || 8;
     if (SV.Run.darkness() > 0.6) return this.ui.toast('Too dark to see anything from up there. Wait for daylight.', SV.C.bad);
     if (SV.Weather.fog()) return this.ui.toast('Fog hides everything. Climb again when it clears.', SV.C.bad);
-    if (p.energy < (T.LookoutEnergy || 8) + 2) return this.ui.toast('Too tired to climb. Rest first.', SV.C.bad);
-    const msgs = this.passTime(T.LookoutHours || 0.75);
-    p.energy = Math.max(0, p.energy - (T.LookoutEnergy || 8) * SV.Run.dif('Drain'));
+    if (p.energy < energy + 2) return this.ui.toast('Too tired to climb. Rest first.', SV.C.bad);
+    this.lookoutTree = !!tree;
+    const msgs = this.passTime(hours);
+    p.energy = Math.max(0, p.energy - energy * SV.Run.dif('Drain'));
     for (const m of msgs) this.ui.toast(m, SV.C.bad);
     if (SV.Body.dead()) return this.die();
     const first = !this.area.scouted;
@@ -370,7 +407,7 @@ SV.Panels = {
     this.openLookout();
   },
   openLookout() {
-    const box = this.openPanel('lookout', 'From the hilltop', 900);
+    const box = this.openPanel('lookout', this.lookoutTree ? 'From the treetop' : 'From the hilltop', 900);
     let y = box.y;
     const intro = SV.Weather.raining() ? 'Through the rain you can just make out the land around you.' : 'The whole valley spreads out below you.';
     let t = this.ui.text(intro, box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });

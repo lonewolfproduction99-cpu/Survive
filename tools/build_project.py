@@ -5,7 +5,7 @@ Assemble game/Survive.json, the GDevelop 5 project, from:
 The external events "MyEvents" (your own events) are kept from the existing project file.
 
 Art: the sprites in game/assets/art (tools/art/slice_pack.py cuts them from the CC0 Ninja Adventure pack)
-become one sprite object "Art" (one animation per picture) and the tiled objects "Ground" and "Forest".
+become one sprite object "Art" (one animation per picture) and the tiled objects "Ground_<theme>" and "Forest_<theme>".
 Effects (creek water, tracks, night, weather, aiming) are still drawn by code with shape painters.
 
 Run: python3 tools/build_project.py [--force]
@@ -195,9 +195,13 @@ def scene_events(cls, intro):
     ]
 
 
+THEMES = ["grass", "snow", "swamp", "sand"]
+
+
 def scene_json(name, events, layers, bg):
-    objects = [shape_object("Shape"), text_object("UiText"), art_object("Art"),
-               tiled_object("Ground", "ground_grass.png"), tiled_object("Forest", "ground_forest.png")]
+    objects = [shape_object("Shape"), text_object("UiText"), art_object("Art")]
+    for t in THEMES:  # one ground and one forest object per map look (Maps[].Theme)
+        objects += [tiled_object("Ground_" + t, "ground_%s.png" % t), tiled_object("Forest_" + t, "forest_%s.png" % t)]
     return {
         "b": bg[2], "v": bg[1], "r": bg[0],
         "disableInputWhenNotFocused": True, "mangledName": name, "name": name,

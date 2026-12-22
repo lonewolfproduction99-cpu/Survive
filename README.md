@@ -14,8 +14,32 @@ interface are drawn by code.
 
 ## What is in the prototype
 
-- **Run setup:** difficulty (Normal, Hard, Iron Man), map (Pine Lake; three more listed as coming later),
-  profession (Hunter, Lumberjack, Herbologist; four more listed as coming later), two extra items.
+- **Run setup:** difficulty (Normal, Hard, Iron Man), map, profession (a grid of seven with details
+  underneath), two extra items.
+- **Maps** (each has its own ground, trees, creek colours, temperatures, wildlife and signs of the road):
+  - *Pine Lake*: the mild training map.
+  - *Mountain Pass*: snow ground and snowy pines, freezing nights, snow instead of rain (it soaks you
+    less, and a bottle fills with snow you must melt at the fire), lots of rock and flint, clean meltwater,
+    more hills to look out from.
+  - *Swamp*: dark grass, dead trees, a wide murky creek (often bad water), more rain and fog, lots of
+    mushrooms, healing herbs and fish, few stones.
+  - *Island*: sand and palms, hot (you get thirsty faster), salt sea along one edge (no drinking, good
+    fishing), springs for fresh water, palms to shake for coconuts (food and drink).
+- **Professions** (starting skills, kit and a perk):
+  - *Hunter*: tracks seen further, better snares, bows without the Toolmaking level.
+  - *Lumberjack*: hatchet, fewer chops, cheaper lean-to.
+  - *Herbologist*: plant guide, more berries, knows poisonous mushrooms.
+  - *Miner*: pickaxe (rocks give stones and flint in fewer blows) and flint and steel (lights fires without
+    matches). Anyone can make a stone pick; flint makes a flint knife and 5 arrows at a time.
+  - *Fisher*: fishing rod, longer bites and more double catches. Anyone can make a rod.
+  - *Medic*: 3 bandages, picks 2 herbs at a time, sickness is milder and shorter, heals faster.
+    Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
+  - *Scout*: climbs a tall tree for the lookout where there is no hill, walks between areas faster, and the
+    compass stops wrong turns on Hard and Iron Man.
+- **Fishing** (with a rod, at the creek or the sea): cast, watch the float, strike when it dips (too early
+  scares the fish, too late loses the bait), then reel: every tap pulls the fish in but tightens the
+  line, the fish surges now and then, and the line snaps when it is too tight. Each area has a few fish,
+  which come back slowly.
 - **The crash:** search the wreck once, then pick one of three directions with hints.
 - **An area:** a generated square map (trees, bushes, rocks, sticks, stones, dry grass, mushrooms, a creek,
   rabbit burrows) with the camp square in the middle.
@@ -82,7 +106,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

@@ -56,11 +56,22 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   `lookout`) and `area.scouted` shows real hints in the travel panel. `LostChance` adds a hidden area on
   a side path.
 - Recipes may have `Tool` (an item flag), `Hours` (time passes) and `Perk` (a profession perk that skips the level).
+- Maps (data `Maps`): `Theme` picks the scene objects `Ground_<theme>`/`Forest_<theme>` (grass, snow, swamp,
+  sand; build_project `THEMES`, textures from slice_pack). Per map: `TreeKinds` (animation weights, saved as
+  `obj.kind`), `CreekColors`, `CreekWidth`, `CreekEdge` (a band along the area edge), `Salt` (no drinking or
+  filling: `area.creek.salt`), `Springs` (objects `t: 'spring'`), `Herbs`, `Fish` (`area.fish`/`fishMax`, regrow
+  in `World.regrow`), `FlintChance`, `LookoutMul`, `WeatherMul`, `Snow` (`Weather.snowing()`: names, flakes,
+  `SnowWet`, `bottle_snow`), `ThirstMul`, own `Toward`/`Side`/`Vague` hints and `Rescue` text. `SV.Run.theme()`.
+- Professions: perks read with `SV.Run.perk(name, def)`; item flags with `SV.Run.hasFlag` (`Pick`, `Rod`,
+  `FireSteel`, `Compass`, `Knife`, `Axe`). Fishing is the `SV.Fishing` mixin (src/10_fishing, panel `fish`,
+  its big button in UI group `fishbtn`, cleared by `closePanel`). `Hud.setSecond` takes up to two buttons.
+- `data/game_data.json` keeps one row per line: after changing it from a script, run `python3 tools/fmt_data.py`.
+- The profession screen selects with `profession:<id>` and confirms with `profession:go`.
 
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

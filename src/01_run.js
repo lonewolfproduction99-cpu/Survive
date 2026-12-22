@@ -51,6 +51,10 @@ SV.Run = {
     const v = this.difficulty()[key];
     return v === undefined ? (def === undefined ? 1 : def) : v;
   },
+  // Which look the map has (Ground_/Forest_ objects): grass, snow, swamp or sand.
+  theme() {
+    return this.map().Theme || 'grass';
+  },
   perk(name, def) {
     const p = (this.profession().Perks || {})[name];
     return p === undefined ? def : p;
@@ -141,7 +145,9 @@ SV.Run = {
   airTemp() {
     const m = this.map();
     const d = this.darkness();
-    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0) + (SV.Weather ? SV.Weather.tempOffset() : 0);
+    const day = m.TempDay === undefined ? 18 : m.TempDay;
+    const night = m.TempNight === undefined ? 6 : m.TempNight;
+    return SV.util.lerp(day, night, d) + (this.difficulty().ColdOffset || 0) + (SV.Weather ? SV.Weather.tempOffset() : 0);
   },
 
   // ----- Saving -----

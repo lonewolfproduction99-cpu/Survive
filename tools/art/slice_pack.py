@@ -78,24 +78,40 @@ def build():
             os.remove(os.path.join(OUT, f))
     nat, camp, flo = TS + "TilesetNature.png", TS + "tileset_camp.png", TS + "TilesetFloor.png"
 
-    # ---- ground textures (tiled by the Ground and Forest objects) ----
-    R = random.Random(7)
-    g = Image.new("RGBA", (16 * 8, 16 * 8))
-    for y in range(8):
-        for x in range(8):
-            c = 0 if R.random() < 0.82 else R.randint(1, 4)
-            g.alpha_composite(tile(flo, c, 12), (x * 16, y * 16))
-    up(g, 3).save(os.path.join(OUT, "ground_grass.png"))
-    # Thick forest: pines packed close, wrapped so the texture tiles without seams.
-    fs = 96
-    big = Image.new("RGBA", (fs * 3, fs * 3), (40, 62, 50, 255))
-    pine = tile(nat, 2, 0, 2, 2)
-    for (x, y) in [(cx + (16 if ry % 2 else 0), ry * 24) for ry in range(4) for cx in range(0, fs, 32)]:
-        for dx in (0, fs, 2 * fs):
-            for dy in (0, fs, 2 * fs):
-                big.alpha_composite(pine, (x - 16 + dx, y - 16 + dy))
-    fo = big.crop((fs, fs, 2 * fs, 2 * fs))
-    up(fo, 3).save(os.path.join(OUT, "ground_forest.png"))
+    # ---- ground textures (tiled by the Ground_<theme> and Forest_<theme> objects; one pair per map look) ----
+    des = TS + "TilesetDesert.png"
+    palms = load(des).crop((160, 64, 224, 112))  # a clump of three palms
+    dead = tile(nat, 4, 0, 2, 2)
+    snowpine = tile(nat, 8, 0, 2, 2)
+    # theme: (floor tiles (col, row) - the first is the plain one, forest trees, forest fill colour)
+    themes = {
+        "grass": ([(0, 12), (1, 12), (2, 12), (3, 12), (4, 12)], [tile(nat, 2, 0, 2, 2)], (40, 62, 50)),
+        "snow": ([(0, 19), (1, 19), (2, 19), (3, 19), (4, 19)], [snowpine, tile(nat, 10, 0, 2, 2)], (196, 206, 214)),
+        "swamp": ([(11, 12), (12, 12), (13, 12), (14, 12), (15, 12)], [dead, tile(nat, 16, 0, 2, 2)], (40, 52, 40)),
+        "sand": ([(0, 5), (1, 5), (2, 5), (3, 5), (4, 5)], [palms], (214, 170, 110)),
+    }
+    for name, (tiles, trees, fill) in themes.items():
+        R = random.Random(7)
+        g = Image.new("RGBA", (16 * 8, 16 * 8))
+        for y in range(8):
+            for x in range(8):
+                c = tiles[0] if R.random() < 0.82 else R.choice(tiles[1:])
+                g.alpha_composite(tile(flo, c[0], c[1]), (x * 16, y * 16))
+        if name == "swamp":  # murkier than the meadow grass
+            g = ImageEnhance.Brightness(ImageEnhance.Color(g).enhance(0.75)).enhance(0.78)
+        up(g, 3).save(os.path.join(OUT, "ground_%s.png" % name))
+        # Thick forest: trees packed close, wrapped so the texture tiles without seams.
+        fs = 96
+        big = Image.new("RGBA", (fs * 3, fs * 3), fill + (255,))
+        k = 0
+        for (x, y) in [(cx + (16 if ry % 2 else 0), ry * 24) for ry in range(4) for cx in range(0, fs, 32)]:
+            t = trees[k % len(trees)]
+            k += 1
+            for dx in (0, fs, 2 * fs):
+                for dy in (0, fs, 2 * fs):
+                    big.alpha_composite(t, (x - t.width // 2 + dx, y - t.height + 16 + dy))
+        fo = big.crop((fs, fs, 2 * fs, 2 * fs))
+        up(fo, 3).save(os.path.join(OUT, "forest_%s.png" % name))
     # The camp clearing: the pack's dirt patch (corners, edges, middle) as a 6 x 6 tile square.
     n = 6
     cg = Image.new("RGBA", (16 * n, 16 * n))
@@ -110,6 +126,20 @@ def build():
     # Trees stand on their trunk: the origin is the foot of the trunk, where the game's tree is.
     save("tree_pine", tile(nat, 2, 0, 2, 2), origin=(48, 82))
     save("tree_round", tile(nat, 16, 0, 2, 2), origin=(48, 82))
+    save("tree_snow", snowpine, origin=(48, 82))
+    save("tree_dead", dead, origin=(48, 82))
+    save("tree_palm", palms, origin=(96, 138))  # the middle palm's foot
+    nut = load("Items/Food/Nut.png").copy()
+    px = nut.load()
+    for y in range(nut.height):
+        for x in range(nut.width):
+            r, gg, b, a = px[x, y]
+            if a:  # pink -> coconut brown
+                v = (r + gg + b) / 3 / 255
+                px[x, y] = (int(150 * v), int(98 * v), int(56 * v), a)
+    save("icon_coconut", nut, 2)
+    save("herb", tile(nat, 0, 11), 3)
+    save("spring", load(des).crop((272, 160, 304, 176)))
     save("stump", tile(nat, 4, 8))
     save("rock", tile(nat, 18, 9))
     save("hill", tile(nat, 17, 10, 4, 3))
@@ -189,6 +219,16 @@ def build():
     }
     for k, f in icons.items():
         save("icon_" + k, load(f), 2)
+    more = {
+        "fishing_rod": "Items/Equipment/Tool/Hook.png", "pickaxe": "Items/Equipment/Tool/Pickaxe.png",
+        "fire_steel": "Items/Equipment/Tool/Repair.png", "raw_fish": "Items/Food/Fish.png",
+        "cooked_fish": "Items/Food/Dish.png", "herbs": "Items/Food/TeaLeaf.png", "tea": "Items/Potion/LifePot.png",
+        "bandage": "Items/Potion/Medipack.png", "compass": "Items/Object/Mirror.png",
+    }
+    for k, f in more.items():
+        save("icon_" + k, load(f), 2)
+    save("icon_smoked_fish", ImageEnhance.Brightness(load("Items/Food/Fish.png")).enhance(0.55), 2)
+    save("icon_flint", ImageEnhance.Brightness(load("Items/Resource/Rock.png")).enhance(0.4), 2)
     save("icon_charred", ImageEnhance.Brightness(load("Items/Food/Meat.png")).enhance(0.35), 2)
     save("icon_cordage", tile(camp, 10, 7, 2, 2).resize((16, 16), Image.NEAREST), 2)
 

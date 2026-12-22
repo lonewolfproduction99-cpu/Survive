@@ -93,14 +93,18 @@ SV.Hud = class {
     const o = this.actionShape;
     o.setScale(on ? 0.92 : 1);
   }
+  // Small buttons above the action button: setSecond(label, onTap), or a list [[label, onTap], ...]
+  // (at most two, side by side: the first on the right).
   setSecond(label, onTap) {
-    const key = label || '';
+    const list = Array.isArray(label) ? label : label ? [[label, onTap]] : [];
+    const key = list.map((b) => b[0]).join('|');
     if (key === (this.secondKey || '')) return;
     this.secondKey = key;
     this.ui.clear('second');
-    if (!label) return;
     const w = 230;
-    this.ui.button('second', label, this.ax + this.actionR - w, this.ay - this.actionR - 100, w, 76, onTap, 'second', 45, { size: 26 });
+    list.slice(0, 2).forEach(([l, fn], i) => {
+      this.ui.button(i ? 'second2' : 'second', l, this.ax + this.actionR - w - i * (w + 12), this.ay - this.actionR - 100, w, 76, fn, 'second', 45, { size: 26 });
+    });
   }
   // Spear / bow switch, above the second action.
   setWeapon(label, onTap) {

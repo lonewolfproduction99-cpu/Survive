@@ -70,7 +70,7 @@ SV.Cooking = {
         { size: 22, sub: 'have ' + SV.Run.count('stick'), disabled: !SV.Run.count('stick') || f.fuel >= (SV.B().FireMaxHours || 10) });
     } else {
       this.ui.button('cook:light', 'Light fire', box.x + box.w - 196, y - 6, 196, 70, () => this.lightFire(), 'panel', 110,
-        { size: 22, color: '110;70;34', sub: SV.Run.count('matches') ? 'with a match' : 'fire plow' });
+        { size: 22, color: '110;70;34', sub: SV.Run.hasFlag('FireSteel') ? 'flint and steel' : SV.Run.count('matches') ? 'with a match' : 'fire plow' });
     }
     y += 76;
     this.ui.text('On the fire (' + f.cook.length + ' / ' + slots + ')', box.x, y, 26, SV.C.accent, 'panel', 110);

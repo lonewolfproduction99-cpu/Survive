@@ -21,10 +21,13 @@ SV.Body = {
     act = act || {};
     const before = { kcal: p.kcal, water: p.water, heat: p.heat, energy: p.energy };
     p.kcal -= ((B.KcalPerHour || 85) * hours + (act.kcal || 0)) * drain;
-    p.water -= ((B.WaterPerHour || 3.2) * hours + (act.water || 0)) * drain;
+    // Hot maps (the island) make you thirsty faster.
+    p.water -= ((B.WaterPerHour || 3.2) * hours + (act.water || 0)) * drain * (SV.Run.map().ThirstMul || 1);
     if (p.sick > 0) {
-      p.water -= (B.SickWaterPerHour || 3) * hours;
-      p.sick = Math.max(0, p.sick - hours);
+      // A medic shakes sickness off faster (perk SickMul < 1).
+      const mild = SV.Run.perk('SickMul', 1);
+      p.water -= (B.SickWaterPerHour || 3) * hours * mild;
+      p.sick = Math.max(0, p.sick - hours / mild);
     }
     if (act.sleep) p.energy += (B.SleepEnergyPerHour || 11) * hours;
     else if (act.rest) p.energy += (B.RestEnergyPerHour || 8) * hours;
@@ -43,8 +46,10 @@ SV.Body = {
     if (p.heat <= 15) hurt += p.heat <= 5 ? 1.5 : 0.7;
     if (p.energy <= 0) hurt += 0.4;
     let dh = -hurt * (B.HealthLossPerHour || 6) * hours;
-    if (p.sick > 0) dh -= (B.SickHealthPerHour || 2) * hours;
-    if (!hurt && p.sick <= 0 && p.kcal > 300 && p.water > 25 && p.heat > 40) dh += (B.HealthRegenPerHour || 1.5) * hours * (act.sleep ? 2 : 1);
+    if (p.sick > 0) dh -= (B.SickHealthPerHour || 2) * hours * SV.Run.perk('SickMul', 1);
+    if (!hurt && p.sick <= 0 && p.kcal > 300 && p.water > 25 && p.heat > 40) {
+      dh += (B.HealthRegenPerHour || 1.5) * hours * (act.sleep ? 2 : 1) * SV.Run.perk('HealMul', 1);
+    }
     p.health = SV.util.clamp(p.health + dh, 0, 100);
     // Warnings when a stat crosses a line.
     const warn = [];
@@ -88,20 +93,34 @@ SV.Body = {
     p.kcal = Math.min(SV.B().MaxKcal || 3000, p.kcal + it.Kcal);
     SV.run.stats.eaten += it.Kcal;
     msgs.push('+' + it.Kcal + ' kcal');
+    if (it.Water) {
+      p.water = Math.min(100, p.water + it.Water);
+      msgs.push('+' + it.Water + '% water');
+    }
     if (it.Poison) {
       p.sick = Math.max(p.sick, it.Poison);
       p.health = Math.max(1, p.health - 12);
       msgs.push('Your stomach cramps. That mushroom was poisonous!');
-    } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul')) {
+    } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul') * SV.Run.perk('SickMul', 1)) {
       p.sick = Math.max(p.sick, 4);
       msgs.push('The raw meat makes you sick.');
     }
     return msgs;
   },
+  // A bandage (or anything with Heal): health back, more for a medic and with Medicine levels.
+  heal(id) {
+    const it = SV.item(id);
+    const p = SV.run.player;
+    if (!it.Heal || !SV.Run.count(id)) return '';
+    SV.Run.remove(id);
+    const n = Math.round(it.Heal * SV.Run.perk('HealMul', 1) * (1 + SV.Run.level('medicine') * 0.02));
+    p.health = Math.min(100, p.health + n);
+    return 'You bind your wounds. Health +' + n;
+  },
   drink(amount, unsafeChance) {
     const p = SV.run.player;
     p.water = Math.min(100, p.water + amount);
-    if (unsafeChance && Math.random() < unsafeChance * SV.Run.dif('SickMul')) {
+    if (unsafeChance && Math.random() < unsafeChance * SV.Run.dif('SickMul') * SV.Run.perk('SickMul', 1)) {
       p.sick = Math.max(p.sick, 5);
       return 'The water tasted off... you feel sick.';
     }

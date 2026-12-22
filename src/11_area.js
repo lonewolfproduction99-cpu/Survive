@@ -23,6 +23,7 @@ SV.Area = class {
     this.area.blood = this.area.blood || [];
     this.area.fire.cook = this.area.fire.cook || [];
     if (this.area.rack === undefined) this.area.rack = null;
+    if (this.area.fish === undefined) this.area.fish = this.area.fishMax = SV.Run.map().Fish || 6;
     this.view = new SV.View(scene, this.area);
     this.view.build();
     this.hud = new SV.Hud(this);
@@ -52,7 +53,7 @@ SV.Area = class {
       fire: this.area && this.area.fire, shelter: this.area && this.area.shelter, traps: this.area && this.area.traps,
       rabbits: this.area && this.area.rabbits.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), state: r.state })),
       tracks: this.area && this.area.tracks.length, known: run && run.known, scouted: this.area && !!this.area.scouted,
-      paths: this.area && this.area.paths, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
+      paths: this.area && this.area.paths, fish: this.area && this.area.fish, fishing: this.fish && { state: this.fish.state, prog: this.fish.prog, tension: this.fish.tension, t: this.fish.t }, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
       weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
@@ -143,6 +144,9 @@ SV.Area = class {
     const B = SV.B();
     const R = B.InteractRange || 70;
     const hasAxe = SV.Run.hasFlag('Axe');
+    const hasPick = SV.Run.hasFlag('Pick');
+    // A scout can climb a tall tree to get bearings (until the area is scouted).
+    const climbTrees = SV.Run.perk('TreeLookout', false) && !a.scouted;
     let best = null;
     let bestD = 1e9;
     const consider = (t, d) => {
@@ -164,20 +168,33 @@ SV.Area = class {
     }
     for (const o of a.objs) {
       const d = SV.util.dist(p.x, p.y, o.x, o.y);
-      if (d > R + (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0)) continue;
+      const reach = o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : o.t === 'rock' ? 22 : o.t === 'spring' ? 30 : 0;
+      if (d > R + reach) continue;
+      if (o.t === 'spring') {
+        consider({ kind: 'water', spring: o, label: 'Drink' }, d - reach);
+        continue;
+      }
       let label = null;
       if (o.t === 'stick') label = 'Pick up stick';
       else if (o.t === 'stone') label = 'Pick up stone';
       else if (o.t === 'grass') label = 'Pull dry grass';
       else if (o.t === 'mushroom') label = 'Pick mushroom';
       else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
+      else if (o.t === 'tree' && o.nuts > 0) label = 'Shake palm';
+      else if (o.t === 'tree' && climbTrees && (o.size || 1) >= 0.95 && o.kind !== 'tree_palm') label = 'Climb tree';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
+      else if (o.t === 'rock' && hasPick) label = 'Mine';
+      else if (o.t === 'herb') label = 'Pick herbs';
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
       else if (o.t === 'hill') label = 'Climb the hill';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
-      if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0));
+      if (label) consider({ kind: 'obj', obj: o, label }, d - reach);
     }
-    if (!best && SV.World.nearWater(a, p.x, p.y)) best = { kind: 'water', label: 'Drink' };
+    // At the creek or the sea: fish with a rod, else drink (the sea is salt).
+    if (!best && SV.World.nearWater(a, p.x, p.y)) {
+      if (SV.Run.hasFlag('Rod')) best = { kind: 'fish', label: 'Fish' };
+      else best = a.creek.salt ? { kind: 'salt', label: 'Drink' } : { kind: 'water', label: 'Drink' };
+    }
     if (!best && SV.World.inCamp(a, p.x, p.y)) best = { kind: 'camp', label: 'Camp' };
     const w = this.currentWeapon();
     if (!best && w) best = { kind: 'throw', label: w === 'bow' ? 'Hold to draw' : 'Hold to aim' };
@@ -193,8 +210,15 @@ SV.Area = class {
       return;
     }
     if (t.kind === 'water') {
-      const m = SV.Body.drink(B.CreekDrink || 30, 1 - (SV.Run.map().CreekSafe || 0.85));
-      this.ui.toast(m || 'You drink from the creek. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
+      this.drinkHere(!!t.spring);
+      return;
+    }
+    if (t.kind === 'salt') {
+      this.ui.toast('Salt water! It would only make you thirstier. Find a spring, coconuts or rain.', SV.C.bad);
+      return;
+    }
+    if (t.kind === 'fish') {
+      this.openFish();
       return;
     }
     if (t.kind === 'rabbit') {
@@ -236,7 +260,7 @@ SV.Area = class {
     }
     if (t.kind === 'obj') {
       const o = t.obj;
-      if (o.t !== 'hill') this.work(o.t === 'tree' ? 1 : 0.3);
+      if (o.t !== 'hill') this.work(o.t === 'tree' || o.t === 'rock' ? 1 : 0.3);
       switch (o.t) {
         case 'stick':
         case 'stone':
@@ -265,6 +289,19 @@ SV.Area = class {
           break;
         }
         case 'tree': {
+          if (t.label === 'Shake palm') {
+            o.nuts--;
+            if (!o.nutsAt || o.nutsAt < SV.now()) o.nutsAt = SV.now() + (B.PalmRegrowHours || 24) * SV.Run.dif('RegrowMul');
+            SV.Run.add('coconut');
+            this.shake = 0.15;
+            this.xp('foraging', 5);
+            this.ui.toast('A coconut thuds onto the sand. Food and drink in one.', SV.C.good);
+            break;
+          }
+          if (t.label === 'Climb tree') {
+            this.climb(o, true);
+            break;
+          }
           o.chops = (o.chops || 0) + 1;
           const need = Math.max(2, (B.ChopsPerTree || 5) - SV.Run.perk('ChopBonus', 0) - Math.floor(SV.Run.level('woodcutting') / 10));
           this.xp('woodcutting', 3);
@@ -293,10 +330,47 @@ SV.Area = class {
         case 'hill':
           this.climb(o);
           break;
+        case 'rock':
+          this.mine(o);
+          break;
+        case 'herb':
+          SV.Run.add('herbs', 1 + (SV.Run.perk('KnowsPlants', false) ? 1 : 0));
+          this.removeObj(o);
+          this.xp('foraging', 3);
+          this.xp('medicine', 4);
+          this.ui.toast(SV.Run.perk('KnowsPlants', false) ? 'Healing herbs: you pick the best leaves. +2' : 'Healing herbs +1', SV.C.good);
+          break;
         default:
           break;
       }
     }
+  }
+  // Drink from the creek or a spring (a spring is a little safer than the creek).
+  drinkHere(spring) {
+    const B = SV.B();
+    const safe = SV.Run.map().CreekSafe || 0.85;
+    const m = SV.Body.drink(B.CreekDrink || 30, 1 - (spring ? Math.max(safe, 0.95) : safe));
+    this.ui.toast(m || 'You drink from the ' + (spring ? 'spring' : 'creek') + '. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
+  }
+  // Mining a rock with a pick: a few blows, then stones and maybe flint (the miner finds more).
+  mine(o) {
+    const B = SV.B();
+    o.hits = (o.hits || 0) + 1;
+    const need = Math.max(2, (B.RockHits || 6) - SV.Run.perk('MineBonus', 0) - Math.floor(SV.Run.level('mining') / 10));
+    this.xp('mining', 3);
+    this.shake = 0.15;
+    if (o.hits < need) {
+      this.ui.toast('Mine ' + o.hits + ' / ' + need);
+      return;
+    }
+    const stones = B.StonesPerRock || 3;
+    SV.Run.add('stone', stones);
+    const chance = (SV.Run.map().FlintChance || 0.2) + SV.Run.perk('FlintBonus', 0) + SV.Run.level('mining') * 0.01;
+    const flint = (Math.random() < chance ? 1 : 0) + (Math.random() < chance * 0.4 ? 1 : 0);
+    if (flint) SV.Run.add('flint', flint);
+    this.xp('mining', 20);
+    this.removeObj(o);
+    this.ui.toast('The rock splits! +' + stones + ' stones' + (flint ? ', +' + flint + ' flint' : ''), SV.C.good);
   }
   removeObj(o) {
     SV.World.remove(this.area, o);
@@ -330,8 +404,9 @@ SV.Area = class {
     if (!n || !SV.Weather.raining()) return;
     const msgs = this.passTime(SV.Weather.W().CatchRainHours || 0.33);
     SV.Run.remove('bottle_empty', n);
-    SV.Run.add('bottle_safe', n);
-    this.ui.toast((n > 1 ? n + ' bottles' : 'Your bottle') + ' filled with clean rainwater.', SV.C.water);
+    const snow = SV.Weather.snowing();
+    SV.Run.add(snow ? 'bottle_snow' : 'bottle_safe', n);
+    this.ui.toast((n > 1 ? n + ' bottles' : 'Your bottle') + (snow ? ' packed with snow. Melt it at the fire.' : ' filled with clean rainwater.'), SV.C.water);
     for (const m of msgs) this.ui.toast(m, SV.C.bad);
     if (SV.Body.dead()) this.die();
   }
@@ -528,6 +603,7 @@ SV.Area = class {
         for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
       }
       if (this.panel === 'fireplow') this.updatePlow(dt);
+      if (this.panel === 'fish') this.updateFish(dt);
       // Iron Man saves by itself every in-game hour.
       if (SV.Run.difficulty().Save === 'auto' && SV.now() - this.timers.auto >= 1) {
         this.timers.auto = SV.now();
@@ -552,17 +628,22 @@ SV.Area = class {
     const both = SV.Run.count('spear') && SV.Run.count('bow');
     const cw = this.currentWeapon() || (SV.Run.count('bow') ? 'bow' : 'spear');
     this.hud.setWeapon(!this.panel && both ? (cw === 'bow' ? 'Bow · ' + SV.Run.count('arrow') + ' arrows' : 'Spear') : null, () => this.toggleWeapon());
-    if (!this.panel && t && t.kind === 'water' && SV.Run.count('bottle_empty')) {
-      this.hud.setSecond('Fill bottle', () => {
-        SV.Run.remove('bottle_empty');
-        SV.Run.add('bottle_raw');
-        this.ui.toast('Bottle filled with lake water. Boil it at the fire to be safe.', SV.C.water);
-      });
-    } else if (!this.panel && SV.Weather.raining() && SV.Run.count('bottle_empty')) {
-      this.hud.setSecond('Catch rain', () => this.catchRain());
-    } else {
-      this.hud.setSecond(null);
+    // Small buttons: drink while the action button fishes, fill a bottle, catch rain (or snow).
+    const sec = [];
+    if (!this.panel) {
+      const fresh = SV.World.nearFresh(a, p.x, p.y);
+      if (fresh && t && t.kind === 'fish') sec.push(['Drink', () => this.drinkHere(!!SV.World.nearSpring(a, p.x, p.y))]);
+      if (fresh && SV.Run.count('bottle_empty')) {
+        sec.push(['Fill bottle', () => {
+          SV.Run.remove('bottle_empty');
+          SV.Run.add('bottle_raw');
+          this.ui.toast('Bottle filled. Boil it at the fire to be safe.', SV.C.water);
+        }]);
+      } else if (SV.Weather.raining() && SV.Run.count('bottle_empty')) {
+        sec.push([SV.Weather.snowing() ? 'Catch snow' : 'Catch rain', () => this.catchRain()]);
+      }
     }
+    this.hud.setSecond(sec);
     // View.
     if (this.shake > 0) this.shake -= dt;
     this.updateCamera();
@@ -584,4 +665,4 @@ SV.Area = class {
     this.ui.updateToasts(dt);
   }
 };
-Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking);
+Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing);

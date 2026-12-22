@@ -7,13 +7,25 @@ gdjs.MenuCode.GDUiTextObjects1= [];
 gdjs.MenuCode.GDUiTextObjects2= [];
 gdjs.MenuCode.GDArtObjects1= [];
 gdjs.MenuCode.GDArtObjects2= [];
-gdjs.MenuCode.GDGroundObjects1= [];
-gdjs.MenuCode.GDGroundObjects2= [];
-gdjs.MenuCode.GDForestObjects1= [];
-gdjs.MenuCode.GDForestObjects2= [];
+gdjs.MenuCode.GDGround_9595grassObjects1= [];
+gdjs.MenuCode.GDGround_9595grassObjects2= [];
+gdjs.MenuCode.GDForest_9595grassObjects1= [];
+gdjs.MenuCode.GDForest_9595grassObjects2= [];
+gdjs.MenuCode.GDGround_9595snowObjects1= [];
+gdjs.MenuCode.GDGround_9595snowObjects2= [];
+gdjs.MenuCode.GDForest_9595snowObjects1= [];
+gdjs.MenuCode.GDForest_9595snowObjects2= [];
+gdjs.MenuCode.GDGround_9595swampObjects1= [];
+gdjs.MenuCode.GDGround_9595swampObjects2= [];
+gdjs.MenuCode.GDForest_9595swampObjects1= [];
+gdjs.MenuCode.GDForest_9595swampObjects2= [];
+gdjs.MenuCode.GDGround_9595sandObjects1= [];
+gdjs.MenuCode.GDGround_9595sandObjects2= [];
+gdjs.MenuCode.GDForest_9595sandObjects1= [];
+gdjs.MenuCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.MenuCode.userFunc0xa73070 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xafaf80 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -208,7 +220,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.MenuCode.userFunc0xa74cb8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xafb130 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -262,6 +274,10 @@ SV.Run = {
   dif(key, def) {
     const v = this.difficulty()[key];
     return v === undefined ? (def === undefined ? 1 : def) : v;
+  },
+  // Which look the map has (Ground_/Forest_ objects): grass, snow, swamp or sand.
+  theme() {
+    return this.map().Theme || 'grass';
   },
   perk(name, def) {
     const p = (this.profession().Perks || {})[name];
@@ -353,7 +369,9 @@ SV.Run = {
   airTemp() {
     const m = this.map();
     const d = this.darkness();
-    return SV.util.lerp(m.TempDay || 18, m.TempNight || 6, d) + (this.difficulty().ColdOffset || 0) + (SV.Weather ? SV.Weather.tempOffset() : 0);
+    const day = m.TempDay === undefined ? 18 : m.TempDay;
+    const night = m.TempNight === undefined ? 6 : m.TempNight;
+    return SV.util.lerp(day, night, d) + (this.difficulty().ColdOffset || 0) + (SV.Weather ? SV.Weather.tempOffset() : 0);
   },
 
   // ----- Saving -----
@@ -377,7 +395,7 @@ SV.Run = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa76430 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xafca10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -400,24 +418,31 @@ SV.World = {
       fire: { built: false, lit: false, fuel: 0 }, shelter: false, nextId: 1, lastHour: SV.now(), drops: [] };
     // Hints change the mix: a "berry" area has more bushes, a "stone" area more rocks...
     const h = (hint || '').toLowerCase();
-    const mul = { trees: 1, bushes: 1, rocks: 1, rabbits: 1 };
+    const mul = { trees: 1, bushes: 1, rocks: 1, rabbits: 1, mushrooms: 1, fish: 1 };
     if (h.includes('berr')) mul.bushes = 1.8;
     if (h.includes('stone') || h.includes('rock')) mul.rocks = 1.8;
-    if (h.includes('rabbit') || h.includes('meadow')) mul.rabbits = 1.8;
-    if (h.includes('pine') || h.includes('firewood')) mul.trees = 1.5;
+    if (h.includes('rabbit') || h.includes('meadow') || h.includes('hare')) mul.rabbits = 1.8;
+    if (h.includes('pine') || h.includes('firewood') || h.includes('coconut') || h.includes('woods')) mul.trees = 1.5;
+    if (h.includes('mushroom')) mul.mushrooms = 1.8;
+    if (h.includes('fish')) mul.fish = 1.8;
 
-    // The creek: a wandering line across the area, kept away from the camp.
+    // The creek: a wandering line across the area, kept away from the camp. On the island it is the
+    // sea: a wide band along one edge of the area (salt: no drinking, but good fishing).
     const vertical = R.next() < 0.5;
     const side = R.next() < 0.5 ? -1 : 1;
-    const off = side * R.range(380, 700);
+    const cw = map.CreekWidth || 74;
+    const off = map.CreekEdge ? side * (S / 2 - cw * 0.3) : side * R.range(380, 700);
     const pts = [];
     let drift = 0;
+    const wander = map.CreekEdge ? 70 : 160;
     for (let t = -100; t <= S + 100; t += 160) {
       drift += R.range(-60, 60);
-      drift = SV.util.clamp(drift, -160, 160);
+      drift = SV.util.clamp(drift, -wander, wander);
       pts.push(vertical ? [cx + off + drift, t] : [t, cy + off + drift]);
     }
-    area.creek = { pts, w: 74 };
+    area.creek = { pts, w: cw, salt: !!map.Salt };
+    area.fish = Math.round((map.Fish || 6) * mul.fish);
+    area.fishMax = area.fish;
 
     const free = (x, y, r) => {
       if (x < 40 || y < 40 || x > S - 40 || y > S - 40) return false;
@@ -451,7 +476,17 @@ SV.World = {
     // Trees grow in clumps.
     const clumps = [];
     for (let i = 0; i < 7; i++) clumps.push({ x: R.range(150, S - 150), y: R.range(150, S - 150), r: 0 });
-    place('tree', Math.round((map.Trees || 50) * mul.trees), 34, (r) => ({ solid: true, size: r.range(0.85, 1.25), chops: 0 }), clumps);
+    const kinds = Object.entries(map.TreeKinds || { tree_pine: 2, tree_round: 1 });
+    const treeKind = (r) => {
+      let w = r.next() * kinds.reduce((t, k) => t + k[1], 0);
+      for (const [k, n] of kinds) if ((w -= n) <= 0) return k;
+      return kinds[0][0];
+    };
+    place('tree', Math.round((map.Trees || 50) * mul.trees), 34, (r) => {
+      const kind = treeKind(r);
+      // Palms carry coconuts: shake them down.
+      return Object.assign({ solid: true, size: r.range(0.85, 1.25), chops: 0, kind }, kind === 'tree_palm' ? { nuts: B.PalmNuts || 2, nutsAt: 0 } : {});
+    }, clumps);
     const trees = area.objs.filter((o) => o.t === 'tree');
     place('rock', Math.round((map.Rocks || 20) * mul.rocks * 0.45), 26, (r) => ({ solid: true, size: r.range(0.8, 1.3) }));
     const maxB = 4;
@@ -459,10 +494,13 @@ SV.World = {
     place('stick', map.Sticks || 30, 10, (r) => ({ a: r.range(0, Math.PI) }), trees);
     place('stone', Math.round((map.Rocks || 20) * mul.rocks * 0.7), 9);
     place('grass', map.Grass || 24, 14);
-    place('mushroom', map.Mushrooms || 10, 9, (r) => ({ red: r.next() < 0.35 }), trees);
+    place('mushroom', Math.round((map.Mushrooms || 10) * mul.mushrooms), 9, (r) => ({ red: r.next() < 0.35 }), trees);
+    place('herb', map.Herbs || 0, 10);
+    // Fresh water where the creek is salt (or none): small springs.
+    place('spring', map.Springs || 0, 40);
     place('burrow', map.Burrows || 3, 16);
     // Some areas have a hill: climb it to see where you are and which way the road lies.
-    if (R.next() < SV.Run.dif('LookoutChance', 0.5)) place('hill', 1, 105, (r) => ({ solid: true, size: 1 }));
+    if (R.next() < Math.min(0.95, SV.Run.dif('LookoutChance', 0.5) * (map.LookoutMul || 1))) place('hill', 1, 105, (r) => ({ solid: true, size: 1 }));
     // A few sticks and stones right outside camp, so the first fire is in reach.
     for (let i = 0; i < 4; i++) {
       const a = R.range(0, Math.PI * 2);
@@ -502,8 +540,18 @@ SV.World = {
   inWater(area, x, y) {
     return this.creekDist(area, x, y) < area.creek.w / 2;
   },
+  // Close enough to the creek (or the sea) to drink or fish.
   nearWater(area, x, y) {
     return this.creekDist(area, x, y) < area.creek.w / 2 + (SV.B().InteractRange || 70);
+  },
+  // The spring within reach, if any.
+  nearSpring(area, x, y) {
+    const R = SV.B().InteractRange || 70;
+    return area.objs.find((o) => o.t === 'spring' && SV.util.dist(x, y, o.x, o.y) < R + 20) || null;
+  },
+  // Fresh water to drink here: the creek unless it is the sea, or a spring.
+  nearFresh(area, x, y) {
+    return (!area.creek.salt && this.nearWater(area, x, y)) || !!this.nearSpring(area, x, y);
   },
   inCamp(area, x, y) {
     const half = (SV.B().CampSize || 280) / 2;
@@ -538,6 +586,20 @@ SV.World = {
         o.regrowAt = now + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
         changed.push(o);
       }
+      if (o.t === 'tree' && o.nuts !== undefined && o.nuts < (B.PalmNuts || 2) && now >= o.nutsAt) {
+        o.nuts++;
+        o.nutsAt = now + (B.PalmRegrowHours || 24) * SV.Run.dif('RegrowMul');
+      }
+    }
+    // Fish come back slowly to a fished-out stretch of water.
+    if (area.fishMax !== undefined) {
+      const every = (B.FishRegrowHours || 5) * SV.Run.dif('RegrowMul');
+      if (area.fish >= area.fishMax) area.fishAt = 0;
+      else if (!area.fishAt) area.fishAt = now + every;
+      else if (now >= area.fishAt) {
+        area.fish++;
+        area.fishAt = now + every;
+      }
     }
     const span = now - (area.lastStickHour || area.lastHour || now);
     if (span >= 1) {
@@ -564,7 +626,7 @@ SV.World = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa785a8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaff478 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -826,7 +888,7 @@ SV.Animals = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa55158 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaff628 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1018,7 +1080,7 @@ SV.Deer = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa947c8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaff7d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1043,10 +1105,13 @@ SV.Body = {
     act = act || {};
     const before = { kcal: p.kcal, water: p.water, heat: p.heat, energy: p.energy };
     p.kcal -= ((B.KcalPerHour || 85) * hours + (act.kcal || 0)) * drain;
-    p.water -= ((B.WaterPerHour || 3.2) * hours + (act.water || 0)) * drain;
+    // Hot maps (the island) make you thirsty faster.
+    p.water -= ((B.WaterPerHour || 3.2) * hours + (act.water || 0)) * drain * (SV.Run.map().ThirstMul || 1);
     if (p.sick > 0) {
-      p.water -= (B.SickWaterPerHour || 3) * hours;
-      p.sick = Math.max(0, p.sick - hours);
+      // A medic shakes sickness off faster (perk SickMul < 1).
+      const mild = SV.Run.perk('SickMul', 1);
+      p.water -= (B.SickWaterPerHour || 3) * hours * mild;
+      p.sick = Math.max(0, p.sick - hours / mild);
     }
     if (act.sleep) p.energy += (B.SleepEnergyPerHour || 11) * hours;
     else if (act.rest) p.energy += (B.RestEnergyPerHour || 8) * hours;
@@ -1065,8 +1130,10 @@ SV.Body = {
     if (p.heat <= 15) hurt += p.heat <= 5 ? 1.5 : 0.7;
     if (p.energy <= 0) hurt += 0.4;
     let dh = -hurt * (B.HealthLossPerHour || 6) * hours;
-    if (p.sick > 0) dh -= (B.SickHealthPerHour || 2) * hours;
-    if (!hurt && p.sick <= 0 && p.kcal > 300 && p.water > 25 && p.heat > 40) dh += (B.HealthRegenPerHour || 1.5) * hours * (act.sleep ? 2 : 1);
+    if (p.sick > 0) dh -= (B.SickHealthPerHour || 2) * hours * SV.Run.perk('SickMul', 1);
+    if (!hurt && p.sick <= 0 && p.kcal > 300 && p.water > 25 && p.heat > 40) {
+      dh += (B.HealthRegenPerHour || 1.5) * hours * (act.sleep ? 2 : 1) * SV.Run.perk('HealMul', 1);
+    }
     p.health = SV.util.clamp(p.health + dh, 0, 100);
     // Warnings when a stat crosses a line.
     const warn = [];
@@ -1110,20 +1177,34 @@ SV.Body = {
     p.kcal = Math.min(SV.B().MaxKcal || 3000, p.kcal + it.Kcal);
     SV.run.stats.eaten += it.Kcal;
     msgs.push('+' + it.Kcal + ' kcal');
+    if (it.Water) {
+      p.water = Math.min(100, p.water + it.Water);
+      msgs.push('+' + it.Water + '% water');
+    }
     if (it.Poison) {
       p.sick = Math.max(p.sick, it.Poison);
       p.health = Math.max(1, p.health - 12);
       msgs.push('Your stomach cramps. That mushroom was poisonous!');
-    } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul')) {
+    } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul') * SV.Run.perk('SickMul', 1)) {
       p.sick = Math.max(p.sick, 4);
       msgs.push('The raw meat makes you sick.');
     }
     return msgs;
   },
+  // A bandage (or anything with Heal): health back, more for a medic and with Medicine levels.
+  heal(id) {
+    const it = SV.item(id);
+    const p = SV.run.player;
+    if (!it.Heal || !SV.Run.count(id)) return '';
+    SV.Run.remove(id);
+    const n = Math.round(it.Heal * SV.Run.perk('HealMul', 1) * (1 + SV.Run.level('medicine') * 0.02));
+    p.health = Math.min(100, p.health + n);
+    return 'You bind your wounds. Health +' + n;
+  },
   drink(amount, unsafeChance) {
     const p = SV.run.player;
     p.water = Math.min(100, p.water + amount);
-    if (unsafeChance && Math.random() < unsafeChance * SV.Run.dif('SickMul')) {
+    if (unsafeChance && Math.random() < unsafeChance * SV.Run.dif('SickMul') * SV.Run.perk('SickMul', 1)) {
       p.sick = Math.max(p.sick, 5);
       return 'The water tasted off... you feel sick.';
     }
@@ -1132,7 +1213,7 @@ SV.Body = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa7f218 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaff988 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1165,6 +1246,9 @@ SV.Weather = {
     const bad = SV.run ? SV.Run.dif('WeatherBad') : 1;
     const next = Object.assign({}, this.def(kind).Next || { clear: 1 });
     for (const k of ['rain', 'storm', 'fog']) if (next[k]) next[k] *= bad;
+    // Some maps lean one way: the swamp has more rain and fog (Maps[].WeatherMul).
+    const mapMul = (SV.run && SV.Run.map().WeatherMul) || {};
+    for (const [k, m] of Object.entries(mapMul)) if (next[k]) next[k] *= m;
     const total = Object.values(next).reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
     for (const [k, w] of Object.entries(next)) {
@@ -1177,7 +1261,22 @@ SV.Weather = {
     return this.state().kind;
   },
   name() {
+    if (this.snowing()) return this.rain() >= 2 ? 'Blizzard' : 'Snow';
     return this.def().Name || this.kind();
+  },
+  // On a snowy map (the mountain) rain falls as snow: it soaks you less, and fills bottles with snow
+  // that must be melted at the fire.
+  snowing() {
+    return this.raining() && !!(SV.run && SV.Run.map().Snow);
+  },
+  // A weather message, with the snowy version where there is one (Weather.Warn/Begins "snow", "blizzard").
+  text(table, kind) {
+    const W = this.W();
+    if (SV.run && SV.Run.map().Snow) {
+      const k = kind === 'rain' ? 'snow' : kind === 'storm' ? 'blizzard' : null;
+      if (k && (W[table] || {})[k]) return W[table][k];
+    }
+    return (W[table] || {})[kind];
   },
   rain() {
     return this.def().Rain || 0; // 0 dry, 1 rain, 2 storm
@@ -1208,9 +1307,9 @@ SV.Weather = {
     const W = this.W();
     const s = this.state();
     const now = SV.now();
-    if (!s.warned && s.next !== s.kind && (W.Warn || {})[s.next] && now >= s.until - (W.WarnHours || 1)) {
+    if (!s.warned && s.next !== s.kind && this.text('Warn', s.next) && now >= s.until - (W.WarnHours || 1)) {
       s.warned = true;
-      this.pending.push([(W.Warn || {})[s.next], SV.C.accent]);
+      this.pending.push([this.text('Warn', s.next), SV.C.accent]);
     }
     let guard = 0;
     while (now >= s.until && guard++ < 50) {
@@ -1219,7 +1318,7 @@ SV.Weather = {
       s.until += this.span(s.kind);
       s.next = this.pickNext(s.kind);
       s.warned = false;
-      if (s.kind !== was && (W.Begins || {})[s.kind]) this.pending.push([(W.Begins || {})[s.kind], this.raining() ? SV.C.water : SV.C.text]);
+      if (s.kind !== was && this.text('Begins', s.kind)) this.pending.push([this.text('Begins', s.kind), this.raining() ? SV.C.water : SV.C.text]);
     }
   },
   // How much rain reaches you here: 0 under the lean-to in camp, less under a tree.
@@ -1242,7 +1341,7 @@ SV.Weather = {
     const wading = area && SV.World.inWater(area, p.x, p.y);
     const rain = this.rain() * (area ? this.cover(area, p.x, p.y) : 1);
     if (wading) p.wet += (W.WetPerHourWading || 400) * hours;
-    if (rain > 0) p.wet += (W.WetPerHourRain || 55) * rain * hours;
+    if (rain > 0) p.wet += (W.WetPerHourRain || 55) * rain * hours * (this.snowing() ? W.SnowWet || 0.4 : 1);
     else if (!wading) {
       let dry = (W.DryPerHour || 12) * (this.fog() ? 0.5 : 1);
       if (area && area.fire.lit && SV.util.dist(p.x, p.y, area.cx, area.cy) < (B.FireRadius || 230)) dry += W.DryFirePerHour || 70;
@@ -1272,7 +1371,7 @@ SV.Weather = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa55068 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaffb38 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1455,7 +1554,7 @@ SV.UI = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xa93ff8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaffce8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1498,11 +1597,11 @@ SV.Menu = class {
       this.ui.add(o, 'bg');
       return o;
     };
-    const g = add(sc.createObject('Ground'), 1);
+    const g = add(sc.createObject('Ground_grass'), 1);
     g.setPosition(0, 0);
     g.setWidth(W);
     g.setHeight(H);
-    const f = add(sc.createObject('Forest'), 2);
+    const f = add(sc.createObject('Forest_grass'), 2);
     f.setPosition(0, 0);
     f.setWidth(W);
     f.setHeight(H * 0.3);
@@ -1561,9 +1660,12 @@ SV.Menu = class {
     const h = list.length > 5 ? 118 : 150;
     for (const it of list) {
       const locked = it.Playable === false;
-      this.ui.button(tagPrefix + it.Id, it.Name + (locked ? '  (coming later)' : ''), bx, y, bw, h, () => pick(it),
-        'screen', 30, { size: 32, sub: subFn ? subFn(it) : it.Desc, disabled: locked, align: 'left' });
-      y += h + 14;
+      // The name, and the description wrapped underneath (the card grows to fit it).
+      this.ui.text(it.Name + (locked ? '  (coming later)' : ''), bx + 18, y + 12, 32, locked ? SV.C.dim : SV.C.text, 'screen', 34);
+      const d = this.ui.text(subFn ? subFn(it) : it.Desc, bx + 18, y + 56, 21, locked ? SV.C.dim : SV.C.quiet, 'screen', 34, { w: bw - 36, wrap: true });
+      const ch = Math.max(h, 56 + d.getHeight() + 16);
+      this.ui.button(tagPrefix + it.Id, '', bx, y, bw, ch, () => pick(it), 'screen', 30, { disabled: locked });
+      y += ch + 14;
     }
   }
   difficulty() {
@@ -1582,25 +1684,56 @@ SV.Menu = class {
     }, 'map:');
     this.backButton('difficulty');
   }
+  // Professions: a grid of tiles (tap one to see it), its details below, and Choose.
   profession() {
     this.header('Profession', 'Who were you before the crash?');
+    const W = this.W();
+    const H = this.H();
+    const list = SV.data.professions.filter((p) => p.Playable !== false);
+    if (!list.some((p) => p.Id === this.pickProf)) this.pickProf = list[0].Id;
+    const bw = Math.min(640, W - 40);
+    const bx = (W - bw) / 2;
+    const gap = 12;
+    const cw = (bw - gap) / 2;
+    const th = 96;
+    list.forEach((p, i) => {
+      const x = bx + (i % 2) * (cw + gap);
+      const y = 176 + Math.floor(i / 2) * (th + gap);
+      const on = p.Id === this.pickProf;
+      this.ui.button('profession:' + p.Id, '', x, y, cw, th, () => {
+        this.pickProf = p.Id;
+        this.draw();
+      }, 'screen', 30, { color: on ? '70;88;46' : SV.C.panel2, outline: on ? SV.C.accent : null });
+      this.ui.text(p.Name, x + 16, y + 12, 30, SV.C.text, 'screen', 34);
+      this.ui.text(p.Tag || '', x + 16, y + 54, 20, SV.C.quiet, 'screen', 34, { w: cw - 32 });
+    });
+    // Details of the one picked.
+    const p = SV.byId(SV.data.professions, this.pickProf);
     const skillName = (id) => (SV.byId(SV.data.skills, id) || { Name: id }).Name;
-    this.cards(SV.data.professions, (p) => {
+    let y = 176 + Math.ceil(list.length / 2) * (th + gap) + 6;
+    const bottom = H - 130;
+    this.ui.rect(bx, y, bw, bottom - y, '0;0;0', 0.6, 'screen', 20, 16);
+    y += 16;
+    this.ui.text(p.Name, bx + 20, y, 34, SV.C.accent, 'screen', 34);
+    y += 50;
+    let t = this.ui.text(p.Desc, bx + 20, y, 23, SV.C.text, 'screen', 34, { w: bw - 40, wrap: true });
+    y += t.getHeight() + 14;
+    const sk = Object.entries(p.Skills || {}).map(([k, v]) => skillName(k) + ' ' + v).join(', ');
+    t = this.ui.text('Skills: ' + sk, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });
+    y += t.getHeight() + 8;
+    const kit = (p.Kit || []).map((k) => (k.Qty > 1 ? k.Qty + ' × ' : '') + SV.item(k.Item).Name).join(', ');
+    this.ui.text('Starts with: ' + kit, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });
+    this.ui.button('profession:go', 'Choose ' + p.Name, W - 340, H - 110, 316, 80, () => {
       this.setup.profession = p.Id;
       this.setup.extras = [];
       this.go('extras');
-    }, 'profession:', (p) => {
-      if (p.Playable === false) return p.Desc;
-      const sk = Object.entries(p.Skills || {}).map(([k, v]) => skillName(k) + ' ' + v).join(', ');
-      const kit = (p.Kit || []).map((k) => (k.Qty > 1 ? k.Qty + ' ' : '') + SV.item(k.Item).Name).join(', ');
-      return sk + ' · ' + kit;
-    });
+    }, 'screen', 40, { size: 30, color: '90;110;50' });
     this.backButton('map');
   }
   extras() {
     const C = SV.data.startChoices;
     const need = C.Pick || 2;
-    this.header('Pack two extras', 'You grabbed these from the plane before it sank. Pick ' + need + '.');
+    this.header('Pack two extras', 'You grabbed these from the plane before you left it. Pick ' + need + '.');
     const W = this.W();
     const bw = Math.min(600, W - 60);
     const bx = (W - bw) / 2;
@@ -1685,7 +1818,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xa945c8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaffe98 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1699,13 +1832,15 @@ SV.Travel = {
     const came = SV.run.cameFrom;
     const dirs = this.DIRS.filter((d) => d !== came).sort(() => Math.random() - 0.5).slice(0, n);
     const toward = Math.floor(Math.random() * dirs.length);
-    const tw = (T.Toward || []).slice().sort(() => Math.random() - 0.5);
-    const sd = (T.Side || []).slice().sort(() => Math.random() - 0.5);
-    const vague = (T.Vague || []).slice().sort(() => Math.random() - 0.5);
+    // Each map can have its own signs of the road, detours and looks (Maps[].Toward/Side/Vague).
+    const m = SV.Run.map();
+    const tw = (m.Toward || T.Toward || []).slice().sort(() => Math.random() - 0.5);
+    const sd = (m.Side || T.Side || []).slice().sort(() => Math.random() - 0.5);
+    const vague = (m.Vague || T.Vague || []).slice().sort(() => Math.random() - 0.5);
     const lo = T.MinHours || 2;
     const hi = T.MaxHours || 4;
     // Navigation shortens every walk a little.
-    const nav = Math.max(0.6, 1 - SV.Run.level('navigation') * 0.01);
+    const nav = Math.max(0.5, (1 - SV.Run.level('navigation') * 0.01) * SV.Run.perk('TravelMul', 1));
     const opts = dirs.map((dir, i) => ({
       dir,
       kind: i === toward ? 'toward' : 'side',
@@ -1761,7 +1896,8 @@ SV.Travel = {
     run.cameFrom = this.DIRS[(this.DIRS.indexOf(opt.dir) + 2) % 4];
     if (opt.kind === 'toward') run.remaining = Math.max(0, run.remaining - 1);
     // On the harder difficulties a wrong turn can take you further from the road (you will not know).
-    else if (Math.random() < SV.Run.dif('LostChance', 0)) run.remaining += 1;
+    // A compass keeps you heading straight.
+    else if (!SV.Run.hasFlag('Compass') && Math.random() < SV.Run.dif('LostChance', 0)) run.remaining += 1;
     run.areaNo += 1;
     run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
     run.player.x = run.area.cx;
@@ -1769,7 +1905,7 @@ SV.Travel = {
     if (run.player.wet > 50) msgs.push('You arrive soaked. Dry off by a fire.');
     if (run.remaining <= 0) {
       run.over = 'rescued';
-      msgs.push('You step out of the trees onto a gravel road. A truck slows down...');
+      msgs.push(SV.Run.map().Rescue || 'You step out of the trees onto a gravel road. A truck slows down...');
     } else {
       msgs.unshift('After ' + opt.hours + ' h walking ' + opt.dir.toLowerCase() + ' you make a new camp.');
     }
@@ -1778,7 +1914,7 @@ SV.Travel = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa941f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb00048 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1807,23 +1943,27 @@ SV.View = class {
     const a = this.area;
     const S = a.size;
     const M = 600;
-    // Grass inside the area, thick forest all round it.
-    const ground = this.scene.createObject('Ground');
+    // Ground inside the area, thick forest all round it, in the map's look (grass, snow, swamp, sand).
+    const theme = SV.Run.theme();
+    const map = SV.Run.map();
+    const ground = this.scene.createObject('Ground_' + theme);
     ground.setPosition(0, 0);
     ground.setWidth(S);
     ground.setHeight(S);
     ground.setZOrder(1);
     for (const [x, y, w, h] of [[-M, -M, S + 2 * M, M], [-M, S, S + 2 * M, M], [-M, 0, M, S], [S, 0, M, S]]) {
-      const f = this.scene.createObject('Forest');
+      const f = this.scene.createObject('Forest_' + theme);
       f.setPosition(x, y);
       f.setWidth(w);
       f.setHeight(h);
       f.setZOrder(6); // over the creek where it runs out of the area
     }
-    // A row of pines just outside the edge so the forest has a soft border (always behind you).
-    for (let t = 20; t < S; t += 64) {
-      for (const [x, y] of [[t, -6], [t + 32, S + 84], [-46, t + 50], [S + 46, t + 18]]) {
-        SV.sprite(this.scene, '', 'tree_pine', x, y, 7);
+    // A row of trees just outside the edge so the forest has a soft border (always behind you).
+    const edge = Object.keys(map.TreeKinds || { tree_pine: 1 })[0];
+    const step = edge === 'tree_palm' ? 120 : 64;
+    for (let t = 20; t < S; t += step) {
+      for (const [x, y] of [[t, -6], [t + step / 2, S + 84], [-46, t + 50], [S + 46, t + 18]]) {
+        SV.sprite(this.scene, '', edge, x, y, 7);
       }
     }
     // The creek: a bank, a foam line and the water, in the pack's water colours.
@@ -1848,10 +1988,11 @@ SV.View = class {
         }
         o.drawCircle(p[0][0], p[0][1], w / 2);
       };
-      band(a.creek.w + 24, '150;83;64', 1);
-      band(a.creek.w + 10, '255;255;255', 1);
-      band(a.creek.w, '113;221;238', 1);
-      band(a.creek.w * 0.4, '121;184;206', 0.55);
+      const c = map.CreekColors || {};
+      band(a.creek.w + 24, c.Bank || '150;83;64', 1);
+      band(a.creek.w + 10, c.Foam || '255;255;255', 1);
+      band(a.creek.w, c.Water || '113;221;238', 1);
+      band(a.creek.w * 0.4, c.Deep || '121;184;206', 0.55);
     });
     // The camp clearing.
     const half = (SV.B().CampSize || 280) / 2;
@@ -1908,7 +2049,10 @@ SV.View = class {
       bow: 'bow', arrow: 'arrow', energy_bar: 'icon_energy_bar', bottle_empty: 'icon_bottle', bottle_raw: 'icon_bottle',
       bottle_safe: 'icon_bottle', matches: 'icon_matches', spear: 'spear', snare: 'snare', stone_knife: 'icon_knife',
       stone_axe: 'icon_axe', hunting_knife: 'icon_hunting_knife', hatchet: 'icon_hatchet', plant_guide: 'icon_book',
-      pouch: 'icon_pouch',
+      pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',
+      flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
+      smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
+      coconut: 'icon_coconut', bottle_snow: 'icon_bottle',
     };
     return map[id] || 'icon_pouch';
   }
@@ -1922,8 +2066,8 @@ SV.View = class {
     o.setAngle(0);
     switch (ob.t) {
       case 'tree':
-        anim = ob.id % 3 === 0 ? 'tree_round' : 'tree_pine';
-        sc = s;
+        anim = ob.kind || (ob.id % 3 === 0 ? 'tree_round' : 'tree_pine');
+        sc = anim === 'tree_palm' ? s * 0.8 : s; // a palm picture is a clump of three
         z = SV.View.yz(ob.y);
         break;
       case 'hill':
@@ -1958,6 +2102,14 @@ SV.View = class {
         break;
       case 'mushroom':
         anim = ob.red ? 'mushroom_red' : 'mushroom';
+        break;
+      case 'herb':
+        anim = 'herb';
+        z = SV.View.yz(ob.y + 6);
+        break;
+      case 'spring':
+        anim = 'spring';
+        z = 9;
         break;
       case 'burrow':
         anim = 'burrow';
@@ -2272,10 +2424,30 @@ SV.View = class {
       SV.fill(o, '196;202;208', 0.62);
       o.drawTorus(px, py, R, Math.hypot(W, H) * 2, 0, 360);
     }
+    const snow = SV.Weather.snowing();
     const want = rain >= 2 ? 160 : rain ? 80 : 0;
-    while (this.drops.length < want) this.drops.push({ x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });
+    if (snow !== this.wasSnow) this.drops = [];
+    this.wasSnow = snow;
+    while (this.drops.length < want) {
+      this.drops.push(snow ? { x: Math.random() * W, y: Math.random() * H, v: 90 + Math.random() * 120, r: 2 + Math.random() * 3, ph: Math.random() * 6 } :
+        { x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });
+    }
     if (this.drops.length > want) this.drops.length = want;
-    if (want) {
+    if (want && snow) {
+      // Snowflakes drift down (sideways in a blizzard).
+      const wind = rain >= 2 ? 1.6 : 0.3;
+      SV.fill(o, '250;252;255', 0.9);
+      for (const d of this.drops) {
+        d.ph += dt * 2;
+        d.y += d.v * dt;
+        d.x += (d.v * wind + Math.sin(d.ph) * 30) * dt;
+        if (d.y > H || d.x > W + 20) {
+          d.y = -10 - Math.random() * 40;
+          d.x = Math.random() * (W + 300) - 300;
+        }
+        o.drawCircle(d.x, d.y, d.r);
+      }
+    } else if (want) {
       const wind = rain >= 2 ? 0.35 : 0.12;
       o.setOutlineColor('200;214;234');
       o.setOutlineOpacity(rain >= 2 ? 150 : 120);
@@ -2308,7 +2480,7 @@ SV.View = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xa940f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb001f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2405,14 +2577,18 @@ SV.Hud = class {
     const o = this.actionShape;
     o.setScale(on ? 0.92 : 1);
   }
+  // Small buttons above the action button: setSecond(label, onTap), or a list [[label, onTap], ...]
+  // (at most two, side by side: the first on the right).
   setSecond(label, onTap) {
-    const key = label || '';
+    const list = Array.isArray(label) ? label : label ? [[label, onTap]] : [];
+    const key = list.map((b) => b[0]).join('|');
     if (key === (this.secondKey || '')) return;
     this.secondKey = key;
     this.ui.clear('second');
-    if (!label) return;
     const w = 230;
-    this.ui.button('second', label, this.ax + this.actionR - w, this.ay - this.actionR - 100, w, 76, onTap, 'second', 45, { size: 26 });
+    list.slice(0, 2).forEach(([l, fn], i) => {
+      this.ui.button(i ? 'second2' : 'second', l, this.ax + this.actionR - w - i * (w + 12), this.ay - this.actionR - 100, w, 76, fn, 'second', 45, { size: 26 });
+    });
   }
   // Spear / bow switch, above the second action.
   setWeapon(label, onTap) {
@@ -2509,7 +2685,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x8babf8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb003a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2583,7 +2759,7 @@ SV.Cooking = {
         { size: 22, sub: 'have ' + SV.Run.count('stick'), disabled: !SV.Run.count('stick') || f.fuel >= (SV.B().FireMaxHours || 10) });
     } else {
       this.ui.button('cook:light', 'Light fire', box.x + box.w - 196, y - 6, 196, 70, () => this.lightFire(), 'panel', 110,
-        { size: 22, color: '110;70;34', sub: SV.Run.count('matches') ? 'with a match' : 'fire plow' });
+        { size: 22, color: '110;70;34', sub: SV.Run.hasFlag('FireSteel') ? 'flint and steel' : SV.Run.count('matches') ? 'with a match' : 'fire plow' });
     }
     y += 76;
     this.ui.text('On the fire (' + f.cook.length + ' / ' + slots + ')', box.x, y, 26, SV.C.accent, 'panel', 110);
@@ -2774,7 +2950,216 @@ SV.Cooking = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa7fb90 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb00558 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
+const SV = (gdjs.Survive = gdjs.Survive || {});
+// Mixed into SV.Area (src/11_area.js). Needs a fishing rod (an item with Rod). Each stretch of water
+// holds a few fish (area.fish, from Maps[].Fish); they come back slowly (Balance.FishRegrowHours).
+// States: idle (cast) -> wait (the float bobs) -> bite (it dips: strike now!) -> reel -> idle.
+// Striking early scares the fish; too late and it steals the bait. Reeling: every tap pulls the fish
+// closer but tightens the line; the fish surges now and then; the line snaps at full tension.
+SV.Fishing = {
+  openFish() {
+    const box = this.openPanel('fish', 'Fishing', 1000);
+    const lvl = SV.Run.level('fishing');
+    this.fish = { state: 'idle', t: 0, box, bob: 0, prog: 0, tension: 0, surge: 1 };
+    const t = this.ui.text('Cast, watch the float, and strike the moment it dips. Then reel in, but not so hard that the line snaps.',
+      box.x, box.y, 24, SV.C.text, 'panel', 110, { w: box.w, wrap: true });
+    const wy = box.y + t.getHeight() + 20;
+    const c = SV.Run.map().CreekColors || {};
+    this.ui.rect(box.x, wy, box.w, 300, c.Water || '113;221;238', 1, 'panel', 104, 16);
+    this.ui.rect(box.x + 40, wy + 90, box.w - 80, 150, c.Deep || '121;184;206', 0.6, 'panel', 105, 60);
+    this.fishWater = { x: box.x, y: wy, w: box.w, h: 300 };
+    this.fishFloat = SV.paint(this.scene, 'UI', 0, 0, 107);
+    this.ui.add(this.fishFloat, 'panel');
+    this.fishStatus = this.ui.text('', box.x, wy + 316, 28, SV.C.accent, 'panel', 110, { w: box.w, align: 'center' });
+    // Reel bars: how close the fish is, and how tight the line is.
+    const by = wy + 370;
+    this.ui.text('Fish', box.x, by, 22, SV.C.quiet, 'panel', 110);
+    this.ui.text('Line', box.x, by + 46, 22, SV.C.quiet, 'panel', 110);
+    this.ui.rect(box.x + 70, by, box.w - 70, 30, '0;0;0', 0.6, 'panel', 105, 8);
+    this.ui.rect(box.x + 70, by + 46, box.w - 70, 30, '0;0;0', 0.6, 'panel', 105, 8);
+    const bar = (y, col) => {
+      const o = SV.paint(this.scene, 'UI', box.x + 73, y + 3, 106, (g) => {
+        SV.fill(g, col, 1);
+        g.drawRectangle(0, 0, 100, 24);
+      });
+      this.ui.add(o, 'panel');
+      return o;
+    };
+    this.fishProg = bar(by, '120;190;90');
+    this.fishLine = bar(by + 46, '230;90;60');
+    this.fishBtnY = by + 100;
+    this.ui.button('fish:stop', 'Stop fishing', box.x + box.w / 2 - 130, box.bottom - 86, 260, 80, () => this.stopFish(), 'panel', 110, { size: 26 });
+    this.fishInfo = this.ui.text((this.area.fish > 0 ? '' : 'This water looks fished out. ') + 'Fishing level ' + lvl, box.x, box.bottom - 130, 22, SV.C.quiet, 'panel', 110,
+      { w: box.w, align: 'center' });
+    this.fishButton('Cast', () => this.cast());
+    this.updateFish(0);
+  },
+  // The big button: Cast, Strike! or Reel! (rebuilt when its job changes).
+  fishButton(label, fn) {
+    if (this.fishBtnLabel === label) return;
+    this.fishBtnLabel = label;
+    this.ui.clear('fishbtn');
+    const b = this.fish.box;
+    this.ui.button('fish:tap', label, b.x + b.w / 2 - 170, this.fishBtnY, 340, 170, fn, 'fishbtn', 112,
+      { size: 46, color: label === 'Cast' ? '60;90;110' : '130;80;36' });
+  },
+  stopFish() {
+    this.closePanel(); // also clears the fishing button (SV.Panels.closePanel)
+  },
+  cast() {
+    const B = SV.B();
+    const f = this.fish;
+    if (!f || f.state !== 'idle') return;
+    this.work(0.5);
+    for (const m of this.passTime(B.FishCastHours || 0.2)) this.ui.toast(m, SV.C.bad);
+    if (SV.Body.dead()) {
+      this.stopFish();
+      this.die();
+      return;
+    }
+    if (!this.fish) return;
+    // No fish left here: the float never dips (you are told after a while).
+    f.state = 'wait';
+    f.t = this.area.fish > 0 ? (B.FishBiteMin || 2) + Math.random() * ((B.FishBiteMax || 7) - (B.FishBiteMin || 2)) : 12;
+    this.fishButton('Strike!', () => this.strike());
+  },
+  biteWindow() {
+    const B = SV.B();
+    return (B.FishBiteWindow || 0.75) + SV.Run.level('fishing') * (B.FishBitePerLevel || 0.015) + SV.Run.perk('BiteBonus', 0);
+  },
+  strike() {
+    const f = this.fish;
+    if (!f) return;
+    if (f.state === 'wait') {
+      f.state = 'idle';
+      this.xp('fishing', 1);
+      this.fishSay('Too early! The fish darted away.', SV.C.bad);
+    } else if (f.state === 'bite') {
+      f.state = 'reel';
+      f.prog = 30;
+      f.tension = 30;
+      f.surge = 0.8 + Math.random();
+      this.fishSay('Hooked! Reel it in.', SV.C.good);
+      this.fishButton('Reel!', () => this.reel());
+    }
+  },
+  reel() {
+    const B = SV.B();
+    const f = this.fish;
+    if (!f || f.state !== 'reel') return;
+    f.prog += (B.FishReelPerTap || 9) + SV.Run.level('fishing') * (B.FishReelPerLevel || 0.25);
+    f.tension += B.FishTensionPerTap || 17;
+    this.work(0.1);
+  },
+  fishSay(msg, col) {
+    this.fishMsg = [msg, col || SV.C.accent];
+    if (this.fish && this.fish.state === 'idle') this.fishButton('Cast', () => this.cast());
+  },
+  landFish() {
+    const B = SV.B();
+    const f = this.fish;
+    f.state = 'idle';
+    const n = 1 + (Math.random() < (B.FishDouble || 0.1) + SV.Run.perk('FishBonus', 0) + SV.Run.level('fishing') * 0.005 ? 1 : 0);
+    SV.Run.add('raw_fish', n);
+    this.area.fish = Math.max(0, this.area.fish - 1);
+    SV.run.stats.fish = (SV.run.stats.fish || 0) + n;
+    this.xp('fishing', 25);
+    SV.Input.hold(500); // fingers still tapping Reel!
+    this.fishSay(n > 1 ? 'Two fish on one line! +2 raw fish' : 'Got it! +1 raw fish', SV.C.good);
+    this.ui.toast(n > 1 ? 'Two fish!' : 'A fish!', SV.C.good);
+  },
+  updateFish(dt) {
+    const B = SV.B();
+    const f = this.fish;
+    if (!f || this.panel !== 'fish') return;
+    f.bob += dt;
+    if (f.state === 'wait') {
+      f.t -= dt;
+      if (f.t <= 0) {
+        if (this.area.fish > 0) {
+          f.state = 'bite';
+          f.t = this.biteWindow();
+        } else {
+          f.state = 'idle';
+          this.fishSay('Nothing is biting. Try again later, or in another area.', SV.C.bad);
+        }
+      }
+    } else if (f.state === 'bite') {
+      f.t -= dt;
+      if (f.t <= 0) {
+        f.state = 'idle';
+        this.fishSay('Too slow: it stole the bait.', SV.C.bad);
+      }
+    } else if (f.state === 'reel') {
+      f.tension = Math.max(0, f.tension - (B.FishTensionDecay || 45) * dt);
+      f.prog -= (B.FishEscapePerSec || 7) * dt;
+      f.surge -= dt;
+      if (f.surge <= 0) {
+        // The fish pulls: the line jerks tight and it gains a little.
+        f.tension += 22 + Math.random() * 14;
+        f.prog -= 5;
+        f.surge = 0.7 + Math.random() * 1.2;
+      }
+      if (f.tension >= 100) {
+        f.state = 'idle';
+        SV.Input.hold(500);
+        this.fishSay('Snap! The line broke and the fish is gone. You tie a new hook.', SV.C.bad);
+      } else if (f.prog <= 0) {
+        f.state = 'idle';
+        SV.Input.hold(500);
+        this.fishSay('It slipped the hook.', SV.C.bad);
+      } else if (f.prog >= 100) {
+        this.landFish();
+      }
+    }
+    if (!this.fish) return;
+    // Status line.
+    const say = { idle: this.fishMsg ? this.fishMsg[0] : 'Tap Cast to throw your line.', wait: 'Watch the float...', bite: 'It dips! Strike!', reel: 'Reel it in!' }[f.state];
+    const col = f.state === 'bite' ? SV.C.bad : f.state === 'idle' && this.fishMsg ? this.fishMsg[1] : SV.C.accent;
+    this.fishStatus.setText(say);
+    this.fishStatus.setColor(col);
+    this.fishStatus.setX(f.box.x + (f.box.w - this.fishStatus.getWidth()) / 2);
+    if (f.state !== 'idle') this.fishMsg = null;
+    // The float: bobs while waiting, dips under on a bite, pulled about while reeling.
+    const w = this.fishWater;
+    const o = this.fishFloat;
+    o.clear();
+    if (f.state !== 'idle') {
+      let x = w.x + w.w / 2;
+      let y = w.y + w.h / 2 + Math.sin(f.bob * 2.4) * 4;
+      let dip = 0;
+      if (f.state === 'bite') dip = 14 + Math.sin(f.bob * 30) * 4;
+      if (f.state === 'reel') {
+        x += Math.sin(f.bob * 3.1) * (w.w * 0.3) * (1 - f.prog / 110);
+        y = w.y + w.h * 0.85 - (w.h * 0.6) * (f.prog / 100);
+      }
+      SV.fill(o, '255;255;255', 0.5);
+      o.drawCircle(x, y + 12, 26 + Math.sin(f.bob * 4) * 3);
+      SV.fill(o, '230;50;40', 1);
+      o.drawCircle(x, y - 6 + dip, 12);
+      SV.fill(o, '250;250;245', 1);
+      o.drawCircle(x, y + 8 + dip, 10);
+      if (f.state === 'bite') {
+        o.setOutlineColor('255;255;255');
+        o.setOutlineOpacity(220);
+        o.setOutlineSize(3);
+        o.setFillOpacity(0);
+        o.drawCircle(x, y + 10, 40 + Math.sin(f.bob * 20) * 6);
+        o.setOutlineSize(0);
+      }
+    }
+    const len = (f.box.w - 76) / 100;
+    this.fishProg.setScaleX(Math.max(0.001, (f.state === 'reel' ? SV.util.clamp(f.prog, 0, 100) : 0) * len / 100));
+    this.fishLine.setScaleX(Math.max(0.001, (f.state === 'reel' ? SV.util.clamp(f.tension, 0, 100) : 0) * len / 100));
+    if (f.state === 'idle') this.fishButton('Cast', () => this.cast());
+  },
+};
+
+};
+gdjs.MenuCode.userFunc0xafc988 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2948,7 +3333,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.MenuCode.userFunc0x8baec8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb12338 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2956,6 +3341,9 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 SV.Panels = {
   closePanel() {
     this.ui.clear('panel');
+    this.ui.clear('fishbtn');
+    this.fish = null;
+    this.fishBtnLabel = null;
     this.panel = null;
   },
   // A panel box filling most of the screen; returns {x, y (content top), w, bottom}.
@@ -3009,7 +3397,8 @@ SV.Panels = {
       items.push({ tag: 'camp:buildfire', label: 'Build fire pit', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildFire() });
     } else if (!fire.lit) {
       const m = SV.Run.count('matches');
-      items.push({ tag: 'camp:light', label: 'Light fire', sub: m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)', onTap: () => this.lightFire(), color: '110;70;34' });
+      const how = SV.Run.hasFlag('FireSteel') ? 'Strike flint and steel' : m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)';
+      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34' });
     } else {
       items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h more · have ' + SV.Run.count('stick'),
         disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
@@ -3061,6 +3450,18 @@ SV.Panels = {
     this.openCamp();
   },
   lightFire() {
+    // Flint and steel: sparks every time, but they struggle in the rain like a match.
+    if (SV.Run.hasFlag('FireSteel')) {
+      this.work(0.5);
+      if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
+        this.ui.toast('Sparks hiss out on the wet tinder. Try again, or build a lean-to.', SV.C.bad);
+        if (this.panel === 'cook') this.openCook();
+        else this.openCamp();
+        return;
+      }
+      this.fireLit('steel');
+      return;
+    }
     if (SV.Run.count('matches')) {
       SV.Run.remove('matches');
       if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
@@ -3080,7 +3481,8 @@ SV.Panels = {
     f.lit = true;
     f.fuel = Math.max(f.fuel, (B.FireStickHours || 0.75) * 3);
     this.xp('firecraft', (SV.data.camp.Fire || {}).Xp || 20);
-    this.ui.toast(match ? 'The match catches. Your fire is burning.' : 'Smoke, then a flame! Your fire is burning.', SV.C.good);
+    this.ui.toast(match === 'steel' ? 'A shower of sparks, and the tinder catches. Your fire is burning.' : match ? 'The match catches. Your fire is burning.' :
+      'Smoke, then a flame! Your fire is burning.', SV.C.good);
     this.view.drawCamp();
     this.openCamp();
   },
@@ -3245,6 +3647,7 @@ SV.Panels = {
       const acts = [];
       if (it.Kcal) acts.push(['Eat', () => this.eat(id)]);
       if (it.Drink) acts.push(['Drink', () => this.drinkBottle(id)]);
+      if (it.Heal) acts.push(['Use', () => this.useHeal(id)]);
       if (it.Trap && !inCamp) acts.push(['Set here', () => this.setSnare(id)]);
       acts.push(['Drop', () => this.drop(id)]);
       let bx = box.x + box.w;
@@ -3272,6 +3675,20 @@ SV.Panels = {
     SV.Run.add(it.Empties || 'bottle_empty');
     const m = SV.Body.drink(it.Drink || 40, it.Unsafe ? 1 - (SV.Run.map().CreekSafe || 0.85) : 0);
     this.ui.toast(m || 'Water +' + (it.Drink || 40) + '%', m ? SV.C.bad : SV.C.good);
+    if (it.Cures && SV.run.player.sick > 0) {
+      SV.run.player.sick = 0;
+      this.xp('medicine', 10);
+      this.ui.toast('The bitter tea settles your stomach. You feel better.', SV.C.good);
+    }
+    this.openBag(this.bagPage);
+  },
+  useHeal(id) {
+    if (SV.run.player.health >= 100) {
+      this.ui.toast('You are not hurt.');
+      return;
+    }
+    this.ui.toast(SV.Body.heal(id), SV.C.good);
+    this.xp('medicine', 8);
     this.openBag(this.bagPage);
   },
   setSnare(id) {
@@ -3299,14 +3716,19 @@ SV.Panels = {
     this.openBag(this.bagPage);
   },
   // ---------- the hilltop: where am I? ----------
-  climb(o) {
+  // A hill, or (for a scout) a tall tree: tree is true for a tree, which takes longer and is more tiring.
+  climb(o, tree) {
     const T = SV.data.travel || {};
+    const B = SV.B();
     const p = SV.run.player;
+    const hours = tree ? B.TreeLookoutHours || 1 : T.LookoutHours || 0.75;
+    const energy = tree ? B.TreeLookoutEnergy || 12 : T.LookoutEnergy || 8;
     if (SV.Run.darkness() > 0.6) return this.ui.toast('Too dark to see anything from up there. Wait for daylight.', SV.C.bad);
     if (SV.Weather.fog()) return this.ui.toast('Fog hides everything. Climb again when it clears.', SV.C.bad);
-    if (p.energy < (T.LookoutEnergy || 8) + 2) return this.ui.toast('Too tired to climb. Rest first.', SV.C.bad);
-    const msgs = this.passTime(T.LookoutHours || 0.75);
-    p.energy = Math.max(0, p.energy - (T.LookoutEnergy || 8) * SV.Run.dif('Drain'));
+    if (p.energy < energy + 2) return this.ui.toast('Too tired to climb. Rest first.', SV.C.bad);
+    this.lookoutTree = !!tree;
+    const msgs = this.passTime(hours);
+    p.energy = Math.max(0, p.energy - energy * SV.Run.dif('Drain'));
     for (const m of msgs) this.ui.toast(m, SV.C.bad);
     if (SV.Body.dead()) return this.die();
     const first = !this.area.scouted;
@@ -3322,7 +3744,7 @@ SV.Panels = {
     this.openLookout();
   },
   openLookout() {
-    const box = this.openPanel('lookout', 'From the hilltop', 900);
+    const box = this.openPanel('lookout', this.lookoutTree ? 'From the treetop' : 'From the hilltop', 900);
     let y = box.y;
     const intro = SV.Weather.raining() ? 'Through the rain you can just make out the land around you.' : 'The whole valley spreads out below you.';
     let t = this.ui.text(intro, box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
@@ -3413,7 +3835,7 @@ SV.Panels = {
 };
 
 };
-gdjs.MenuCode.userFunc0xa54648 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb12098 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3440,6 +3862,7 @@ SV.Area = class {
     this.area.blood = this.area.blood || [];
     this.area.fire.cook = this.area.fire.cook || [];
     if (this.area.rack === undefined) this.area.rack = null;
+    if (this.area.fish === undefined) this.area.fish = this.area.fishMax = SV.Run.map().Fish || 6;
     this.view = new SV.View(scene, this.area);
     this.view.build();
     this.hud = new SV.Hud(this);
@@ -3469,7 +3892,7 @@ SV.Area = class {
       fire: this.area && this.area.fire, shelter: this.area && this.area.shelter, traps: this.area && this.area.traps,
       rabbits: this.area && this.area.rabbits.map((r) => ({ x: Math.round(r.x), y: Math.round(r.y), state: r.state })),
       tracks: this.area && this.area.tracks.length, known: run && run.known, scouted: this.area && !!this.area.scouted,
-      paths: this.area && this.area.paths, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
+      paths: this.area && this.area.paths, fish: this.area && this.area.fish, fishing: this.fish && { state: this.fish.state, prog: this.fish.prog, tension: this.fish.tension, t: this.fish.t }, hill: this.area && !!this.area.objs.find((o) => o.t === 'hill'),
       deer: this.area && (this.area.deer || []).map((d) => ({ x: Math.round(d.x), y: Math.round(d.y), state: d.state, hp: d.hp })),
       blood: this.area && (this.area.blood || []).length, cook: this.area && this.area.fire.cook, rack: this.area && this.area.rack,
       weather: run && SV.Weather.state(), wet: run && Math.round(run.player.wet || 0),
@@ -3560,6 +3983,9 @@ SV.Area = class {
     const B = SV.B();
     const R = B.InteractRange || 70;
     const hasAxe = SV.Run.hasFlag('Axe');
+    const hasPick = SV.Run.hasFlag('Pick');
+    // A scout can climb a tall tree to get bearings (until the area is scouted).
+    const climbTrees = SV.Run.perk('TreeLookout', false) && !a.scouted;
     let best = null;
     let bestD = 1e9;
     const consider = (t, d) => {
@@ -3581,20 +4007,33 @@ SV.Area = class {
     }
     for (const o of a.objs) {
       const d = SV.util.dist(p.x, p.y, o.x, o.y);
-      if (d > R + (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0)) continue;
+      const reach = o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : o.t === 'rock' ? 22 : o.t === 'spring' ? 30 : 0;
+      if (d > R + reach) continue;
+      if (o.t === 'spring') {
+        consider({ kind: 'water', spring: o, label: 'Drink' }, d - reach);
+        continue;
+      }
       let label = null;
       if (o.t === 'stick') label = 'Pick up stick';
       else if (o.t === 'stone') label = 'Pick up stone';
       else if (o.t === 'grass') label = 'Pull dry grass';
       else if (o.t === 'mushroom') label = 'Pick mushroom';
       else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
+      else if (o.t === 'tree' && o.nuts > 0) label = 'Shake palm';
+      else if (o.t === 'tree' && climbTrees && (o.size || 1) >= 0.95 && o.kind !== 'tree_palm') label = 'Climb tree';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
+      else if (o.t === 'rock' && hasPick) label = 'Mine';
+      else if (o.t === 'herb') label = 'Pick herbs';
       else if (o.t === 'item') label = 'Pick up ' + SV.item(o.item).Name.toLowerCase();
       else if (o.t === 'hill') label = 'Climb the hill';
       else if (o.t === 'carcass') label = SV.Run.hasFlag('Knife') ? 'Butcher' : 'Need a knife';
-      if (label) consider({ kind: 'obj', obj: o, label }, d - (o.t === 'tree' ? 40 : o.t === 'hill' ? o.r : 0));
+      if (label) consider({ kind: 'obj', obj: o, label }, d - reach);
     }
-    if (!best && SV.World.nearWater(a, p.x, p.y)) best = { kind: 'water', label: 'Drink' };
+    // At the creek or the sea: fish with a rod, else drink (the sea is salt).
+    if (!best && SV.World.nearWater(a, p.x, p.y)) {
+      if (SV.Run.hasFlag('Rod')) best = { kind: 'fish', label: 'Fish' };
+      else best = a.creek.salt ? { kind: 'salt', label: 'Drink' } : { kind: 'water', label: 'Drink' };
+    }
     if (!best && SV.World.inCamp(a, p.x, p.y)) best = { kind: 'camp', label: 'Camp' };
     const w = this.currentWeapon();
     if (!best && w) best = { kind: 'throw', label: w === 'bow' ? 'Hold to draw' : 'Hold to aim' };
@@ -3610,8 +4049,15 @@ SV.Area = class {
       return;
     }
     if (t.kind === 'water') {
-      const m = SV.Body.drink(B.CreekDrink || 30, 1 - (SV.Run.map().CreekSafe || 0.85));
-      this.ui.toast(m || 'You drink from the creek. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
+      this.drinkHere(!!t.spring);
+      return;
+    }
+    if (t.kind === 'salt') {
+      this.ui.toast('Salt water! It would only make you thirstier. Find a spring, coconuts or rain.', SV.C.bad);
+      return;
+    }
+    if (t.kind === 'fish') {
+      this.openFish();
       return;
     }
     if (t.kind === 'rabbit') {
@@ -3653,7 +4099,7 @@ SV.Area = class {
     }
     if (t.kind === 'obj') {
       const o = t.obj;
-      if (o.t !== 'hill') this.work(o.t === 'tree' ? 1 : 0.3);
+      if (o.t !== 'hill') this.work(o.t === 'tree' || o.t === 'rock' ? 1 : 0.3);
       switch (o.t) {
         case 'stick':
         case 'stone':
@@ -3682,6 +4128,19 @@ SV.Area = class {
           break;
         }
         case 'tree': {
+          if (t.label === 'Shake palm') {
+            o.nuts--;
+            if (!o.nutsAt || o.nutsAt < SV.now()) o.nutsAt = SV.now() + (B.PalmRegrowHours || 24) * SV.Run.dif('RegrowMul');
+            SV.Run.add('coconut');
+            this.shake = 0.15;
+            this.xp('foraging', 5);
+            this.ui.toast('A coconut thuds onto the sand. Food and drink in one.', SV.C.good);
+            break;
+          }
+          if (t.label === 'Climb tree') {
+            this.climb(o, true);
+            break;
+          }
           o.chops = (o.chops || 0) + 1;
           const need = Math.max(2, (B.ChopsPerTree || 5) - SV.Run.perk('ChopBonus', 0) - Math.floor(SV.Run.level('woodcutting') / 10));
           this.xp('woodcutting', 3);
@@ -3710,10 +4169,47 @@ SV.Area = class {
         case 'hill':
           this.climb(o);
           break;
+        case 'rock':
+          this.mine(o);
+          break;
+        case 'herb':
+          SV.Run.add('herbs', 1 + (SV.Run.perk('KnowsPlants', false) ? 1 : 0));
+          this.removeObj(o);
+          this.xp('foraging', 3);
+          this.xp('medicine', 4);
+          this.ui.toast(SV.Run.perk('KnowsPlants', false) ? 'Healing herbs: you pick the best leaves. +2' : 'Healing herbs +1', SV.C.good);
+          break;
         default:
           break;
       }
     }
+  }
+  // Drink from the creek or a spring (a spring is a little safer than the creek).
+  drinkHere(spring) {
+    const B = SV.B();
+    const safe = SV.Run.map().CreekSafe || 0.85;
+    const m = SV.Body.drink(B.CreekDrink || 30, 1 - (spring ? Math.max(safe, 0.95) : safe));
+    this.ui.toast(m || 'You drink from the ' + (spring ? 'spring' : 'creek') + '. Water +' + (B.CreekDrink || 30) + '%', m ? SV.C.bad : SV.C.water);
+  }
+  // Mining a rock with a pick: a few blows, then stones and maybe flint (the miner finds more).
+  mine(o) {
+    const B = SV.B();
+    o.hits = (o.hits || 0) + 1;
+    const need = Math.max(2, (B.RockHits || 6) - SV.Run.perk('MineBonus', 0) - Math.floor(SV.Run.level('mining') / 10));
+    this.xp('mining', 3);
+    this.shake = 0.15;
+    if (o.hits < need) {
+      this.ui.toast('Mine ' + o.hits + ' / ' + need);
+      return;
+    }
+    const stones = B.StonesPerRock || 3;
+    SV.Run.add('stone', stones);
+    const chance = (SV.Run.map().FlintChance || 0.2) + SV.Run.perk('FlintBonus', 0) + SV.Run.level('mining') * 0.01;
+    const flint = (Math.random() < chance ? 1 : 0) + (Math.random() < chance * 0.4 ? 1 : 0);
+    if (flint) SV.Run.add('flint', flint);
+    this.xp('mining', 20);
+    this.removeObj(o);
+    this.ui.toast('The rock splits! +' + stones + ' stones' + (flint ? ', +' + flint + ' flint' : ''), SV.C.good);
   }
   removeObj(o) {
     SV.World.remove(this.area, o);
@@ -3747,8 +4243,9 @@ SV.Area = class {
     if (!n || !SV.Weather.raining()) return;
     const msgs = this.passTime(SV.Weather.W().CatchRainHours || 0.33);
     SV.Run.remove('bottle_empty', n);
-    SV.Run.add('bottle_safe', n);
-    this.ui.toast((n > 1 ? n + ' bottles' : 'Your bottle') + ' filled with clean rainwater.', SV.C.water);
+    const snow = SV.Weather.snowing();
+    SV.Run.add(snow ? 'bottle_snow' : 'bottle_safe', n);
+    this.ui.toast((n > 1 ? n + ' bottles' : 'Your bottle') + (snow ? ' packed with snow. Melt it at the fire.' : ' filled with clean rainwater.'), SV.C.water);
     for (const m of msgs) this.ui.toast(m, SV.C.bad);
     if (SV.Body.dead()) this.die();
   }
@@ -3945,6 +4442,7 @@ SV.Area = class {
         for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
       }
       if (this.panel === 'fireplow') this.updatePlow(dt);
+      if (this.panel === 'fish') this.updateFish(dt);
       // Iron Man saves by itself every in-game hour.
       if (SV.Run.difficulty().Save === 'auto' && SV.now() - this.timers.auto >= 1) {
         this.timers.auto = SV.now();
@@ -3969,17 +4467,22 @@ SV.Area = class {
     const both = SV.Run.count('spear') && SV.Run.count('bow');
     const cw = this.currentWeapon() || (SV.Run.count('bow') ? 'bow' : 'spear');
     this.hud.setWeapon(!this.panel && both ? (cw === 'bow' ? 'Bow · ' + SV.Run.count('arrow') + ' arrows' : 'Spear') : null, () => this.toggleWeapon());
-    if (!this.panel && t && t.kind === 'water' && SV.Run.count('bottle_empty')) {
-      this.hud.setSecond('Fill bottle', () => {
-        SV.Run.remove('bottle_empty');
-        SV.Run.add('bottle_raw');
-        this.ui.toast('Bottle filled with lake water. Boil it at the fire to be safe.', SV.C.water);
-      });
-    } else if (!this.panel && SV.Weather.raining() && SV.Run.count('bottle_empty')) {
-      this.hud.setSecond('Catch rain', () => this.catchRain());
-    } else {
-      this.hud.setSecond(null);
+    // Small buttons: drink while the action button fishes, fill a bottle, catch rain (or snow).
+    const sec = [];
+    if (!this.panel) {
+      const fresh = SV.World.nearFresh(a, p.x, p.y);
+      if (fresh && t && t.kind === 'fish') sec.push(['Drink', () => this.drinkHere(!!SV.World.nearSpring(a, p.x, p.y))]);
+      if (fresh && SV.Run.count('bottle_empty')) {
+        sec.push(['Fill bottle', () => {
+          SV.Run.remove('bottle_empty');
+          SV.Run.add('bottle_raw');
+          this.ui.toast('Bottle filled. Boil it at the fire to be safe.', SV.C.water);
+        }]);
+      } else if (SV.Weather.raining() && SV.Run.count('bottle_empty')) {
+        sec.push([SV.Weather.snowing() ? 'Catch snow' : 'Catch rain', () => this.catchRain()]);
+      }
     }
+    this.hud.setSecond(sec);
     // View.
     if (this.shake > 0) this.shake -= dt;
     this.updateCamera();
@@ -4001,10 +4504,10 @@ SV.Area = class {
     this.ui.updateToasts(dt);
   }
 };
-Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking);
+Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing);
 
 };
-gdjs.MenuCode.userFunc0xa72a30 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xad4260 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -4016,7 +4519,7 @@ gdjs.MenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MenuCode.userFunc0xa73070(runtimeScene);
+gdjs.MenuCode.userFunc0xafaf80(runtimeScene);
 
 }
 
@@ -4024,7 +4527,7 @@ gdjs.MenuCode.userFunc0xa73070(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa74cb8(runtimeScene);
+gdjs.MenuCode.userFunc0xafb130(runtimeScene);
 
 }
 
@@ -4032,7 +4535,7 @@ gdjs.MenuCode.userFunc0xa74cb8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa76430(runtimeScene);
+gdjs.MenuCode.userFunc0xafca10(runtimeScene);
 
 }
 
@@ -4040,7 +4543,7 @@ gdjs.MenuCode.userFunc0xa76430(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa785a8(runtimeScene);
+gdjs.MenuCode.userFunc0xaff478(runtimeScene);
 
 }
 
@@ -4048,7 +4551,7 @@ gdjs.MenuCode.userFunc0xa785a8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa55158(runtimeScene);
+gdjs.MenuCode.userFunc0xaff628(runtimeScene);
 
 }
 
@@ -4056,7 +4559,7 @@ gdjs.MenuCode.userFunc0xa55158(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa947c8(runtimeScene);
+gdjs.MenuCode.userFunc0xaff7d8(runtimeScene);
 
 }
 
@@ -4064,7 +4567,7 @@ gdjs.MenuCode.userFunc0xa947c8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa7f218(runtimeScene);
+gdjs.MenuCode.userFunc0xaff988(runtimeScene);
 
 }
 
@@ -4072,7 +4575,7 @@ gdjs.MenuCode.userFunc0xa7f218(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa55068(runtimeScene);
+gdjs.MenuCode.userFunc0xaffb38(runtimeScene);
 
 }
 
@@ -4080,7 +4583,7 @@ gdjs.MenuCode.userFunc0xa55068(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa93ff8(runtimeScene);
+gdjs.MenuCode.userFunc0xaffce8(runtimeScene);
 
 }
 
@@ -4088,7 +4591,7 @@ gdjs.MenuCode.userFunc0xa93ff8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa945c8(runtimeScene);
+gdjs.MenuCode.userFunc0xaffe98(runtimeScene);
 
 }
 
@@ -4096,7 +4599,7 @@ gdjs.MenuCode.userFunc0xa945c8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa941f8(runtimeScene);
+gdjs.MenuCode.userFunc0xb00048(runtimeScene);
 
 }
 
@@ -4104,7 +4607,7 @@ gdjs.MenuCode.userFunc0xa941f8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa940f8(runtimeScene);
+gdjs.MenuCode.userFunc0xb001f8(runtimeScene);
 
 }
 
@@ -4112,7 +4615,7 @@ gdjs.MenuCode.userFunc0xa940f8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x8babf8(runtimeScene);
+gdjs.MenuCode.userFunc0xb003a8(runtimeScene);
 
 }
 
@@ -4120,7 +4623,7 @@ gdjs.MenuCode.userFunc0x8babf8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa7fb90(runtimeScene);
+gdjs.MenuCode.userFunc0xb00558(runtimeScene);
 
 }
 
@@ -4128,7 +4631,7 @@ gdjs.MenuCode.userFunc0xa7fb90(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x8baec8(runtimeScene);
+gdjs.MenuCode.userFunc0xafc988(runtimeScene);
 
 }
 
@@ -4136,7 +4639,7 @@ gdjs.MenuCode.userFunc0x8baec8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa54648(runtimeScene);
+gdjs.MenuCode.userFunc0xb12338(runtimeScene);
 
 }
 
@@ -4144,12 +4647,20 @@ gdjs.MenuCode.userFunc0xa54648(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xa72a30(runtimeScene);
+gdjs.MenuCode.userFunc0xb12098(runtimeScene);
 
 }
 
 
-};gdjs.MenuCode.userFunc0xa72c18 = function GDJSInlineCode(runtimeScene) {
+{
+
+
+gdjs.MenuCode.userFunc0xad4260(runtimeScene);
+
+}
+
+
+};gdjs.MenuCode.userFunc0xafab28 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -4175,7 +4686,7 @@ gdjs.MenuCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.MenuCode.userFunc0xa72c18(runtimeScene);
+gdjs.MenuCode.userFunc0xafab28(runtimeScene);
 
 }
 
@@ -4191,10 +4702,22 @@ gdjs.MenuCode.GDUiTextObjects1.length = 0;
 gdjs.MenuCode.GDUiTextObjects2.length = 0;
 gdjs.MenuCode.GDArtObjects1.length = 0;
 gdjs.MenuCode.GDArtObjects2.length = 0;
-gdjs.MenuCode.GDGroundObjects1.length = 0;
-gdjs.MenuCode.GDGroundObjects2.length = 0;
-gdjs.MenuCode.GDForestObjects1.length = 0;
-gdjs.MenuCode.GDForestObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595grassObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595grassObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595grassObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595grassObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595snowObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595snowObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595snowObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595snowObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595swampObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595swampObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595swampObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595swampObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595sandObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595sandObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595sandObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595sandObjects2.length = 0;
 
 gdjs.MenuCode.eventsList1(runtimeScene);
 gdjs.MenuCode.GDShapeObjects1.length = 0;
@@ -4203,10 +4726,22 @@ gdjs.MenuCode.GDUiTextObjects1.length = 0;
 gdjs.MenuCode.GDUiTextObjects2.length = 0;
 gdjs.MenuCode.GDArtObjects1.length = 0;
 gdjs.MenuCode.GDArtObjects2.length = 0;
-gdjs.MenuCode.GDGroundObjects1.length = 0;
-gdjs.MenuCode.GDGroundObjects2.length = 0;
-gdjs.MenuCode.GDForestObjects1.length = 0;
-gdjs.MenuCode.GDForestObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595grassObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595grassObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595grassObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595grassObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595snowObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595snowObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595snowObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595snowObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595swampObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595swampObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595swampObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595swampObjects2.length = 0;
+gdjs.MenuCode.GDGround_9595sandObjects1.length = 0;
+gdjs.MenuCode.GDGround_9595sandObjects2.length = 0;
+gdjs.MenuCode.GDForest_9595sandObjects1.length = 0;
+gdjs.MenuCode.GDForest_9595sandObjects2.length = 0;
 
 
 return;

@@ -239,6 +239,19 @@
   "speed": 0.1,
   "w": 36
  },
+ "herb": {
+  "frames": [
+   "herb.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
  "hill": {
   "frames": [
    "hill.png"
@@ -446,6 +459,19 @@
   "speed": 0,
   "w": 18
  },
+ "icon_bandage": {
+  "frames": [
+   "icon_bandage.png"
+  ],
+  "h": 20,
+  "loop": false,
+  "origin": [
+   10,
+   10
+  ],
+  "speed": 0,
+  "w": 20
+ },
  "icon_berries": {
   "frames": [
    "icon_berries.png"
@@ -497,6 +523,45 @@
   ],
   "speed": 0,
   "w": 30
+ },
+ "icon_coconut": {
+  "frames": [
+   "icon_coconut.png"
+  ],
+  "h": 30,
+  "loop": false,
+  "origin": [
+   15,
+   15
+  ],
+  "speed": 0,
+  "w": 30
+ },
+ "icon_compass": {
+  "frames": [
+   "icon_compass.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "icon_cooked_fish": {
+  "frames": [
+   "icon_cooked_fish.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
  },
  "icon_cooked_meat": {
   "frames": [
@@ -576,6 +641,45 @@
   "speed": 0,
   "w": 32
  },
+ "icon_fire_steel": {
+  "frames": [
+   "icon_fire_steel.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "icon_fishing_rod": {
+  "frames": [
+   "icon_fishing_rod.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "icon_flint": {
+  "frames": [
+   "icon_flint.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
  "icon_hatchet": {
   "frames": [
    "icon_hatchet.png"
@@ -588,6 +692,19 @@
   ],
   "speed": 0,
   "w": 22
+ },
+ "icon_herbs": {
+  "frames": [
+   "icon_herbs.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
  },
  "icon_hide": {
   "frames": [
@@ -667,6 +784,19 @@
   "speed": 0,
   "w": 32
  },
+ "icon_pickaxe": {
+  "frames": [
+   "icon_pickaxe.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
  "icon_pouch": {
   "frames": [
    "icon_pouch.png"
@@ -680,9 +810,35 @@
   "speed": 0,
   "w": 28
  },
+ "icon_raw_fish": {
+  "frames": [
+   "icon_raw_fish.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
  "icon_raw_meat": {
   "frames": [
    "icon_raw_meat.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
+ "icon_smoked_fish": {
+  "frames": [
+   "icon_smoked_fish.png"
   ],
   "h": 32,
   "loop": false,
@@ -731,6 +887,19 @@
   ],
   "speed": 0,
   "w": 32
+ },
+ "icon_tea": {
+  "frames": [
+   "icon_tea.png"
+  ],
+  "h": 22,
+  "loop": false,
+  "origin": [
+   9,
+   11
+  ],
+  "speed": 0,
+  "w": 18
  },
  "mushroom": {
   "frames": [
@@ -872,6 +1041,19 @@
   "speed": 0,
   "w": 69
  },
+ "spring": {
+  "frames": [
+   "spring.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   48,
+   24
+  ],
+  "speed": 0,
+  "w": 96
+ },
  "stump": {
   "frames": [
    "stump.png"
@@ -898,6 +1080,32 @@
   "speed": 0,
   "w": 144
  },
+ "tree_dead": {
+  "frames": [
+   "tree_dead.png"
+  ],
+  "h": 96,
+  "loop": false,
+  "origin": [
+   48,
+   82
+  ],
+  "speed": 0,
+  "w": 96
+ },
+ "tree_palm": {
+  "frames": [
+   "tree_palm.png"
+  ],
+  "h": 144,
+  "loop": false,
+  "origin": [
+   96,
+   138
+  ],
+  "speed": 0,
+  "w": 192
+ },
  "tree_pine": {
   "frames": [
    "tree_pine.png"
@@ -914,6 +1122,19 @@
  "tree_round": {
   "frames": [
    "tree_round.png"
+  ],
+  "h": 96,
+  "loop": false,
+  "origin": [
+   48,
+   82
+  ],
+  "speed": 0,
+  "w": 96
+ },
+ "tree_snow": {
+  "frames": [
+   "tree_snow.png"
   ],
   "h": 96,
   "loop": false,

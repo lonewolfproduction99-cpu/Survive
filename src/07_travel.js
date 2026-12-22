@@ -10,13 +10,15 @@ SV.Travel = {
     const came = SV.run.cameFrom;
     const dirs = this.DIRS.filter((d) => d !== came).sort(() => Math.random() - 0.5).slice(0, n);
     const toward = Math.floor(Math.random() * dirs.length);
-    const tw = (T.Toward || []).slice().sort(() => Math.random() - 0.5);
-    const sd = (T.Side || []).slice().sort(() => Math.random() - 0.5);
-    const vague = (T.Vague || []).slice().sort(() => Math.random() - 0.5);
+    // Each map can have its own signs of the road, detours and looks (Maps[].Toward/Side/Vague).
+    const m = SV.Run.map();
+    const tw = (m.Toward || T.Toward || []).slice().sort(() => Math.random() - 0.5);
+    const sd = (m.Side || T.Side || []).slice().sort(() => Math.random() - 0.5);
+    const vague = (m.Vague || T.Vague || []).slice().sort(() => Math.random() - 0.5);
     const lo = T.MinHours || 2;
     const hi = T.MaxHours || 4;
     // Navigation shortens every walk a little.
-    const nav = Math.max(0.6, 1 - SV.Run.level('navigation') * 0.01);
+    const nav = Math.max(0.5, (1 - SV.Run.level('navigation') * 0.01) * SV.Run.perk('TravelMul', 1));
     const opts = dirs.map((dir, i) => ({
       dir,
       kind: i === toward ? 'toward' : 'side',
@@ -72,7 +74,8 @@ SV.Travel = {
     run.cameFrom = this.DIRS[(this.DIRS.indexOf(opt.dir) + 2) % 4];
     if (opt.kind === 'toward') run.remaining = Math.max(0, run.remaining - 1);
     // On the harder difficulties a wrong turn can take you further from the road (you will not know).
-    else if (Math.random() < SV.Run.dif('LostChance', 0)) run.remaining += 1;
+    // A compass keeps you heading straight.
+    else if (!SV.Run.hasFlag('Compass') && Math.random() < SV.Run.dif('LostChance', 0)) run.remaining += 1;
     run.areaNo += 1;
     run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
     run.player.x = run.area.cx;
@@ -80,7 +83,7 @@ SV.Travel = {
     if (run.player.wet > 50) msgs.push('You arrive soaked. Dry off by a fire.');
     if (run.remaining <= 0) {
       run.over = 'rescued';
-      msgs.push('You step out of the trees onto a gravel road. A truck slows down...');
+      msgs.push(SV.Run.map().Rescue || 'You step out of the trees onto a gravel road. A truck slows down...');
     } else {
       msgs.unshift('After ' + opt.hours + ' h walking ' + opt.dir.toLowerCase() + ' you make a new camp.');
     }

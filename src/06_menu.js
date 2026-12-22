@@ -39,11 +39,11 @@ SV.Menu = class {
       this.ui.add(o, 'bg');
       return o;
     };
-    const g = add(sc.createObject('Ground'), 1);
+    const g = add(sc.createObject('Ground_grass'), 1);
     g.setPosition(0, 0);
     g.setWidth(W);
     g.setHeight(H);
-    const f = add(sc.createObject('Forest'), 2);
+    const f = add(sc.createObject('Forest_grass'), 2);
     f.setPosition(0, 0);
     f.setWidth(W);
     f.setHeight(H * 0.3);
@@ -102,9 +102,12 @@ SV.Menu = class {
     const h = list.length > 5 ? 118 : 150;
     for (const it of list) {
       const locked = it.Playable === false;
-      this.ui.button(tagPrefix + it.Id, it.Name + (locked ? '  (coming later)' : ''), bx, y, bw, h, () => pick(it),
-        'screen', 30, { size: 32, sub: subFn ? subFn(it) : it.Desc, disabled: locked, align: 'left' });
-      y += h + 14;
+      // The name, and the description wrapped underneath (the card grows to fit it).
+      this.ui.text(it.Name + (locked ? '  (coming later)' : ''), bx + 18, y + 12, 32, locked ? SV.C.dim : SV.C.text, 'screen', 34);
+      const d = this.ui.text(subFn ? subFn(it) : it.Desc, bx + 18, y + 56, 21, locked ? SV.C.dim : SV.C.quiet, 'screen', 34, { w: bw - 36, wrap: true });
+      const ch = Math.max(h, 56 + d.getHeight() + 16);
+      this.ui.button(tagPrefix + it.Id, '', bx, y, bw, ch, () => pick(it), 'screen', 30, { disabled: locked });
+      y += ch + 14;
     }
   }
   difficulty() {
@@ -123,25 +126,56 @@ SV.Menu = class {
     }, 'map:');
     this.backButton('difficulty');
   }
+  // Professions: a grid of tiles (tap one to see it), its details below, and Choose.
   profession() {
     this.header('Profession', 'Who were you before the crash?');
+    const W = this.W();
+    const H = this.H();
+    const list = SV.data.professions.filter((p) => p.Playable !== false);
+    if (!list.some((p) => p.Id === this.pickProf)) this.pickProf = list[0].Id;
+    const bw = Math.min(640, W - 40);
+    const bx = (W - bw) / 2;
+    const gap = 12;
+    const cw = (bw - gap) / 2;
+    const th = 96;
+    list.forEach((p, i) => {
+      const x = bx + (i % 2) * (cw + gap);
+      const y = 176 + Math.floor(i / 2) * (th + gap);
+      const on = p.Id === this.pickProf;
+      this.ui.button('profession:' + p.Id, '', x, y, cw, th, () => {
+        this.pickProf = p.Id;
+        this.draw();
+      }, 'screen', 30, { color: on ? '70;88;46' : SV.C.panel2, outline: on ? SV.C.accent : null });
+      this.ui.text(p.Name, x + 16, y + 12, 30, SV.C.text, 'screen', 34);
+      this.ui.text(p.Tag || '', x + 16, y + 54, 20, SV.C.quiet, 'screen', 34, { w: cw - 32 });
+    });
+    // Details of the one picked.
+    const p = SV.byId(SV.data.professions, this.pickProf);
     const skillName = (id) => (SV.byId(SV.data.skills, id) || { Name: id }).Name;
-    this.cards(SV.data.professions, (p) => {
+    let y = 176 + Math.ceil(list.length / 2) * (th + gap) + 6;
+    const bottom = H - 130;
+    this.ui.rect(bx, y, bw, bottom - y, '0;0;0', 0.6, 'screen', 20, 16);
+    y += 16;
+    this.ui.text(p.Name, bx + 20, y, 34, SV.C.accent, 'screen', 34);
+    y += 50;
+    let t = this.ui.text(p.Desc, bx + 20, y, 23, SV.C.text, 'screen', 34, { w: bw - 40, wrap: true });
+    y += t.getHeight() + 14;
+    const sk = Object.entries(p.Skills || {}).map(([k, v]) => skillName(k) + ' ' + v).join(', ');
+    t = this.ui.text('Skills: ' + sk, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });
+    y += t.getHeight() + 8;
+    const kit = (p.Kit || []).map((k) => (k.Qty > 1 ? k.Qty + ' × ' : '') + SV.item(k.Item).Name).join(', ');
+    this.ui.text('Starts with: ' + kit, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });
+    this.ui.button('profession:go', 'Choose ' + p.Name, W - 340, H - 110, 316, 80, () => {
       this.setup.profession = p.Id;
       this.setup.extras = [];
       this.go('extras');
-    }, 'profession:', (p) => {
-      if (p.Playable === false) return p.Desc;
-      const sk = Object.entries(p.Skills || {}).map(([k, v]) => skillName(k) + ' ' + v).join(', ');
-      const kit = (p.Kit || []).map((k) => (k.Qty > 1 ? k.Qty + ' ' : '') + SV.item(k.Item).Name).join(', ');
-      return sk + ' · ' + kit;
-    });
+    }, 'screen', 40, { size: 30, color: '90;110;50' });
     this.backButton('map');
   }
   extras() {
     const C = SV.data.startChoices;
     const need = C.Pick || 2;
-    this.header('Pack two extras', 'You grabbed these from the plane before it sank. Pick ' + need + '.');
+    this.header('Pack two extras', 'You grabbed these from the plane before you left it. Pick ' + need + '.');
     const W = this.W();
     const bw = Math.min(600, W - 60);
     const bx = (W - bw) / 2;

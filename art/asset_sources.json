@@ -20,7 +20,7 @@
    "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
    "kept_in": "art/third_party/ninja_adventure",
    "made_by": "tools/art/slice_pack.py",
-   "notes": "deer = Wild Boar (stand-in); rabbit_* frames come from ScratchIO (next entry)"
+   "notes": "deer = Wild Boar (stand-in); rabbit_* frames come from ScratchIO (next entry). Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened"
   },
   {
    "pattern": "(code) creek, tracks, blood, aiming cone, night, weather, HUD and panels",

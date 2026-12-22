@@ -25,23 +25,27 @@ SV.View = class {
     const a = this.area;
     const S = a.size;
     const M = 600;
-    // Grass inside the area, thick forest all round it.
-    const ground = this.scene.createObject('Ground');
+    // Ground inside the area, thick forest all round it, in the map's look (grass, snow, swamp, sand).
+    const theme = SV.Run.theme();
+    const map = SV.Run.map();
+    const ground = this.scene.createObject('Ground_' + theme);
     ground.setPosition(0, 0);
     ground.setWidth(S);
     ground.setHeight(S);
     ground.setZOrder(1);
     for (const [x, y, w, h] of [[-M, -M, S + 2 * M, M], [-M, S, S + 2 * M, M], [-M, 0, M, S], [S, 0, M, S]]) {
-      const f = this.scene.createObject('Forest');
+      const f = this.scene.createObject('Forest_' + theme);
       f.setPosition(x, y);
       f.setWidth(w);
       f.setHeight(h);
       f.setZOrder(6); // over the creek where it runs out of the area
     }
-    // A row of pines just outside the edge so the forest has a soft border (always behind you).
-    for (let t = 20; t < S; t += 64) {
-      for (const [x, y] of [[t, -6], [t + 32, S + 84], [-46, t + 50], [S + 46, t + 18]]) {
-        SV.sprite(this.scene, '', 'tree_pine', x, y, 7);
+    // A row of trees just outside the edge so the forest has a soft border (always behind you).
+    const edge = Object.keys(map.TreeKinds || { tree_pine: 1 })[0];
+    const step = edge === 'tree_palm' ? 120 : 64;
+    for (let t = 20; t < S; t += step) {
+      for (const [x, y] of [[t, -6], [t + step / 2, S + 84], [-46, t + 50], [S + 46, t + 18]]) {
+        SV.sprite(this.scene, '', edge, x, y, 7);
       }
     }
     // The creek: a bank, a foam line and the water, in the pack's water colours.
@@ -66,10 +70,11 @@ SV.View = class {
         }
         o.drawCircle(p[0][0], p[0][1], w / 2);
       };
-      band(a.creek.w + 24, '150;83;64', 1);
-      band(a.creek.w + 10, '255;255;255', 1);
-      band(a.creek.w, '113;221;238', 1);
-      band(a.creek.w * 0.4, '121;184;206', 0.55);
+      const c = map.CreekColors || {};
+      band(a.creek.w + 24, c.Bank || '150;83;64', 1);
+      band(a.creek.w + 10, c.Foam || '255;255;255', 1);
+      band(a.creek.w, c.Water || '113;221;238', 1);
+      band(a.creek.w * 0.4, c.Deep || '121;184;206', 0.55);
     });
     // The camp clearing.
     const half = (SV.B().CampSize || 280) / 2;
@@ -126,7 +131,10 @@ SV.View = class {
       bow: 'bow', arrow: 'arrow', energy_bar: 'icon_energy_bar', bottle_empty: 'icon_bottle', bottle_raw: 'icon_bottle',
       bottle_safe: 'icon_bottle', matches: 'icon_matches', spear: 'spear', snare: 'snare', stone_knife: 'icon_knife',
       stone_axe: 'icon_axe', hunting_knife: 'icon_hunting_knife', hatchet: 'icon_hatchet', plant_guide: 'icon_book',
-      pouch: 'icon_pouch',
+      pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',
+      flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
+      smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
+      coconut: 'icon_coconut', bottle_snow: 'icon_bottle',
     };
     return map[id] || 'icon_pouch';
   }
@@ -140,8 +148,8 @@ SV.View = class {
     o.setAngle(0);
     switch (ob.t) {
       case 'tree':
-        anim = ob.id % 3 === 0 ? 'tree_round' : 'tree_pine';
-        sc = s;
+        anim = ob.kind || (ob.id % 3 === 0 ? 'tree_round' : 'tree_pine');
+        sc = anim === 'tree_palm' ? s * 0.8 : s; // a palm picture is a clump of three
         z = SV.View.yz(ob.y);
         break;
       case 'hill':
@@ -176,6 +184,14 @@ SV.View = class {
         break;
       case 'mushroom':
         anim = ob.red ? 'mushroom_red' : 'mushroom';
+        break;
+      case 'herb':
+        anim = 'herb';
+        z = SV.View.yz(ob.y + 6);
+        break;
+      case 'spring':
+        anim = 'spring';
+        z = 9;
         break;
       case 'burrow':
         anim = 'burrow';
@@ -490,10 +506,30 @@ SV.View = class {
       SV.fill(o, '196;202;208', 0.62);
       o.drawTorus(px, py, R, Math.hypot(W, H) * 2, 0, 360);
     }
+    const snow = SV.Weather.snowing();
     const want = rain >= 2 ? 160 : rain ? 80 : 0;
-    while (this.drops.length < want) this.drops.push({ x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });
+    if (snow !== this.wasSnow) this.drops = [];
+    this.wasSnow = snow;
+    while (this.drops.length < want) {
+      this.drops.push(snow ? { x: Math.random() * W, y: Math.random() * H, v: 90 + Math.random() * 120, r: 2 + Math.random() * 3, ph: Math.random() * 6 } :
+        { x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });
+    }
     if (this.drops.length > want) this.drops.length = want;
-    if (want) {
+    if (want && snow) {
+      // Snowflakes drift down (sideways in a blizzard).
+      const wind = rain >= 2 ? 1.6 : 0.3;
+      SV.fill(o, '250;252;255', 0.9);
+      for (const d of this.drops) {
+        d.ph += dt * 2;
+        d.y += d.v * dt;
+        d.x += (d.v * wind + Math.sin(d.ph) * 30) * dt;
+        if (d.y > H || d.x > W + 20) {
+          d.y = -10 - Math.random() * 40;
+          d.x = Math.random() * (W + 300) - 300;
+        }
+        o.drawCircle(d.x, d.y, d.r);
+      }
+    } else if (want) {
       const wind = rain >= 2 ? 0.35 : 0.12;
       o.setOutlineColor('200;214;234');
       o.setOutlineOpacity(rain >= 2 ? 150 : 120);

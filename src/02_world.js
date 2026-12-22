@@ -19,24 +19,31 @@ SV.World = {
       fire: { built: false, lit: false, fuel: 0 }, shelter: false, nextId: 1, lastHour: SV.now(), drops: [] };
     // Hints change the mix: a "berry" area has more bushes, a "stone" area more rocks...
     const h = (hint || '').toLowerCase();
-    const mul = { trees: 1, bushes: 1, rocks: 1, rabbits: 1 };
+    const mul = { trees: 1, bushes: 1, rocks: 1, rabbits: 1, mushrooms: 1, fish: 1 };
     if (h.includes('berr')) mul.bushes = 1.8;
     if (h.includes('stone') || h.includes('rock')) mul.rocks = 1.8;
-    if (h.includes('rabbit') || h.includes('meadow')) mul.rabbits = 1.8;
-    if (h.includes('pine') || h.includes('firewood')) mul.trees = 1.5;
+    if (h.includes('rabbit') || h.includes('meadow') || h.includes('hare')) mul.rabbits = 1.8;
+    if (h.includes('pine') || h.includes('firewood') || h.includes('coconut') || h.includes('woods')) mul.trees = 1.5;
+    if (h.includes('mushroom')) mul.mushrooms = 1.8;
+    if (h.includes('fish')) mul.fish = 1.8;
 
-    // The creek: a wandering line across the area, kept away from the camp.
+    // The creek: a wandering line across the area, kept away from the camp. On the island it is the
+    // sea: a wide band along one edge of the area (salt: no drinking, but good fishing).
     const vertical = R.next() < 0.5;
     const side = R.next() < 0.5 ? -1 : 1;
-    const off = side * R.range(380, 700);
+    const cw = map.CreekWidth || 74;
+    const off = map.CreekEdge ? side * (S / 2 - cw * 0.3) : side * R.range(380, 700);
     const pts = [];
     let drift = 0;
+    const wander = map.CreekEdge ? 70 : 160;
     for (let t = -100; t <= S + 100; t += 160) {
       drift += R.range(-60, 60);
-      drift = SV.util.clamp(drift, -160, 160);
+      drift = SV.util.clamp(drift, -wander, wander);
       pts.push(vertical ? [cx + off + drift, t] : [t, cy + off + drift]);
     }
-    area.creek = { pts, w: 74 };
+    area.creek = { pts, w: cw, salt: !!map.Salt };
+    area.fish = Math.round((map.Fish || 6) * mul.fish);
+    area.fishMax = area.fish;
 
     const free = (x, y, r) => {
       if (x < 40 || y < 40 || x > S - 40 || y > S - 40) return false;
@@ -70,7 +77,17 @@ SV.World = {
     // Trees grow in clumps.
     const clumps = [];
     for (let i = 0; i < 7; i++) clumps.push({ x: R.range(150, S - 150), y: R.range(150, S - 150), r: 0 });
-    place('tree', Math.round((map.Trees || 50) * mul.trees), 34, (r) => ({ solid: true, size: r.range(0.85, 1.25), chops: 0 }), clumps);
+    const kinds = Object.entries(map.TreeKinds || { tree_pine: 2, tree_round: 1 });
+    const treeKind = (r) => {
+      let w = r.next() * kinds.reduce((t, k) => t + k[1], 0);
+      for (const [k, n] of kinds) if ((w -= n) <= 0) return k;
+      return kinds[0][0];
+    };
+    place('tree', Math.round((map.Trees || 50) * mul.trees), 34, (r) => {
+      const kind = treeKind(r);
+      // Palms carry coconuts: shake them down.
+      return Object.assign({ solid: true, size: r.range(0.85, 1.25), chops: 0, kind }, kind === 'tree_palm' ? { nuts: B.PalmNuts || 2, nutsAt: 0 } : {});
+    }, clumps);
     const trees = area.objs.filter((o) => o.t === 'tree');
     place('rock', Math.round((map.Rocks || 20) * mul.rocks * 0.45), 26, (r) => ({ solid: true, size: r.range(0.8, 1.3) }));
     const maxB = 4;
@@ -78,10 +95,13 @@ SV.World = {
     place('stick', map.Sticks || 30, 10, (r) => ({ a: r.range(0, Math.PI) }), trees);
     place('stone', Math.round((map.Rocks || 20) * mul.rocks * 0.7), 9);
     place('grass', map.Grass || 24, 14);
-    place('mushroom', map.Mushrooms || 10, 9, (r) => ({ red: r.next() < 0.35 }), trees);
+    place('mushroom', Math.round((map.Mushrooms || 10) * mul.mushrooms), 9, (r) => ({ red: r.next() < 0.35 }), trees);
+    place('herb', map.Herbs || 0, 10);
+    // Fresh water where the creek is salt (or none): small springs.
+    place('spring', map.Springs || 0, 40);
     place('burrow', map.Burrows || 3, 16);
     // Some areas have a hill: climb it to see where you are and which way the road lies.
-    if (R.next() < SV.Run.dif('LookoutChance', 0.5)) place('hill', 1, 105, (r) => ({ solid: true, size: 1 }));
+    if (R.next() < Math.min(0.95, SV.Run.dif('LookoutChance', 0.5) * (map.LookoutMul || 1))) place('hill', 1, 105, (r) => ({ solid: true, size: 1 }));
     // A few sticks and stones right outside camp, so the first fire is in reach.
     for (let i = 0; i < 4; i++) {
       const a = R.range(0, Math.PI * 2);
@@ -121,8 +141,18 @@ SV.World = {
   inWater(area, x, y) {
     return this.creekDist(area, x, y) < area.creek.w / 2;
   },
+  // Close enough to the creek (or the sea) to drink or fish.
   nearWater(area, x, y) {
     return this.creekDist(area, x, y) < area.creek.w / 2 + (SV.B().InteractRange || 70);
+  },
+  // The spring within reach, if any.
+  nearSpring(area, x, y) {
+    const R = SV.B().InteractRange || 70;
+    return area.objs.find((o) => o.t === 'spring' && SV.util.dist(x, y, o.x, o.y) < R + 20) || null;
+  },
+  // Fresh water to drink here: the creek unless it is the sea, or a spring.
+  nearFresh(area, x, y) {
+    return (!area.creek.salt && this.nearWater(area, x, y)) || !!this.nearSpring(area, x, y);
   },
   inCamp(area, x, y) {
     const half = (SV.B().CampSize || 280) / 2;
@@ -156,6 +186,20 @@ SV.World = {
         o.berries++;
         o.regrowAt = now + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
         changed.push(o);
+      }
+      if (o.t === 'tree' && o.nuts !== undefined && o.nuts < (B.PalmNuts || 2) && now >= o.nutsAt) {
+        o.nuts++;
+        o.nutsAt = now + (B.PalmRegrowHours || 24) * SV.Run.dif('RegrowMul');
+      }
+    }
+    // Fish come back slowly to a fished-out stretch of water.
+    if (area.fishMax !== undefined) {
+      const every = (B.FishRegrowHours || 5) * SV.Run.dif('RegrowMul');
+      if (area.fish >= area.fishMax) area.fishAt = 0;
+      else if (!area.fishAt) area.fishAt = now + every;
+      else if (now >= area.fishAt) {
+        area.fish++;
+        area.fishAt = now + every;
       }
     }
     const span = now - (area.lastStickHour || area.lastHour || now);

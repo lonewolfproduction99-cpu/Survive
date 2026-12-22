@@ -29,6 +29,9 @@ SV.Weather = {
     const bad = SV.run ? SV.Run.dif('WeatherBad') : 1;
     const next = Object.assign({}, this.def(kind).Next || { clear: 1 });
     for (const k of ['rain', 'storm', 'fog']) if (next[k]) next[k] *= bad;
+    // Some maps lean one way: the swamp has more rain and fog (Maps[].WeatherMul).
+    const mapMul = (SV.run && SV.Run.map().WeatherMul) || {};
+    for (const [k, m] of Object.entries(mapMul)) if (next[k]) next[k] *= m;
     const total = Object.values(next).reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
     for (const [k, w] of Object.entries(next)) {
@@ -41,7 +44,22 @@ SV.Weather = {
     return this.state().kind;
   },
   name() {
+    if (this.snowing()) return this.rain() >= 2 ? 'Blizzard' : 'Snow';
     return this.def().Name || this.kind();
+  },
+  // On a snowy map (the mountain) rain falls as snow: it soaks you less, and fills bottles with snow
+  // that must be melted at the fire.
+  snowing() {
+    return this.raining() && !!(SV.run && SV.Run.map().Snow);
+  },
+  // A weather message, with the snowy version where there is one (Weather.Warn/Begins "snow", "blizzard").
+  text(table, kind) {
+    const W = this.W();
+    if (SV.run && SV.Run.map().Snow) {
+      const k = kind === 'rain' ? 'snow' : kind === 'storm' ? 'blizzard' : null;
+      if (k && (W[table] || {})[k]) return W[table][k];
+    }
+    return (W[table] || {})[kind];
   },
   rain() {
     return this.def().Rain || 0; // 0 dry, 1 rain, 2 storm
@@ -72,9 +90,9 @@ SV.Weather = {
     const W = this.W();
     const s = this.state();
     const now = SV.now();
-    if (!s.warned && s.next !== s.kind && (W.Warn || {})[s.next] && now >= s.until - (W.WarnHours || 1)) {
+    if (!s.warned && s.next !== s.kind && this.text('Warn', s.next) && now >= s.until - (W.WarnHours || 1)) {
       s.warned = true;
-      this.pending.push([(W.Warn || {})[s.next], SV.C.accent]);
+      this.pending.push([this.text('Warn', s.next), SV.C.accent]);
     }
     let guard = 0;
     while (now >= s.until && guard++ < 50) {
@@ -83,7 +101,7 @@ SV.Weather = {
       s.until += this.span(s.kind);
       s.next = this.pickNext(s.kind);
       s.warned = false;
-      if (s.kind !== was && (W.Begins || {})[s.kind]) this.pending.push([(W.Begins || {})[s.kind], this.raining() ? SV.C.water : SV.C.text]);
+      if (s.kind !== was && this.text('Begins', s.kind)) this.pending.push([this.text('Begins', s.kind), this.raining() ? SV.C.water : SV.C.text]);
     }
   },
   // How much rain reaches you here: 0 under the lean-to in camp, less under a tree.
@@ -106,7 +124,7 @@ SV.Weather = {
     const wading = area && SV.World.inWater(area, p.x, p.y);
     const rain = this.rain() * (area ? this.cover(area, p.x, p.y) : 1);
     if (wading) p.wet += (W.WetPerHourWading || 400) * hours;
-    if (rain > 0) p.wet += (W.WetPerHourRain || 55) * rain * hours;
+    if (rain > 0) p.wet += (W.WetPerHourRain || 55) * rain * hours * (this.snowing() ? W.SnowWet || 0.4 : 1);
     else if (!wading) {
       let dry = (W.DryPerHour || 12) * (this.fog() ? 0.5 : 1);
       if (area && area.fire.lit && SV.util.dist(p.x, p.y, area.cx, area.cy) < (B.FireRadius || 230)) dry += W.DryFirePerHour || 70;

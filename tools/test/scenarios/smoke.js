@@ -7,6 +7,7 @@ module.exports = async ({ shot, sleep, tapLabel, state, waitFor }) => {
   await tapLabel('map:pinelake');
   await shot('03_profession');
   await tapLabel('profession:hunter');
+  await tapLabel('profession:go');
   await tapLabel('extra:matches');
   await tapLabel('extra:bottle_empty');
   await shot('04_extras');
