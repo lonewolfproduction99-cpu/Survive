@@ -112,7 +112,8 @@ SV.Area = class {
     const before = { kcal: run.player.kcal, day: run.day };
     const msgs = this.passTime(hours, isSleep ? { sleep: true } : { rest: true });
     const caught = SV.Animals.offline(this.area, hours);
-    SV.Deer.offline(this.area, hours);
+    const deer = SV.Deer.offline(this.area, hours);
+    for (const o of this.area.objs) if (o.t === 'carcass' && !this.view.objs[o.id]) this.view.addObj(o);
     for (const r of Object.values(this.view.rabbits)) r.deleteFromScene();
     this.view.rabbits = {};
     for (const r of this.area.rabbits) this.view.addRabbit(r);
@@ -127,6 +128,9 @@ SV.Area = class {
       Math.round(before.kcal - run.player.kcal) + ' kcal used)');
     for (const m of msgs) this.ui.toast(m, SV.C.bad);
     if (caught.length) this.ui.toast('Something is moving in one of your snares...', SV.C.good);
+    if (deer.snared) this.ui.toast('A deer is thrashing in your deer snare! Hurry.', SV.C.good);
+    if (deer.pits) this.ui.toast('Something fell into your pit in the night.', SV.C.good);
+    if (deer.escaped) this.ui.toast('Your deer snare is torn: something big broke free.', SV.C.bad);
     if (isSleep) SV.Run.save();
     this.openCamp();
   }
@@ -162,8 +166,16 @@ SV.Area = class {
     }
     for (const t of a.traps) {
       const d = SV.util.dist(p.x, p.y, t.x, t.y);
-      if (d > R) continue;
-      const label = t.state === 'caught' ? 'Take rabbit' : t.state === 'sprung' ? 'Reset snare' : 'Pick up snare';
+      if (d > R + (t.kind === 'pit' ? 20 : 0)) continue;
+      let label;
+      // A carcass lying in or by a deer trap comes first (butcher it, then reset the trap).
+      if (t.kind && t.state === 'sprung' && a.objs.some((o) => o.t === 'carcass' && SV.util.dist(o.x, o.y, t.x, t.y) < 40)) continue;
+      if (t.kind === 'deer') {
+        label = t.state === 'caught' ? (SV.Run.hasFlag('Knife') ? 'Finish the deer' : 'Need a knife') : t.state === 'sprung' ? 'Reset deer snare' : 'Pick up deer snare';
+      } else if (t.kind === 'pit') {
+        if (t.state !== 'sprung') continue; // a set pit is left alone (it stays dug)
+        label = 'Reset pit';
+      } else label = t.state === 'caught' ? 'Take rabbit' : t.state === 'sprung' ? 'Reset snare' : 'Pick up snare';
       consider({ kind: 'trap', trap: t, label }, d - (t.state === 'caught' ? 20 : 0));
     }
     for (const o of a.objs) {
@@ -237,6 +249,10 @@ SV.Area = class {
         this.ui.toast('Too quick! Chase it until it tires.', SV.C.text);
       }
       this.work(1);
+      return;
+    }
+    if (t.kind === 'trap' && t.trap.kind) {
+      this.deerTrap(t.trap);
       return;
     }
     if (t.kind === 'trap') {
@@ -344,6 +360,45 @@ SV.Area = class {
           break;
       }
     }
+  }
+  // A deer snare or a spike pit (the action button next to it).
+  deerTrap(tr) {
+    const B = SV.B();
+    const a = this.area;
+    if (tr.kind === 'pit') {
+      const n = B.PitResetSticks || 3;
+      if (SV.Run.count('stick') < n) {
+        this.ui.toast('The stakes are broken. You need ' + n + ' sticks to set new ones.', SV.C.bad);
+        return;
+      }
+      SV.Run.remove('stick', n);
+      this.work(2);
+      for (const m of this.passTime(0.5)) this.ui.toast(m, SV.C.bad);
+      tr.state = 'set';
+      this.xp('trapping', 5);
+      this.ui.toast('New stakes in, branches over the top. The pit is set again.', SV.C.good);
+    } else if (tr.state === 'caught') {
+      if (!SV.Run.hasFlag('Knife')) {
+        this.ui.toast('You need a knife to finish it.', SV.C.bad);
+        return;
+      }
+      this.work(1);
+      this.view.addObj(SV.Deer.carcass(a, tr.x + 10, tr.y + 6, 0));
+      tr.state = 'sprung';
+      tr.escaped = false;
+      SV.run.stats.trapped = (SV.run.stats.trapped || 0) + 1;
+      this.xp('trapping', B.DeerTrapXp || 60);
+      this.ui.toast('A quick, clean end. Now butcher it.', SV.C.good);
+    } else if (tr.state === 'sprung') {
+      tr.state = 'set';
+      this.xp('trapping', 3);
+      this.ui.toast(tr.escaped ? 'Snare re-tied. Check it sooner next time.' : 'Deer snare reset.');
+      tr.escaped = false;
+    } else {
+      a.traps.splice(a.traps.indexOf(tr), 1);
+      SV.Run.add('deer_snare');
+    }
+    this.view.drawTraps();
   }
   // Drink from the creek or a spring (a spring is a little safer than the creek).
   drinkHere(spring) {

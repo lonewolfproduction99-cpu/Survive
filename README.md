@@ -36,6 +36,14 @@ interface are drawn by code.
     Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
   - *Scout*: climbs a tall tree for the lookout where there is no hill, walks between areas faster, and the
     compass stops wrong turns on Hard and Iron Man.
+- **Traps for deer:**
+  - *Deer snare* (4 cordage, 2 sticks, a log; knife; Trapping 4): set it from the bag on a deer run. A deer
+    that walks or runs into it is held alive: finish it with a knife, then butcher it. Leave it too long
+    and it tears free (about 12% an hour), so check your snares. A missed catch springs the snare.
+  - *Spike pit* (sharpened stakes: 8 sticks, knife, Trapping 3): "Dig pit" from the bag takes 2.5 hours and
+    a lot of energy, and the pit stays, hidden under branches. Only a running deer falls in (a grazing one
+    rarely): get on the far side of a deer and chase it across. A pit kills; reset it with 3 sticks.
+  - Both also catch while you sleep, more often where many deer tracks pass.
 - **Fishing** (with a rod, at the creek or the sea): cast, watch the float, strike when it dips (too early
   scares the fish, too late loses the bait), then reel: every tap pulls the fish in but tightens the
   line, the fish surges now and then, and the line snaps when it is too tight. Each area has a few fish,
@@ -106,7 +114,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

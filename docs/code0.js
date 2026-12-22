@@ -25,7 +25,7 @@ gdjs.MenuCode.GDForest_9595sandObjects1= [];
 gdjs.MenuCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.MenuCode.userFunc0xafaf80 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaa9b10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -220,7 +220,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.MenuCode.userFunc0xafb130 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb20c60 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -395,7 +395,7 @@ SV.Run = {
 };
 
 };
-gdjs.MenuCode.userFunc0xafca10 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb20670 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -626,7 +626,7 @@ SV.World = {
 };
 
 };
-gdjs.MenuCode.userFunc0xaff478 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaed220 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -800,7 +800,7 @@ SV.Animals = {
       }
       // Snares on its way.
       for (const trap of area.traps) {
-        if (trap.state !== 'set' || SV.util.dist(r.x, r.y, trap.x, trap.y) > (B.SnareRadius || 20)) continue;
+        if (trap.kind || trap.state !== 'set' || SV.util.dist(r.x, r.y, trap.x, trap.y) > (B.SnareRadius || 20)) continue;
         if (Math.random() < this.snareChance()) {
           trap.state = 'caught';
           trap.t = now;
@@ -857,7 +857,7 @@ SV.Animals = {
     this.seedTracks(area, null, hours);
     const caught = [];
     for (const trap of area.traps) {
-      if (trap.state !== 'set' || !area.rabbits.length) continue;
+      if (trap.kind || trap.state !== 'set' || !area.rabbits.length) continue;
       const near = area.tracks.filter((k) => k.k !== 'd' && SV.util.dist(k.x, k.y, trap.x, trap.y) < 60).length;
       const pHour = Math.min(0.6, near * (B.SnareOfflinePerTrack || 0.045)) * (1 + SV.Run.perk('SnareBonus', 0));
       const p = 1 - Math.pow(1 - pHour, hours);
@@ -888,7 +888,7 @@ SV.Animals = {
 };
 
 };
-gdjs.MenuCode.userFunc0xaff628 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb1fac8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -896,6 +896,9 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 // or sneak away and it calms down; come closer and it bolts. A deer takes two good hits: a wounded
 // deer runs, leaves a blood trail and soon beds down, so you can follow the blood to finish it.
 // A dead deer is a carcass to butcher with a knife (meat and a hide).
+// Traps for deer (area.traps with kind 'deer' or 'pit'): a deer snare catches a deer that walks or runs
+// into it and holds it alive until you finish it with a knife (it may break free, so check it often);
+// a spike pit kills, but only a running deer falls in (drive one across it), seldom a grazing one.
 SV.Deer = {
   def() {
     return SV.data.animals.deer || {};
@@ -942,7 +945,8 @@ SV.Deer = {
     const D = this.def();
     const sp = SV.B().TrackSpacing || 58;
     const now = SV.now();
-    for (const d of area.deer) {
+    this.struggle(area, SV.Run.hoursFor(dt), events);
+    for (const d of area.deer.slice()) {
       const pd = SV.util.dist(d.x, d.y, player.x, player.y);
       const notice = this.noticeRange(mode);
       d.t += dt;
@@ -954,7 +958,11 @@ SV.Deer = {
       } else if (d.state === 'alert') {
         d.angle = Math.atan2(player.y - d.y, player.x - d.x);
         // Too close, or moving fast: it bolts. Standing still or sneaking further off calms it.
-        if (pd < notice * 0.6 || mode === 'run') this.bolt(d, events);
+        if (pd < notice * 0.6 || mode === 'run') {
+          this.bolt(d, events);
+          // It spins round and bolts straight away from you (so you can drive it, e.g. over a pit).
+          d.angle = Math.atan2(d.y - player.y, d.x - player.x) + (Math.random() - 0.5) * 0.5;
+        }
         else if (pd > notice || (mode === 'sneak' && d.t > (D.CalmSeconds || 2.5))) {
           d.state = 'graze';
           d.wait = 2;
@@ -996,6 +1004,7 @@ SV.Deer = {
         d.lastTx = d.x;
         d.lastTy = d.y;
       }
+      if (this.checkTraps(area, d, events)) continue;
       if (d.hp < (D.Hp || 2) && SV.util.dist(d.x, d.y, d.lastBx, d.lastBy) >= 34) {
         area.blood.push({ x: Math.round(d.x + (Math.random() - 0.5) * 14), y: Math.round(d.y + (Math.random() - 0.5) * 14), t: now });
         if (area.blood.length > 160) area.blood.shift();
@@ -1029,6 +1038,84 @@ SV.Deer = {
     d.angle = Math.atan2(dy, dx);
     [d.x, d.y] = SV.World.collide(area, d.x + (dx / dd) * Math.min(dd, speed * dt), d.y + (dy / dd) * Math.min(dd, speed * dt), 22);
   },
+  // Deer trap chances (a snare holds; a pit takes running deer).
+  snareChance() {
+    const B = SV.B();
+    return SV.util.clamp((B.DeerSnareBase || 0.45) + SV.Run.level('trapping') * (B.DeerSnarePerLevel || 0.015) + SV.Run.perk('SnareBonus', 0), 0, 0.92);
+  },
+  // Each trap is tried once per pass (d.tried holds the trap it is standing in). Returns true when the
+  // deer was taken out of the area.
+  checkTraps(area, d, events) {
+    const B = SV.B();
+    if (d.state === 'bedded') return false;
+    for (const trap of area.traps) {
+      if (!trap.kind || trap.state !== 'set') continue;
+      const r = trap.kind === 'pit' ? B.PitRadius || 40 : B.DeerSnareRadius || 34;
+      if (SV.util.dist(d.x, d.y, trap.x, trap.y) > r) {
+        if (d.tried === trap.id) d.tried = null;
+        continue;
+      }
+      if (d.tried === trap.id) continue;
+      d.tried = trap.id;
+      const running = d.state === 'flee' || d.state === 'wounded';
+      if (trap.kind === 'pit') {
+        if (Math.random() >= (running ? B.PitRunCatch || 0.9 : d.state === 'graze' ? B.PitWalkCatch || 0.15 : 0)) continue;
+        this.take(area, d);
+        this.carcass(area, trap.x, trap.y, d.angle);
+        trap.state = 'sprung'; // the stakes are broken: reset with sticks
+        trap.t = SV.now();
+        if (events && events.pit) events.pit(trap, d);
+        return true;
+      }
+      if (Math.random() < this.snareChance()) {
+        this.take(area, d);
+        trap.state = 'caught';
+        trap.t = SV.now();
+        if (events && events.snared) events.snared(trap, d);
+        return true;
+      }
+      trap.state = 'sprung';
+      this.bolt(d, events);
+      if (events && events.sprung) events.sprung(trap, d);
+      return false;
+    }
+    return false;
+  },
+  // A deer leaves the area for good (caught): a new one comes after a while.
+  take(area, d) {
+    const i = area.deer.indexOf(d);
+    if (i >= 0) area.deer.splice(i, 1);
+    area.deerRespawns = area.deerRespawns || [];
+    area.deerRespawns.push(SV.now() + (SV.B().DeerRespawnHours || 30));
+  },
+  carcass(area, x, y, a) {
+    const ob = { id: area.nextId++, t: 'carcass', x: Math.round(x), y: Math.round(y), r: 30, a: a || 0, meat: this.def().DropQty || 3 };
+    area.objs.push(ob);
+    return ob;
+  },
+  // A snared deer fights the snare: over the hours it may tear free (it runs off).
+  struggle(area, hours, events) {
+    if (hours <= 0) return [];
+    const p = 1 - Math.pow(1 - (SV.B().DeerEscapePerHour || 0.12), hours);
+    const out = [];
+    for (const trap of area.traps) {
+      if (trap.kind !== 'deer' || trap.state !== 'caught' || Math.random() >= p) continue;
+      trap.state = 'sprung';
+      trap.escaped = true;
+      const d = this.newDeer(area);
+      d.x = trap.x;
+      d.y = trap.y;
+      d.state = 'flee';
+      d.t = 0;
+      d.tried = trap.id;
+      area.deer.push(d);
+      area.deerRespawns = (area.deerRespawns || []).slice(1); // it is the same deer
+      if (this.onSpawn) this.onSpawn(d);
+      out.push(trap);
+      if (events && events.escaped) events.escaped(trap, d);
+    }
+    return out;
+  },
   bolt(d, events) {
     d.state = d.hp < (this.def().Hp || 2) ? 'wounded' : 'flee';
     d.t = 0;
@@ -1061,9 +1148,37 @@ SV.Deer = {
     return made;
   },
   // Time passing away from the area (sleep, rest): deer move on to new grazing spots.
+  // Returns what happened in the deer traps: {snared, pits, escaped}.
   offline(area, hours) {
-    if (!area.deer) return;
+    const res = { snared: 0, pits: 0, escaped: 0 };
+    if (!area.deer) return res;
     this.respawn(area, SV.now());
+    const B = SV.B();
+    res.escaped = this.struggle(area, hours).length;
+    for (const trap of area.traps) {
+      if (!trap.kind || trap.state !== 'set' || !area.deer.length) continue;
+      const near = area.tracks.filter((k) => k.k === 'd' && SV.util.dist(k.x, k.y, trap.x, trap.y) < 90).length;
+      const pit = trap.kind === 'pit';
+      const pHour = pit ? Math.min(0.12, near * (B.PitOfflinePerTrack || 0.012)) : Math.min(0.35, near * (B.DeerSnareOfflinePerTrack || 0.03));
+      if (Math.random() >= 1 - Math.pow(1 - pHour, hours)) continue;
+      const d = area.deer[Math.floor(Math.random() * area.deer.length)];
+      if (pit) {
+        this.take(area, d);
+        this.carcass(area, trap.x, trap.y, 0);
+        trap.state = 'sprung';
+        res.pits++;
+      } else if (Math.random() < this.snareChance()) {
+        this.take(area, d);
+        trap.state = 'caught';
+        trap.t = SV.now();
+        // It may already have fought free again by the time you wake.
+        if (Math.random() < 1 - Math.pow(1 - (B.DeerEscapePerHour || 0.12), hours * Math.random())) {
+          trap.state = 'sprung';
+          trap.escaped = true;
+          res.escaped++;
+        } else res.snared++;
+      } else trap.state = 'sprung';
+    }
     for (const d of area.deer) {
       if (hours < 0.5 && d.state === 'bedded') continue;
       [d.x, d.y] = this.openSpot(area);
@@ -1076,11 +1191,12 @@ SV.Deer = {
     }
     const life = SV.B().TrackLifeHours || 10;
     area.blood = (area.blood || []).filter((b) => SV.now() - b.t < life);
+    return res;
   },
 };
 
 };
-gdjs.MenuCode.userFunc0xaff7d8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x8c5588 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1213,7 +1329,7 @@ SV.Body = {
 };
 
 };
-gdjs.MenuCode.userFunc0xaff988 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaecd10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1371,7 +1487,7 @@ SV.Weather = {
 };
 
 };
-gdjs.MenuCode.userFunc0xaffb38 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaeae00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1554,7 +1670,7 @@ SV.UI = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xaffce8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaee2f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1818,7 +1934,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xaffe98 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xae9df0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1914,7 +2030,7 @@ SV.Travel = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb00048 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb20998 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2052,7 +2168,7 @@ SV.View = class {
       pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',
       flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
       smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
-      coconut: 'icon_coconut', bottle_snow: 'icon_bottle',
+      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', deer_snare: 'snare', stakes: 'icon_stave',
     };
     return map[id] || 'icon_pouch';
   }
@@ -2265,11 +2381,24 @@ SV.View = class {
   drawTraps() {
     for (const s of this.trapShapes) s.deleteFromScene();
     this.trapShapes = [];
+    this.strugglers = [];
     for (const t of this.area.traps) {
+      if (t.kind === 'pit') {
+        // Hidden under branches while set; open (broken stakes) once sprung.
+        this.trapShapes.push(SV.sprite(this.scene, '', t.state === 'set' ? 'pit_covered' : 'pit_open', t.x, t.y, 12));
+        continue;
+      }
       const o = SV.sprite(this.scene, '', 'snare', t.x, t.y, 22);
+      if (t.kind === 'deer') o.setScale(1.8);
       if (t.state === 'sprung') o.setOpacity(130);
       this.trapShapes.push(o);
-      if (t.state === 'caught') this.trapShapes.push(SV.sprite(this.scene, '', 'rabbit_idle', t.x + 4, t.y - 4, 23));
+      if (t.state === 'caught' && t.kind === 'deer') {
+        // The snared deer pulls against the loop.
+        const d = SV.sprite(this.scene, '', 'deer_idle', t.x + 30, t.y, SV.View.yz(t.y + 18));
+        d.flipX(true);
+        this.trapShapes.push(d);
+        this.strugglers.push(d);
+      } else if (t.state === 'caught') this.trapShapes.push(SV.sprite(this.scene, '', 'rabbit_idle', t.x + 4, t.y - 4, 23));
     }
   }
   // ---------- camp: fire, food on the stones, rack and shelter (rebuilt only when something changes) ----------
@@ -2475,12 +2604,13 @@ SV.View = class {
   }
   tick(dt) {
     this.flicker += dt;
+    for (const [i, d] of (this.strugglers || []).entries()) d.setAngle(Math.sin(this.flicker * 9 + i) * 12 * (Math.sin(this.flicker * 1.7 + i) > 0 ? 1 : 0.2));
     this.drawCamp();
   }
 };
 
 };
-gdjs.MenuCode.userFunc0xb001f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb20b28 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2685,7 +2815,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.MenuCode.userFunc0xb003a8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaa9f78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2950,7 +3080,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb00558 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb1fe78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3159,7 +3289,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.MenuCode.userFunc0xafc988 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xb20018 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3325,15 +3455,38 @@ SV.Hunt = {
     if (w > SV.Run.carryLimit()) this.ui.toast('Heavy! Too much to carry fast. Cook, smoke or drop some.', SV.C.bad);
   },
   deerEvents() {
+    const near = (t) => SV.util.dist(t.x, t.y, SV.run.player.x, SV.run.player.y) < 700;
     return {
       flee: () => {},
       bed: () => {},
+      snared: (trap, d) => {
+        this.view.removeDeer(d);
+        this.view.drawTraps();
+        this.ui.toast(near(trap) ? 'The deer snare snaps tight round a leg!' : 'Far off, something thrashes in the brush...', SV.C.good);
+        if (near(trap)) this.ui.toast('Finish it with a knife before it tears free.', SV.C.accent);
+      },
+      pit: (trap, d) => {
+        this.view.removeDeer(d);
+        this.view.drawTraps();
+        const c = this.area.objs[this.area.objs.length - 1];
+        if (c && c.t === 'carcass') this.view.addObj(c);
+        this.xp('trapping', SV.B().DeerTrapXp || 60);
+        this.ui.toast(near(trap) ? 'Crash! The deer went straight into your pit.' : 'A crash of branches, then silence...', SV.C.good);
+      },
+      sprung: (trap) => {
+        this.view.drawTraps();
+        if (near(trap)) this.ui.toast('The deer kicked free of the snare loop and bolted.', SV.C.bad);
+      },
+      escaped: (trap) => {
+        this.view.drawTraps();
+        if (near(trap)) this.ui.toast('The deer tore the snare loose and is gone!', SV.C.bad);
+      },
     };
   },
 };
 
 };
-gdjs.MenuCode.userFunc0xb12338 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaa9c10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3648,7 +3801,7 @@ SV.Panels = {
       if (it.Kcal) acts.push(['Eat', () => this.eat(id)]);
       if (it.Drink) acts.push(['Drink', () => this.drinkBottle(id)]);
       if (it.Heal) acts.push(['Use', () => this.useHeal(id)]);
-      if (it.Trap && !inCamp) acts.push(['Set here', () => this.setSnare(id)]);
+      if (it.Trap && !inCamp) acts.push([it.Trap === 'pit' ? 'Dig pit' : 'Set here', () => this.setSnare(id)]);
       acts.push(['Drop', () => this.drop(id)]);
       let bx = box.x + box.w;
       for (const [label, fn] of acts.reverse()) {
@@ -3693,14 +3846,43 @@ SV.Panels = {
   },
   setSnare(id) {
     const p = SV.run.player;
+    const B = SV.B();
     if (SV.World.inWater(this.area, p.x, p.y)) {
       this.ui.toast('Not in the water.', SV.C.bad);
       return;
     }
+    const kind = SV.item(id).Trap === 'deer' ? 'deer' : SV.item(id).Trap === 'pit' ? 'pit' : undefined;
+    const x = p.x + Math.cos(p.facing) * (kind === 'pit' ? 60 : 30);
+    const y = p.y + Math.sin(p.facing) * (kind === 'pit' ? 60 : 30);
+    if (kind && this.area.traps.some((t) => SV.util.dist(t.x, t.y, x, y) < 70)) {
+      this.ui.toast('Too close to another trap.', SV.C.bad);
+      return;
+    }
+    if (kind === 'pit' && SV.run.player.energy < 25) {
+      this.ui.toast('Too tired to dig a pit. Rest first.', SV.C.bad);
+      return;
+    }
     SV.Run.remove(id);
-    const x = p.x + Math.cos(p.facing) * 30;
-    const y = p.y + Math.sin(p.facing) * 30;
-    this.area.traps.push({ x: Math.round(x), y: Math.round(y), state: 'set', t: SV.now() });
+    this.area.traps.push({ id: this.area.nextId++, kind, x: Math.round(x), y: Math.round(y), state: 'set', t: SV.now() });
+    if (kind) {
+      // Deer runs: how many deer tracks pass here.
+      const fresh = this.area.tracks.filter((k) => k.k === 'd' && SV.util.dist(k.x, k.y, x, y) < 90 && SV.now() - k.t < 8).length;
+      if (kind === 'pit') {
+        this.closePanel();
+        this.work(B.PitDigWork || 10);
+        for (const m of this.passTime(B.PitDigHours || 2.5)) this.ui.toast(m, SV.C.bad);
+        this.xp('trapping', 30);
+        this.view.drawTraps();
+        if (SV.Body.dead()) return this.die();
+        this.ui.toast('Pit dug (' + (B.PitDigHours || 2.5) + ' h) and hidden under branches.', SV.C.good);
+        this.ui.toast('Only a running deer falls in: chase one across it.', SV.C.accent);
+      } else {
+        this.view.drawTraps();
+        this.closePanel();
+        this.ui.toast(fresh >= 2 ? 'Deer snare set on a deer run.' : 'Deer snare set. No deer tracks here...', fresh >= 2 ? SV.C.good : SV.C.text);
+      }
+      return;
+    }
     this.view.drawTraps();
     const fresh = this.area.tracks.filter((k) => k.k !== 'd' && SV.util.dist(k.x, k.y, x, y) < 60 && SV.now() - k.t < 6).length;
     this.ui.toast(fresh >= 3 ? 'Snare set on a busy rabbit run.' : fresh ? 'Snare set. A few tracks pass here.' : 'Snare set. No fresh tracks here...',
@@ -3835,7 +4017,7 @@ SV.Panels = {
 };
 
 };
-gdjs.MenuCode.userFunc0xb12098 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaa9d88 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3951,7 +4133,8 @@ SV.Area = class {
     const before = { kcal: run.player.kcal, day: run.day };
     const msgs = this.passTime(hours, isSleep ? { sleep: true } : { rest: true });
     const caught = SV.Animals.offline(this.area, hours);
-    SV.Deer.offline(this.area, hours);
+    const deer = SV.Deer.offline(this.area, hours);
+    for (const o of this.area.objs) if (o.t === 'carcass' && !this.view.objs[o.id]) this.view.addObj(o);
     for (const r of Object.values(this.view.rabbits)) r.deleteFromScene();
     this.view.rabbits = {};
     for (const r of this.area.rabbits) this.view.addRabbit(r);
@@ -3966,6 +4149,9 @@ SV.Area = class {
       Math.round(before.kcal - run.player.kcal) + ' kcal used)');
     for (const m of msgs) this.ui.toast(m, SV.C.bad);
     if (caught.length) this.ui.toast('Something is moving in one of your snares...', SV.C.good);
+    if (deer.snared) this.ui.toast('A deer is thrashing in your deer snare! Hurry.', SV.C.good);
+    if (deer.pits) this.ui.toast('Something fell into your pit in the night.', SV.C.good);
+    if (deer.escaped) this.ui.toast('Your deer snare is torn: something big broke free.', SV.C.bad);
     if (isSleep) SV.Run.save();
     this.openCamp();
   }
@@ -4001,8 +4187,16 @@ SV.Area = class {
     }
     for (const t of a.traps) {
       const d = SV.util.dist(p.x, p.y, t.x, t.y);
-      if (d > R) continue;
-      const label = t.state === 'caught' ? 'Take rabbit' : t.state === 'sprung' ? 'Reset snare' : 'Pick up snare';
+      if (d > R + (t.kind === 'pit' ? 20 : 0)) continue;
+      let label;
+      // A carcass lying in or by a deer trap comes first (butcher it, then reset the trap).
+      if (t.kind && t.state === 'sprung' && a.objs.some((o) => o.t === 'carcass' && SV.util.dist(o.x, o.y, t.x, t.y) < 40)) continue;
+      if (t.kind === 'deer') {
+        label = t.state === 'caught' ? (SV.Run.hasFlag('Knife') ? 'Finish the deer' : 'Need a knife') : t.state === 'sprung' ? 'Reset deer snare' : 'Pick up deer snare';
+      } else if (t.kind === 'pit') {
+        if (t.state !== 'sprung') continue; // a set pit is left alone (it stays dug)
+        label = 'Reset pit';
+      } else label = t.state === 'caught' ? 'Take rabbit' : t.state === 'sprung' ? 'Reset snare' : 'Pick up snare';
       consider({ kind: 'trap', trap: t, label }, d - (t.state === 'caught' ? 20 : 0));
     }
     for (const o of a.objs) {
@@ -4076,6 +4270,10 @@ SV.Area = class {
         this.ui.toast('Too quick! Chase it until it tires.', SV.C.text);
       }
       this.work(1);
+      return;
+    }
+    if (t.kind === 'trap' && t.trap.kind) {
+      this.deerTrap(t.trap);
       return;
     }
     if (t.kind === 'trap') {
@@ -4183,6 +4381,45 @@ SV.Area = class {
           break;
       }
     }
+  }
+  // A deer snare or a spike pit (the action button next to it).
+  deerTrap(tr) {
+    const B = SV.B();
+    const a = this.area;
+    if (tr.kind === 'pit') {
+      const n = B.PitResetSticks || 3;
+      if (SV.Run.count('stick') < n) {
+        this.ui.toast('The stakes are broken. You need ' + n + ' sticks to set new ones.', SV.C.bad);
+        return;
+      }
+      SV.Run.remove('stick', n);
+      this.work(2);
+      for (const m of this.passTime(0.5)) this.ui.toast(m, SV.C.bad);
+      tr.state = 'set';
+      this.xp('trapping', 5);
+      this.ui.toast('New stakes in, branches over the top. The pit is set again.', SV.C.good);
+    } else if (tr.state === 'caught') {
+      if (!SV.Run.hasFlag('Knife')) {
+        this.ui.toast('You need a knife to finish it.', SV.C.bad);
+        return;
+      }
+      this.work(1);
+      this.view.addObj(SV.Deer.carcass(a, tr.x + 10, tr.y + 6, 0));
+      tr.state = 'sprung';
+      tr.escaped = false;
+      SV.run.stats.trapped = (SV.run.stats.trapped || 0) + 1;
+      this.xp('trapping', B.DeerTrapXp || 60);
+      this.ui.toast('A quick, clean end. Now butcher it.', SV.C.good);
+    } else if (tr.state === 'sprung') {
+      tr.state = 'set';
+      this.xp('trapping', 3);
+      this.ui.toast(tr.escaped ? 'Snare re-tied. Check it sooner next time.' : 'Deer snare reset.');
+      tr.escaped = false;
+    } else {
+      a.traps.splice(a.traps.indexOf(tr), 1);
+      SV.Run.add('deer_snare');
+    }
+    this.view.drawTraps();
   }
   // Drink from the creek or a spring (a spring is a little safer than the creek).
   drinkHere(spring) {
@@ -4507,7 +4744,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing);
 
 };
-gdjs.MenuCode.userFunc0xad4260 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0xaa99e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -4519,7 +4756,7 @@ gdjs.MenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MenuCode.userFunc0xafaf80(runtimeScene);
+gdjs.MenuCode.userFunc0xaa9b10(runtimeScene);
 
 }
 
@@ -4527,7 +4764,7 @@ gdjs.MenuCode.userFunc0xafaf80(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xafb130(runtimeScene);
+gdjs.MenuCode.userFunc0xb20c60(runtimeScene);
 
 }
 
@@ -4535,7 +4772,7 @@ gdjs.MenuCode.userFunc0xafb130(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xafca10(runtimeScene);
+gdjs.MenuCode.userFunc0xb20670(runtimeScene);
 
 }
 
@@ -4543,7 +4780,7 @@ gdjs.MenuCode.userFunc0xafca10(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xaff478(runtimeScene);
+gdjs.MenuCode.userFunc0xaed220(runtimeScene);
 
 }
 
@@ -4551,7 +4788,7 @@ gdjs.MenuCode.userFunc0xaff478(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xaff628(runtimeScene);
+gdjs.MenuCode.userFunc0xb1fac8(runtimeScene);
 
 }
 
@@ -4559,7 +4796,7 @@ gdjs.MenuCode.userFunc0xaff628(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xaff7d8(runtimeScene);
+gdjs.MenuCode.userFunc0x8c5588(runtimeScene);
 
 }
 
@@ -4567,7 +4804,7 @@ gdjs.MenuCode.userFunc0xaff7d8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xaff988(runtimeScene);
+gdjs.MenuCode.userFunc0xaecd10(runtimeScene);
 
 }
 
@@ -4575,7 +4812,7 @@ gdjs.MenuCode.userFunc0xaff988(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xaffb38(runtimeScene);
+gdjs.MenuCode.userFunc0xaeae00(runtimeScene);
 
 }
 
@@ -4583,7 +4820,7 @@ gdjs.MenuCode.userFunc0xaffb38(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xaffce8(runtimeScene);
+gdjs.MenuCode.userFunc0xaee2f0(runtimeScene);
 
 }
 
@@ -4591,7 +4828,7 @@ gdjs.MenuCode.userFunc0xaffce8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xaffe98(runtimeScene);
+gdjs.MenuCode.userFunc0xae9df0(runtimeScene);
 
 }
 
@@ -4599,7 +4836,7 @@ gdjs.MenuCode.userFunc0xaffe98(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb00048(runtimeScene);
+gdjs.MenuCode.userFunc0xb20998(runtimeScene);
 
 }
 
@@ -4607,7 +4844,7 @@ gdjs.MenuCode.userFunc0xb00048(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb001f8(runtimeScene);
+gdjs.MenuCode.userFunc0xb20b28(runtimeScene);
 
 }
 
@@ -4615,7 +4852,7 @@ gdjs.MenuCode.userFunc0xb001f8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb003a8(runtimeScene);
+gdjs.MenuCode.userFunc0xaa9f78(runtimeScene);
 
 }
 
@@ -4623,7 +4860,7 @@ gdjs.MenuCode.userFunc0xb003a8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb00558(runtimeScene);
+gdjs.MenuCode.userFunc0xb1fe78(runtimeScene);
 
 }
 
@@ -4631,7 +4868,7 @@ gdjs.MenuCode.userFunc0xb00558(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xafc988(runtimeScene);
+gdjs.MenuCode.userFunc0xb20018(runtimeScene);
 
 }
 
@@ -4639,7 +4876,7 @@ gdjs.MenuCode.userFunc0xafc988(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb12338(runtimeScene);
+gdjs.MenuCode.userFunc0xaa9c10(runtimeScene);
 
 }
 
@@ -4647,7 +4884,7 @@ gdjs.MenuCode.userFunc0xb12338(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xb12098(runtimeScene);
+gdjs.MenuCode.userFunc0xaa9d88(runtimeScene);
 
 }
 
@@ -4655,12 +4892,12 @@ gdjs.MenuCode.userFunc0xb12098(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0xad4260(runtimeScene);
+gdjs.MenuCode.userFunc0xaa99e0(runtimeScene);
 
 }
 
 
-};gdjs.MenuCode.userFunc0xafab28 = function GDJSInlineCode(runtimeScene) {
+};gdjs.MenuCode.userFunc0xaf0938 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -4686,7 +4923,7 @@ gdjs.MenuCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.MenuCode.userFunc0xafab28(runtimeScene);
+gdjs.MenuCode.userFunc0xaf0938(runtimeScene);
 
 }
 

@@ -175,6 +175,20 @@ def build():
     anim("flame", [fl[i] for i in (1, 2, 3, 4, 3, 2)], 3, 0.1)
     save("rack", tile(camp, 8, 4, 2, 1))
     save("snare", tile(camp, 10, 7, 2, 2), 1)
+    # A spike pit: the pack's hole (corners of TilesetHole), and the same hole hidden under branches.
+    hole = Image.new("RGBA", (32, 32))
+    for (c, r, x, y) in [(0, 0, 0, 0), (2, 0, 16, 0), (0, 2, 0, 16), (2, 2, 16, 16)]:
+        hole.alpha_composite(tile(TS + "TilesetHole.png", c, r), (x, y))
+    save("pit_open", hole, 2.4)
+    cover = Image.new("RGBA", (32, 32))
+    faint = hole.copy()
+    faint.putalpha(faint.getchannel("A").point(lambda v: v * 45 // 100))
+    cover.alpha_composite(faint)
+    br = load("Items/Resource/Branch.png")
+    for (ang, x, y) in [(20, 2, 4), (-35, 12, 2), (70, 6, 12), (-10, 14, 14), (45, 0, 14)]:
+        b = br.rotate(ang, expand=True)
+        cover.alpha_composite(b.crop((0, 0, min(b.width, 32 - x), min(b.height, 32 - y))), (x, y))
+    save("pit_covered", cover, 2.4)
 
     # ---- the hunter (Walk: 4 frames per direction in columns down, up, left, right) ----
     for i, d in enumerate(["down", "up", "left", "right"]):

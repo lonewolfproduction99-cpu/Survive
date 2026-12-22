@@ -101,7 +101,20 @@
   "TreeLookoutHours": 1,
   "TreeLookoutEnergy": 12,
   "PalmNuts": 2,
-  "PalmRegrowHours": 24
+  "PalmRegrowHours": 24,
+  "DeerSnareRadius": 34,
+  "DeerSnareBase": 0.45,
+  "DeerSnarePerLevel": 0.015,
+  "DeerEscapePerHour": 0.12,
+  "DeerSnareOfflinePerTrack": 0.03,
+  "PitRadius": 40,
+  "PitRunCatch": 0.9,
+  "PitWalkCatch": 0.15,
+  "PitOfflinePerTrack": 0.012,
+  "PitDigHours": 2.5,
+  "PitDigWork": 10,
+  "PitResetSticks": 3,
+  "DeerTrapXp": 60
  },
  "Difficulties": [
    {"Id": "normal", "Name": "Normal", "Drain": 1.1, "Animals": 1, "ColdOffset": -1, "StartKcal": 2400, "RegrowMul": 1.2, "WeatherBad": 1.2, "CookWindowMul": 1, "SickMul": 1, "NoticeMul": 1, "ExtraAreas": 0, "LostChance": 0, "LookoutChance": 0.6, "Save": "camp", "Permadeath": false, "Desc": "Fair but tough: you will go hungry and get lost without care. The game saves whenever you enter camp; dying takes you back to that save."},
@@ -187,7 +200,9 @@
   "bandage": {"Name": "Bandage", "Kg": 0.05, "Heal": 25, "Color": "230;230;220"},
   "compass": {"Name": "Compass", "Kg": 0.1, "Compass": true, "Color": "200;200;220"},
   "coconut": {"Name": "Coconut", "Kg": 1, "Kcal": 350, "Water": 25, "Color": "130;90;50"},
-  "bottle_snow": {"Name": "Water bottle (snow)", "Kg": 0.8, "Boils": "bottle_safe", "CookHours": 0.4, "Color": "230;240;250"}
+  "bottle_snow": {"Name": "Water bottle (snow)", "Kg": 0.8, "Boils": "bottle_safe", "CookHours": 0.4, "Color": "230;240;250"},
+  "deer_snare": {"Name": "Deer snare", "Kg": 0.9, "Trap": "deer", "Color": "190;160;110"},
+  "stakes": {"Name": "Sharpened stakes", "Kg": 2.4, "Trap": "pit", "Color": "150;110;60"}
  },
  "StartChoices": {
   "Pick": 2,
@@ -208,7 +223,9 @@
    {"Id": "flint_arrow", "Makes": "arrow", "Qty": 5, "Needs": {"stick": 2, "flint": 1}, "Tool": "Knife", "Hours": 0.5, "Skill": "toolmaking", "Xp": 15, "Level": 3, "Perk": "KnowsBows"},
    {"Id": "fishing_rod", "Makes": "fishing_rod", "Qty": 1, "Needs": {"stick": 2, "cordage": 2}, "Tool": "Knife", "Hours": 0.5, "Skill": "fishing", "Xp": 15, "Level": 1},
    {"Id": "herbal_tea", "Makes": "herbal_tea", "Qty": 1, "Needs": {"herbs": 2, "bottle_safe": 1}, "Skill": "medicine", "Xp": 12, "Level": 1},
-   {"Id": "bandage", "Makes": "bandage", "Qty": 1, "Needs": {"herbs": 2, "cordage": 1}, "Skill": "medicine", "Xp": 15, "Level": 4}
+   {"Id": "bandage", "Makes": "bandage", "Qty": 1, "Needs": {"herbs": 2, "cordage": 1}, "Skill": "medicine", "Xp": 15, "Level": 4},
+   {"Id": "deer_snare", "Makes": "deer_snare", "Qty": 1, "Needs": {"cordage": 4, "stick": 2, "log": 1}, "Tool": "Knife", "Hours": 0.5, "Skill": "trapping", "Xp": 20, "Level": 4},
+   {"Id": "stakes", "Makes": "stakes", "Qty": 1, "Needs": {"stick": 8}, "Tool": "Knife", "Hours": 1, "Skill": "trapping", "Xp": 20, "Level": 3}
  ],
  "Camp": {
   "Fire": {"Needs": {"stick": 3, "dry_grass": 1}, "Skill": "firecraft", "Xp": 20},

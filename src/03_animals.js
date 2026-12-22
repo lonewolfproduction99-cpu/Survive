@@ -170,7 +170,7 @@ SV.Animals = {
       }
       // Snares on its way.
       for (const trap of area.traps) {
-        if (trap.state !== 'set' || SV.util.dist(r.x, r.y, trap.x, trap.y) > (B.SnareRadius || 20)) continue;
+        if (trap.kind || trap.state !== 'set' || SV.util.dist(r.x, r.y, trap.x, trap.y) > (B.SnareRadius || 20)) continue;
         if (Math.random() < this.snareChance()) {
           trap.state = 'caught';
           trap.t = now;
@@ -227,7 +227,7 @@ SV.Animals = {
     this.seedTracks(area, null, hours);
     const caught = [];
     for (const trap of area.traps) {
-      if (trap.state !== 'set' || !area.rabbits.length) continue;
+      if (trap.kind || trap.state !== 'set' || !area.rabbits.length) continue;
       const near = area.tracks.filter((k) => k.k !== 'd' && SV.util.dist(k.x, k.y, trap.x, trap.y) < 60).length;
       const pHour = Math.min(0.6, near * (B.SnareOfflinePerTrack || 0.045)) * (1 + SV.Run.perk('SnareBonus', 0));
       const p = 1 - Math.pow(1 - pHour, hours);

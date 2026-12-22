@@ -162,9 +162,32 @@ SV.Hunt = {
     if (w > SV.Run.carryLimit()) this.ui.toast('Heavy! Too much to carry fast. Cook, smoke or drop some.', SV.C.bad);
   },
   deerEvents() {
+    const near = (t) => SV.util.dist(t.x, t.y, SV.run.player.x, SV.run.player.y) < 700;
     return {
       flee: () => {},
       bed: () => {},
+      snared: (trap, d) => {
+        this.view.removeDeer(d);
+        this.view.drawTraps();
+        this.ui.toast(near(trap) ? 'The deer snare snaps tight round a leg!' : 'Far off, something thrashes in the brush...', SV.C.good);
+        if (near(trap)) this.ui.toast('Finish it with a knife before it tears free.', SV.C.accent);
+      },
+      pit: (trap, d) => {
+        this.view.removeDeer(d);
+        this.view.drawTraps();
+        const c = this.area.objs[this.area.objs.length - 1];
+        if (c && c.t === 'carcass') this.view.addObj(c);
+        this.xp('trapping', SV.B().DeerTrapXp || 60);
+        this.ui.toast(near(trap) ? 'Crash! The deer went straight into your pit.' : 'A crash of branches, then silence...', SV.C.good);
+      },
+      sprung: (trap) => {
+        this.view.drawTraps();
+        if (near(trap)) this.ui.toast('The deer kicked free of the snare loop and bolted.', SV.C.bad);
+      },
+      escaped: (trap) => {
+        this.view.drawTraps();
+        if (near(trap)) this.ui.toast('The deer tore the snare loose and is gone!', SV.C.bad);
+      },
     };
   },
 };

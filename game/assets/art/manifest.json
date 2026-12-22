@@ -927,6 +927,32 @@
   "speed": 0,
   "w": 32
  },
+ "pit_covered": {
+  "frames": [
+   "pit_covered.png"
+  ],
+  "h": 77,
+  "loop": false,
+  "origin": [
+   38,
+   38
+  ],
+  "speed": 0,
+  "w": 77
+ },
+ "pit_open": {
+  "frames": [
+   "pit_open.png"
+  ],
+  "h": 77,
+  "loop": false,
+  "origin": [
+   38,
+   38
+  ],
+  "speed": 0,
+  "w": 77
+ },
  "rabbit_hop": {
   "frames": [
    "rabbit_hop_0.png",

@@ -311,7 +311,7 @@ SV.Panels = {
       if (it.Kcal) acts.push(['Eat', () => this.eat(id)]);
       if (it.Drink) acts.push(['Drink', () => this.drinkBottle(id)]);
       if (it.Heal) acts.push(['Use', () => this.useHeal(id)]);
-      if (it.Trap && !inCamp) acts.push(['Set here', () => this.setSnare(id)]);
+      if (it.Trap && !inCamp) acts.push([it.Trap === 'pit' ? 'Dig pit' : 'Set here', () => this.setSnare(id)]);
       acts.push(['Drop', () => this.drop(id)]);
       let bx = box.x + box.w;
       for (const [label, fn] of acts.reverse()) {
@@ -356,14 +356,43 @@ SV.Panels = {
   },
   setSnare(id) {
     const p = SV.run.player;
+    const B = SV.B();
     if (SV.World.inWater(this.area, p.x, p.y)) {
       this.ui.toast('Not in the water.', SV.C.bad);
       return;
     }
+    const kind = SV.item(id).Trap === 'deer' ? 'deer' : SV.item(id).Trap === 'pit' ? 'pit' : undefined;
+    const x = p.x + Math.cos(p.facing) * (kind === 'pit' ? 60 : 30);
+    const y = p.y + Math.sin(p.facing) * (kind === 'pit' ? 60 : 30);
+    if (kind && this.area.traps.some((t) => SV.util.dist(t.x, t.y, x, y) < 70)) {
+      this.ui.toast('Too close to another trap.', SV.C.bad);
+      return;
+    }
+    if (kind === 'pit' && SV.run.player.energy < 25) {
+      this.ui.toast('Too tired to dig a pit. Rest first.', SV.C.bad);
+      return;
+    }
     SV.Run.remove(id);
-    const x = p.x + Math.cos(p.facing) * 30;
-    const y = p.y + Math.sin(p.facing) * 30;
-    this.area.traps.push({ x: Math.round(x), y: Math.round(y), state: 'set', t: SV.now() });
+    this.area.traps.push({ id: this.area.nextId++, kind, x: Math.round(x), y: Math.round(y), state: 'set', t: SV.now() });
+    if (kind) {
+      // Deer runs: how many deer tracks pass here.
+      const fresh = this.area.tracks.filter((k) => k.k === 'd' && SV.util.dist(k.x, k.y, x, y) < 90 && SV.now() - k.t < 8).length;
+      if (kind === 'pit') {
+        this.closePanel();
+        this.work(B.PitDigWork || 10);
+        for (const m of this.passTime(B.PitDigHours || 2.5)) this.ui.toast(m, SV.C.bad);
+        this.xp('trapping', 30);
+        this.view.drawTraps();
+        if (SV.Body.dead()) return this.die();
+        this.ui.toast('Pit dug (' + (B.PitDigHours || 2.5) + ' h) and hidden under branches.', SV.C.good);
+        this.ui.toast('Only a running deer falls in: chase one across it.', SV.C.accent);
+      } else {
+        this.view.drawTraps();
+        this.closePanel();
+        this.ui.toast(fresh >= 2 ? 'Deer snare set on a deer run.' : 'Deer snare set. No deer tracks here...', fresh >= 2 ? SV.C.good : SV.C.text);
+      }
+      return;
+    }
     this.view.drawTraps();
     const fresh = this.area.tracks.filter((k) => k.k !== 'd' && SV.util.dist(k.x, k.y, x, y) < 60 && SV.now() - k.t < 6).length;
     this.ui.toast(fresh >= 3 ? 'Snare set on a busy rabbit run.' : fresh ? 'Snare set. A few tracks pass here.' : 'Snare set. No fresh tracks here...',

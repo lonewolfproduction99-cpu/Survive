@@ -4,6 +4,9 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 // or sneak away and it calms down; come closer and it bolts. A deer takes two good hits: a wounded
 // deer runs, leaves a blood trail and soon beds down, so you can follow the blood to finish it.
 // A dead deer is a carcass to butcher with a knife (meat and a hide).
+// Traps for deer (area.traps with kind 'deer' or 'pit'): a deer snare catches a deer that walks or runs
+// into it and holds it alive until you finish it with a knife (it may break free, so check it often);
+// a spike pit kills, but only a running deer falls in (drive one across it), seldom a grazing one.
 SV.Deer = {
   def() {
     return SV.data.animals.deer || {};
@@ -50,7 +53,8 @@ SV.Deer = {
     const D = this.def();
     const sp = SV.B().TrackSpacing || 58;
     const now = SV.now();
-    for (const d of area.deer) {
+    this.struggle(area, SV.Run.hoursFor(dt), events);
+    for (const d of area.deer.slice()) {
       const pd = SV.util.dist(d.x, d.y, player.x, player.y);
       const notice = this.noticeRange(mode);
       d.t += dt;
@@ -62,7 +66,11 @@ SV.Deer = {
       } else if (d.state === 'alert') {
         d.angle = Math.atan2(player.y - d.y, player.x - d.x);
         // Too close, or moving fast: it bolts. Standing still or sneaking further off calms it.
-        if (pd < notice * 0.6 || mode === 'run') this.bolt(d, events);
+        if (pd < notice * 0.6 || mode === 'run') {
+          this.bolt(d, events);
+          // It spins round and bolts straight away from you (so you can drive it, e.g. over a pit).
+          d.angle = Math.atan2(d.y - player.y, d.x - player.x) + (Math.random() - 0.5) * 0.5;
+        }
         else if (pd > notice || (mode === 'sneak' && d.t > (D.CalmSeconds || 2.5))) {
           d.state = 'graze';
           d.wait = 2;
@@ -104,6 +112,7 @@ SV.Deer = {
         d.lastTx = d.x;
         d.lastTy = d.y;
       }
+      if (this.checkTraps(area, d, events)) continue;
       if (d.hp < (D.Hp || 2) && SV.util.dist(d.x, d.y, d.lastBx, d.lastBy) >= 34) {
         area.blood.push({ x: Math.round(d.x + (Math.random() - 0.5) * 14), y: Math.round(d.y + (Math.random() - 0.5) * 14), t: now });
         if (area.blood.length > 160) area.blood.shift();
@@ -137,6 +146,84 @@ SV.Deer = {
     d.angle = Math.atan2(dy, dx);
     [d.x, d.y] = SV.World.collide(area, d.x + (dx / dd) * Math.min(dd, speed * dt), d.y + (dy / dd) * Math.min(dd, speed * dt), 22);
   },
+  // Deer trap chances (a snare holds; a pit takes running deer).
+  snareChance() {
+    const B = SV.B();
+    return SV.util.clamp((B.DeerSnareBase || 0.45) + SV.Run.level('trapping') * (B.DeerSnarePerLevel || 0.015) + SV.Run.perk('SnareBonus', 0), 0, 0.92);
+  },
+  // Each trap is tried once per pass (d.tried holds the trap it is standing in). Returns true when the
+  // deer was taken out of the area.
+  checkTraps(area, d, events) {
+    const B = SV.B();
+    if (d.state === 'bedded') return false;
+    for (const trap of area.traps) {
+      if (!trap.kind || trap.state !== 'set') continue;
+      const r = trap.kind === 'pit' ? B.PitRadius || 40 : B.DeerSnareRadius || 34;
+      if (SV.util.dist(d.x, d.y, trap.x, trap.y) > r) {
+        if (d.tried === trap.id) d.tried = null;
+        continue;
+      }
+      if (d.tried === trap.id) continue;
+      d.tried = trap.id;
+      const running = d.state === 'flee' || d.state === 'wounded';
+      if (trap.kind === 'pit') {
+        if (Math.random() >= (running ? B.PitRunCatch || 0.9 : d.state === 'graze' ? B.PitWalkCatch || 0.15 : 0)) continue;
+        this.take(area, d);
+        this.carcass(area, trap.x, trap.y, d.angle);
+        trap.state = 'sprung'; // the stakes are broken: reset with sticks
+        trap.t = SV.now();
+        if (events && events.pit) events.pit(trap, d);
+        return true;
+      }
+      if (Math.random() < this.snareChance()) {
+        this.take(area, d);
+        trap.state = 'caught';
+        trap.t = SV.now();
+        if (events && events.snared) events.snared(trap, d);
+        return true;
+      }
+      trap.state = 'sprung';
+      this.bolt(d, events);
+      if (events && events.sprung) events.sprung(trap, d);
+      return false;
+    }
+    return false;
+  },
+  // A deer leaves the area for good (caught): a new one comes after a while.
+  take(area, d) {
+    const i = area.deer.indexOf(d);
+    if (i >= 0) area.deer.splice(i, 1);
+    area.deerRespawns = area.deerRespawns || [];
+    area.deerRespawns.push(SV.now() + (SV.B().DeerRespawnHours || 30));
+  },
+  carcass(area, x, y, a) {
+    const ob = { id: area.nextId++, t: 'carcass', x: Math.round(x), y: Math.round(y), r: 30, a: a || 0, meat: this.def().DropQty || 3 };
+    area.objs.push(ob);
+    return ob;
+  },
+  // A snared deer fights the snare: over the hours it may tear free (it runs off).
+  struggle(area, hours, events) {
+    if (hours <= 0) return [];
+    const p = 1 - Math.pow(1 - (SV.B().DeerEscapePerHour || 0.12), hours);
+    const out = [];
+    for (const trap of area.traps) {
+      if (trap.kind !== 'deer' || trap.state !== 'caught' || Math.random() >= p) continue;
+      trap.state = 'sprung';
+      trap.escaped = true;
+      const d = this.newDeer(area);
+      d.x = trap.x;
+      d.y = trap.y;
+      d.state = 'flee';
+      d.t = 0;
+      d.tried = trap.id;
+      area.deer.push(d);
+      area.deerRespawns = (area.deerRespawns || []).slice(1); // it is the same deer
+      if (this.onSpawn) this.onSpawn(d);
+      out.push(trap);
+      if (events && events.escaped) events.escaped(trap, d);
+    }
+    return out;
+  },
   bolt(d, events) {
     d.state = d.hp < (this.def().Hp || 2) ? 'wounded' : 'flee';
     d.t = 0;
@@ -169,9 +256,37 @@ SV.Deer = {
     return made;
   },
   // Time passing away from the area (sleep, rest): deer move on to new grazing spots.
+  // Returns what happened in the deer traps: {snared, pits, escaped}.
   offline(area, hours) {
-    if (!area.deer) return;
+    const res = { snared: 0, pits: 0, escaped: 0 };
+    if (!area.deer) return res;
     this.respawn(area, SV.now());
+    const B = SV.B();
+    res.escaped = this.struggle(area, hours).length;
+    for (const trap of area.traps) {
+      if (!trap.kind || trap.state !== 'set' || !area.deer.length) continue;
+      const near = area.tracks.filter((k) => k.k === 'd' && SV.util.dist(k.x, k.y, trap.x, trap.y) < 90).length;
+      const pit = trap.kind === 'pit';
+      const pHour = pit ? Math.min(0.12, near * (B.PitOfflinePerTrack || 0.012)) : Math.min(0.35, near * (B.DeerSnareOfflinePerTrack || 0.03));
+      if (Math.random() >= 1 - Math.pow(1 - pHour, hours)) continue;
+      const d = area.deer[Math.floor(Math.random() * area.deer.length)];
+      if (pit) {
+        this.take(area, d);
+        this.carcass(area, trap.x, trap.y, 0);
+        trap.state = 'sprung';
+        res.pits++;
+      } else if (Math.random() < this.snareChance()) {
+        this.take(area, d);
+        trap.state = 'caught';
+        trap.t = SV.now();
+        // It may already have fought free again by the time you wake.
+        if (Math.random() < 1 - Math.pow(1 - (B.DeerEscapePerHour || 0.12), hours * Math.random())) {
+          trap.state = 'sprung';
+          trap.escaped = true;
+          res.escaped++;
+        } else res.snared++;
+      } else trap.state = 'sprung';
+    }
     for (const d of area.deer) {
       if (hours < 0.5 && d.state === 'bedded') continue;
       [d.x, d.y] = this.openSpot(area);
@@ -184,5 +299,6 @@ SV.Deer = {
     }
     const life = SV.B().TrackLifeHours || 10;
     area.blood = (area.blood || []).filter((b) => SV.now() - b.t < life);
+    return res;
   },
 };

@@ -134,7 +134,7 @@ SV.View = class {
       pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',
       flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
       smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
-      coconut: 'icon_coconut', bottle_snow: 'icon_bottle',
+      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', deer_snare: 'snare', stakes: 'icon_stave',
     };
     return map[id] || 'icon_pouch';
   }
@@ -347,11 +347,24 @@ SV.View = class {
   drawTraps() {
     for (const s of this.trapShapes) s.deleteFromScene();
     this.trapShapes = [];
+    this.strugglers = [];
     for (const t of this.area.traps) {
+      if (t.kind === 'pit') {
+        // Hidden under branches while set; open (broken stakes) once sprung.
+        this.trapShapes.push(SV.sprite(this.scene, '', t.state === 'set' ? 'pit_covered' : 'pit_open', t.x, t.y, 12));
+        continue;
+      }
       const o = SV.sprite(this.scene, '', 'snare', t.x, t.y, 22);
+      if (t.kind === 'deer') o.setScale(1.8);
       if (t.state === 'sprung') o.setOpacity(130);
       this.trapShapes.push(o);
-      if (t.state === 'caught') this.trapShapes.push(SV.sprite(this.scene, '', 'rabbit_idle', t.x + 4, t.y - 4, 23));
+      if (t.state === 'caught' && t.kind === 'deer') {
+        // The snared deer pulls against the loop.
+        const d = SV.sprite(this.scene, '', 'deer_idle', t.x + 30, t.y, SV.View.yz(t.y + 18));
+        d.flipX(true);
+        this.trapShapes.push(d);
+        this.strugglers.push(d);
+      } else if (t.state === 'caught') this.trapShapes.push(SV.sprite(this.scene, '', 'rabbit_idle', t.x + 4, t.y - 4, 23));
     }
   }
   // ---------- camp: fire, food on the stones, rack and shelter (rebuilt only when something changes) ----------
@@ -557,6 +570,7 @@ SV.View = class {
   }
   tick(dt) {
     this.flicker += dt;
+    for (const [i, d] of (this.strugglers || []).entries()) d.setAngle(Math.sin(this.flicker * 9 + i) * 12 * (Math.sin(this.flicker * 1.7 + i) > 0 ? 1 : 0.2));
     this.drawCamp();
   }
 };

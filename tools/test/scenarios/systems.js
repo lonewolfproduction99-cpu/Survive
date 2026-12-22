@@ -45,6 +45,9 @@ module.exports = async (t) => {
   await sleep(400);
   s = await state();
   console.log('after plow panel', s.panel, 'fire', JSON.stringify(s.fire), 'firecraft', s.skills.firecraft);
+  // Leftover rapid taps from the plow may have opened another camp panel: back to the camp.
+  if ((await state()).panel !== 'camp') await evalG(() => gdjs.Survive.game.openCamp());
+  await sleep(300);
   await shot('32_camp_built');
   await tapLabel('camp:forage');
   // Chase: stand behind a grazing rabbit and run at it.
