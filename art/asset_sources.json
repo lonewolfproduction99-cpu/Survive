@@ -1,11 +1,44 @@
 {
-  "_doc": "Where every shipped picture comes from. First matching pattern wins. source: owner, third-party or placeholder. No generative AI in shipped content.",
-  "entries": [
-    {"pattern": "game/assets/art/*", "source": "third-party", "pack": "Ninja Adventure Asset Pack",
-     "author": "Pixel-Boy and AAA", "licence": "CC0 1.0", "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
-     "kept_in": "art/third_party/ninja_adventure", "made_by": "tools/art/slice_pack.py",
-     "notes": "rabbit = Hamster, deer = Wild Boar (stand-ins)"},
-    {"pattern": "(code) creek, tracks, blood, aiming cone, night, weather, HUD and panels", "source": "code",
-     "notes": "drawn by src/08_view.js, 09_hud.js and 05_ui.js with shape painters, in the pack's colours"}
-  ]
+ "_doc": "Where every shipped picture comes from. First matching pattern wins. source: owner, third-party or placeholder. No generative AI in shipped content.",
+ "entries": [
+  {
+   "pattern": "game/assets/art/*",
+   "source": "third-party",
+   "pack": "Ninja Adventure Asset Pack",
+   "author": "Pixel-Boy and AAA",
+   "licence": "CC0 1.0",
+   "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+   "kept_in": "art/third_party/ninja_adventure",
+   "made_by": "tools/art/slice_pack.py",
+   "notes": "rabbit = Hamster, deer = Wild Boar (stand-ins)"
+  },
+  {
+   "pattern": "(code) creek, tracks, blood, aiming cone, night, weather, HUD and panels",
+   "source": "code",
+   "notes": "drawn by src/08_view.js, 09_hud.js and 05_ui.js with shape painters, in the pack's colours"
+  }
+ ],
+ "library": [
+  {
+   "folder": "art/third_party/ninja_adventure",
+   "author": "Pixel-Boy and AAA",
+   "licence": "CC0 1.0",
+   "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+   "ai": "none (stated on the pack page)"
+  },
+  {
+   "folder": "art/third_party/inkbubi_forest_animals_free",
+   "author": "inkBubi",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/free-sample-16x16-pixel-forest-animal-pack-%E2%80%93-top-down-rpg-style",
+   "ai": "NOT CHECKED: check the AI Disclosure on https://inkbubi.itch.io/seasons-of-forest-animal-pack before shipping"
+  },
+  {
+   "folder": "art/third_party/scratchio_wild_animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "ai": "posted 2019, before generative image tools"
+  }
+ ]
 }

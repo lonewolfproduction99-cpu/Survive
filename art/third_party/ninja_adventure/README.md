@@ -5,7 +5,9 @@
 - **Source:** https://pixel-boy.itch.io/ninja-adventure-asset-pack
 - **Generative AI:** none (the pack page says no generative AI was used).
 
-Only the sheets the game uses are kept here, in the pack's own folder layout. `tools/art/slice_pack.py`
+All of the pack's pictures are kept here (Actor, Backgrounds, FX, Items, Ui, previews), in its own folder
+layout; its 97 MB of music and sounds are not (download the pack again when sound work starts).
+The pack's own readme is PACK_README.md. `tools/art/slice_pack.py`
 cuts them into `game/assets/art/`. Some pictures there are put together from these pieces (the ground and
 forest textures, the camp clearing, bushes with berry dots, a recoloured brown mushroom, the boar lying
 down as the carcass); nothing is newly drawn and no AI is involved.
