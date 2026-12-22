@@ -275,3 +275,38 @@ SV.Platform = SV.Platform || {
     }
   },
 };
+
+// ----- Desktop or touch: on a real platform Bridge's device.type decides; elsewhere, a mouse and no touch screen.
+// Desktop: keyboard and mouse, no joystick or round action button (Playgama 1.5.4), and texts name keys and clicks;
+// touch screens never see key hints (1.4.7).
+SV.Device = {
+  desktop() {
+    if (this.known !== undefined) return this.known;
+    let d = false;
+    const b = SV.Platform.real();
+    if (typeof window !== 'undefined' && window.SV_TEST_DESKTOP !== undefined) d = !!window.SV_TEST_DESKTOP;
+    else if (b && b.device && b.device.type) d = b.device.type === 'desktop';
+    else if (typeof window !== 'undefined') {
+      const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const touch = (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) || 'ontouchstart' in window;
+      d = !coarse && !touch;
+    }
+    if (SV.Platform.state === 'ready') this.known = d; // decided once the platform is known
+    return d;
+  },
+  // Texts written for touch, said for the keyboard and mouse on desktop.
+  PHRASES: [
+    ['Drag on the left of the screen to walk; push further to run.', 'Walk with WASD or the arrow keys; hold Shift to run, C to sneak.'],
+    ['tap the action button (bottom right)', 'press Space (or click the field)'],
+    ['Hold the action button to aim, let go to throw.', 'Hold Space or the mouse button to aim at the cursor, let go to throw.'],
+    ['Hold the action button to draw, release to shoot.', 'Hold Space or the mouse button to draw, release to shoot.'],
+    ['Hold to draw the bow, release to shoot.', 'Hold Space or the mouse button to draw the bow, release to shoot.'],
+    ['Hold to aim, release to throw.', 'Hold Space or the mouse button to aim, release to throw.'],
+    ['tap to switch', 'Q or click to switch'],
+  ],
+  say(s) {
+    if (!s || !this.desktop()) return s;
+    for (const [a, b] of this.PHRASES) if (s.includes(a)) s = s.split(a).join(b);
+    return s.replace(/\bTap\b/g, 'Click').replace(/\btap\b/g, 'click');
+  },
+};

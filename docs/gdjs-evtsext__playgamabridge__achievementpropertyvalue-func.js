@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__AchievementPropertyValue = {};
 gdjs.evtsExt__PlaygamaBridge__AchievementPropertyValue.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__AchievementPropertyValue.userFunc0x1656560 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__AchievementPropertyValue.userFunc0x17b1148 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const achievementIndex = eventsFunctionContext.getArgument("AchievementIndex");
 const property = eventsFunctionContext.getArgument("Property");
@@ -33,7 +33,7 @@ gdjs.evtsExt__PlaygamaBridge__AchievementPropertyValue.eventsList0 = function(ru
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__AchievementPropertyValue.userFunc0x1656560(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__AchievementPropertyValue.userFunc0x17b1148(runtimeScene, eventsFunctionContext);
 
 }
 

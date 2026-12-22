@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__onFirstSceneLoaded = {};
 gdjs.evtsExt__PlaygamaBridge__onFirstSceneLoaded.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__onFirstSceneLoaded.userFunc0xf565a8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__onFirstSceneLoaded.userFunc0xf586a0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 window.bridgeOptions = {
     "advertisement": {
@@ -811,7 +811,7 @@ gdjs.evtsExt__PlaygamaBridge__onFirstSceneLoaded.eventsList0 = function(runtimeS
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__onFirstSceneLoaded.userFunc0xf565a8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__onFirstSceneLoaded.userFunc0xf586a0(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsBannerSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsBannerSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsBannerSupported.userFunc0x18a1248 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsBannerSupported.userFunc0x18a50d0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.advertisement.isBannerSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsBannerSupported.eventsList0 = function(runtimeSc
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsBannerSupported.userFunc0x18a1248(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsBannerSupported.userFunc0x18a50d0(runtimeScene, eventsFunctionContext);
 
 }
 

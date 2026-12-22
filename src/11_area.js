@@ -501,7 +501,9 @@ SV.Area = class {
         continue;
       }
       const h = this.ui.hitAt(p.sx, p.sy);
-      if (h && h.tag === 'action') {
+      // Desktop: a mouse press on the field works like the action button (and aims at the cursor).
+      const field = this.hud.desk && !h && p.id === 1;
+      if ((h && h.tag === 'action') || field) {
         p.claim = 'action';
         this.hud.pressAction(true);
         this.pressTarget = this.target;
@@ -554,6 +556,13 @@ SV.Area = class {
       }
     }
     const K = SV.Input.keys || {};
+    const edge = (k) => K[k] && !(this.lastKeys || {})[k];
+    if (!this.panel) {
+      if (edge('weapon') && this.hud.weaponKey) this.toggleWeapon();
+      if (edge('second') && this.hud.secondFns && this.hud.secondFns[0]) this.hud.secondFns[0]();
+      if (edge('bag')) this.openBag();
+    } else if (edge('bag') && this.panel === 'bag') this.closePanel();
+    this.lastKeys = K;
     if (!this.stick && (K.x || K.y) && !this.panel) {
       const d = Math.hypot(K.x, K.y);
       this.keyMove = { dx: K.x / d, dy: K.y / d, mode: K.run ? 'run' : K.sneak ? 'sneak' : 'walk' };
@@ -601,11 +610,24 @@ SV.Area = class {
     }
     if (this.aim) {
       this.aim.t += dt;
+      // Desktop: the bow and spear point at the mouse cursor.
+      if (this.hud.desk) {
+        const c = this.cursorWorld();
+        if (c && Math.hypot(c[0] - p.x, c[1] - p.y) > 20) this.aim.angle = Math.atan2(c[1] - p.y, c[0] - p.x);
+      }
       p.facing = this.aim.angle;
     }
     this.moveMode = mode;
     this.hud.setMoveLabel(mode === 'stand' ? '' : mode === 'sneak' ? 'Sneaking' : mode === 'run' ? 'Running' : 'Walking');
     return { kcal, water, energy };
+  }
+  cursorWorld() {
+    try {
+      const im = this.scene.getGame().getInputManager();
+      return this.scene.getLayer('').convertCoords(im.getCursorX(), im.getCursorY(), 0);
+    } catch (e) {
+      return null;
+    }
   }
   updateCamera() {
     const p = SV.run.player;

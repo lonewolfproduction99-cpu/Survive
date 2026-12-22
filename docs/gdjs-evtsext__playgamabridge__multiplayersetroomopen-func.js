@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomOpen = {};
 gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomOpen.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomOpen.userFunc0x11e2a10 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomOpen.userFunc0x12902d0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const isOpen = eventsFunctionContext.getArgument('IsOpen');
 if (bridge.multiplayer) {
@@ -21,7 +21,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomOpen.eventsList0 = function(runt
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomOpen.userFunc0x11e2a10(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomOpen.userFunc0x12902d0(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -25,7 +25,7 @@ gdjs.AreaCode.GDForest_9595sandObjects1= [];
 gdjs.AreaCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.AreaCode.userFunc0x1661970 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x18573f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -180,7 +180,9 @@ SV.Viewport = {
   fit(game) {
     if (typeof window === 'undefined' || !window.innerHeight) return false;
     if (game.getAdaptGameResolutionAtRuntime()) game.setAdaptGameResolutionAtRuntime(false);
-    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, 860));
+    // Phones: 560-860 wide. Desktop windows are often landscape or square: there the view widens to fill them.
+    const max = SV.Device && SV.Device.desktop() ? 2560 : 860;
+    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, max));
     if (W === game.getGameResolutionWidth() && game.getGameResolutionHeight() === this.H) return false;
     game.setGameResolutionSize(W, this.H);
     return true;
@@ -237,7 +239,11 @@ SV.Input = {
     const key = (c) => im.isKeyPressed(c);
     const kx = (key(68) || key(39) ? 1 : 0) - (key(65) || key(37) ? 1 : 0);
     const ky = (key(83) || key(40) ? 1 : 0) - (key(87) || key(38) ? 1 : 0);
-    this.keys = { x: kx, y: ky, run: key(16), sneak: key(18), action: key(32) };
+    // Desktop also: E acts like Space, C sneaks, Q switches weapon, B opens the bag, F is the second action.
+    // GDevelop gives left and right Shift / Alt their own codes (1016 / 2016, 1018 / 2018).
+    const mod = (c) => key(c) || key(1000 + c) || key(2000 + c);
+    this.keys = { x: kx, y: ky, run: mod(16), sneak: mod(18) || key(67), action: key(32) || key(69),
+      weapon: key(81), bag: key(66), second: key(70) };
     return { started, ended };
   },
 };
@@ -278,7 +284,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0x1661118 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x10d08a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -453,7 +459,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a62db8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x10d09c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -686,7 +692,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0x16612d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x13103e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -948,7 +954,7 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0x157c308 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x13d53f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1302,7 +1308,7 @@ SV.Beasts = {
 };
 
 };
-gdjs.AreaCode.userFunc0x157dc88 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x16cd8f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1610,7 +1616,7 @@ SV.Deer = {
 };
 
 };
-gdjs.AreaCode.userFunc0xf731c8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19e5ed8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1757,7 +1763,7 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1b5c988 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b22618 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1915,7 +1921,7 @@ SV.Weather = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1398ae0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1254a70 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: sound (effects, ambient loops, music) and the sound settings =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2090,7 +2096,7 @@ SV.Audio = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1b64600 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1300858 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2152,7 +2158,7 @@ SV.UI = class {
     const o = this.scene.createObject('UiText');
     o.setLayer('UI');
     o.setZOrder(z || 20);
-    o.setText(String(str));
+    o.setText(SV.Device.say(String(str)));
     o.setCharacterSize(size);
     o.setColor(color || SV.C.text);
     o.setOutlineThickness(Math.max(2, Math.round(size / 9)));
@@ -2277,7 +2283,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x1b5c7c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19bc510 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2622,7 +2628,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x14df158 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x15c97a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2773,7 +2779,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1b5c5f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19c9250 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3452,7 +3458,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x13c6df0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19c9350 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3502,21 +3508,29 @@ SV.Hud = class {
     this.stickKnob = SV.paint(this.g.scene, 'UI', 0, 0, 61);
     ui.add(this.stickBase, 'hud');
     ui.add(this.stickKnob, 'hud');
-    this.moveLabel = ui.text('', 30, H - 82, 22, SV.C.quiet, 'hud', 55);
-    // Action button (right thumb): its label follows what is nearest.
-    const r = 96;
-    this.ax = W - 40 - r;
+    this.moveLabel = ui.text('', SV.Device.desktop() ? 236 : 30, H - 82, 22, SV.C.quiet, 'hud', 55);
+    // Action button (right thumb): its label follows what is nearest. On desktop it is a key hint instead
+    // (Space, or a click on the field), with the other keys listed at the bottom left.
+    this.desk = SV.Device.desktop();
+    const r = this.desk ? 48 : 96;
+    this.ax = this.desk ? W - 40 - 170 : W - 40 - r;
     this.ay = H - 70 - r;
+    this.actionRight = this.desk ? W - 40 : this.ax + r;
     this.actionShape = SV.paint(this.g.scene, 'UI', this.ax, this.ay, 60);
     ui.add(this.actionShape, 'hud');
     this.actionText = ui.text('', 0, 0, 28, SV.C.white, 'hud', 62);
-    ui.hit('action', this.ax - r, this.ay - r, r * 2, r * 2, null, 'hud', 40);
+    if (this.desk) {
+      ui.hit('action', this.ax - 170, this.ay - r, 340, r * 2, null, 'hud', 40);
+      ui.rect(16, H - 262, Math.min(470, W - 420), 118, '0;0;0', 0.45, 'hud', 50, 10);
+      this.keyHelp = ui.text('WASD / arrows: walk · Shift: run · C: sneak\nSpace, E or click: act · Q: switch weapon\nB: bag · F: the button above Space', 28, H - 252, 20, SV.C.quiet, 'hud', 55, { w: Math.min(450, W - 440) });
+    } else ui.hit('action', this.ax - r, this.ay - r, r * 2, r * 2, null, 'hud', 40);
     this.actionR = r;
     this.setAction('', false, true);
     // Second action (fill a bottle at the creek...), above the action button.
     this.second = null;
     // Bag button
-    ui.button('bag', 'Bag', W / 2 - 80, H - 120, 160, 84, () => this.g.openBag(), 'hud', 45, { size: 30 });
+    if (this.desk) ui.button('bag', 'Bag (B)', 24, H - 126, 190, 84, () => this.g.openBag(), 'hud', 45, { size: 28 });
+    else ui.button('bag', 'Bag', W / 2 - 80, H - 120, 160, 84, () => this.g.openBag(), 'hud', 45, { size: 30 });
     this.drawStick(null);
     this.update(true);
   }
@@ -3526,19 +3540,31 @@ SV.Hud = class {
     this.actionEnabled = enabled;
     const o = this.actionShape;
     o.clear();
-    SV.fill(o, enabled ? '200;150;70' : '70;74;66', enabled ? 0.92 : 0.6);
-    o.drawCircle(0, 0, this.actionR);
-    o.setOutlineColor(enabled ? '255;220;150' : '110;114;104');
-    o.setOutlineOpacity(255);
-    o.setOutlineSize(4);
-    o.setFillOpacity(0);
-    o.drawCircle(0, 0, this.actionR - 2);
-    o.setOutlineSize(0);
+    if (this.desk) {
+      // A key hint, not a touch button: "Space  Pick up stick".
+      SV.fill(o, enabled ? '60;48;28' : '30;32;28', enabled ? 0.85 : 0.55);
+      o.drawRoundedRectangle(-170, -this.actionR, 170, this.actionR, 14);
+      o.setOutlineColor(enabled ? '232;176;84' : '90;94;84');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(3);
+      o.setFillOpacity(0);
+      o.drawRoundedRectangle(-168, -this.actionR + 2, 168, this.actionR - 2, 13);
+      o.setOutlineSize(0);
+    } else {
+      SV.fill(o, enabled ? '200;150;70' : '70;74;66', enabled ? 0.92 : 0.6);
+      o.drawCircle(0, 0, this.actionR);
+      o.setOutlineColor(enabled ? '255;220;150' : '110;114;104');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(4);
+      o.setFillOpacity(0);
+      o.drawCircle(0, 0, this.actionR - 2);
+      o.setOutlineSize(0);
+    }
     const t = this.actionText;
-    t.setText(label || '');
-    let size = 30;
+    t.setText(this.desk ? (label ? 'Space · ' + label : 'Space') : label || '');
+    let size = this.desk ? 26 : 30;
     t.setCharacterSize(size);
-    while (size > 16 && t.getWidth() > this.actionR * 1.8) {
+    while (size > 16 && t.getWidth() > (this.desk ? 316 : this.actionR * 1.8)) {
       size--;
       t.setCharacterSize(size);
     }
@@ -3554,12 +3580,13 @@ SV.Hud = class {
   setSecond(label, onTap) {
     const list = Array.isArray(label) ? label : label ? [[label, onTap]] : [];
     const key = list.map((b) => b[0]).join('|');
+    this.secondFns = list.map((b) => b[1]); // key F runs the first
     if (key === (this.secondKey || '')) return;
     this.secondKey = key;
     this.ui.clear('second');
     const w = 230;
     list.slice(0, 2).forEach(([l, fn], i) => {
-      this.ui.button(i ? 'second2' : 'second', l, this.ax + this.actionR - w - i * (w + 12), this.ay - this.actionR - 100, w, 76, fn, 'second', 45, { size: 26 });
+      this.ui.button(i ? 'second2' : 'second', l + (this.desk && !i ? ' (F)' : ''), this.actionRight - w - i * (w + 12), this.ay - this.actionR - 100, w, 76, fn, 'second', 45, { size: 26 });
     });
   }
   // Spear / bow switch, above the second action.
@@ -3570,7 +3597,7 @@ SV.Hud = class {
     this.ui.clear('weapon');
     if (!label) return;
     const w = 230;
-    this.ui.button('weapon', label, this.ax + this.actionR - w, this.ay - this.actionR - 190, w, 76, onTap, 'weapon', 45,
+    this.ui.button('weapon', label, this.actionRight - w, this.ay - this.actionR - 190, w, 76, onTap, 'weapon', 45,
       { size: 24, color: '60;72;50', sub: 'tap to switch' });
   }
   // stick: null, or {bx, by, kx, ky, mode}
@@ -3579,6 +3606,7 @@ SV.Hud = class {
     const k = this.stickKnob;
     b.clear();
     k.clear();
+    if (this.desk) return; // no joystick on desktop
     const H = this.H();
     if (!stick) {
       b.setPosition(160, H - 230);
@@ -3657,7 +3685,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x1393f40 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a6aa08 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the care package (watch a rewarded ad: a mystery crate drops in by parachute) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3785,7 +3813,7 @@ SV.Care = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a63038 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19e56f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4050,7 +4078,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.AreaCode.userFunc0x10ea168 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a6b098 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4261,7 +4289,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.AreaCode.userFunc0x157b9f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a6ad58 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4522,7 +4550,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.AreaCode.userFunc0x11688b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a6b3c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -5100,7 +5128,7 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1b5cf60 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19c8ed8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -5605,7 +5633,9 @@ SV.Area = class {
         continue;
       }
       const h = this.ui.hitAt(p.sx, p.sy);
-      if (h && h.tag === 'action') {
+      // Desktop: a mouse press on the field works like the action button (and aims at the cursor).
+      const field = this.hud.desk && !h && p.id === 1;
+      if ((h && h.tag === 'action') || field) {
         p.claim = 'action';
         this.hud.pressAction(true);
         this.pressTarget = this.target;
@@ -5658,6 +5688,13 @@ SV.Area = class {
       }
     }
     const K = SV.Input.keys || {};
+    const edge = (k) => K[k] && !(this.lastKeys || {})[k];
+    if (!this.panel) {
+      if (edge('weapon') && this.hud.weaponKey) this.toggleWeapon();
+      if (edge('second') && this.hud.secondFns && this.hud.secondFns[0]) this.hud.secondFns[0]();
+      if (edge('bag')) this.openBag();
+    } else if (edge('bag') && this.panel === 'bag') this.closePanel();
+    this.lastKeys = K;
     if (!this.stick && (K.x || K.y) && !this.panel) {
       const d = Math.hypot(K.x, K.y);
       this.keyMove = { dx: K.x / d, dy: K.y / d, mode: K.run ? 'run' : K.sneak ? 'sneak' : 'walk' };
@@ -5705,11 +5742,24 @@ SV.Area = class {
     }
     if (this.aim) {
       this.aim.t += dt;
+      // Desktop: the bow and spear point at the mouse cursor.
+      if (this.hud.desk) {
+        const c = this.cursorWorld();
+        if (c && Math.hypot(c[0] - p.x, c[1] - p.y) > 20) this.aim.angle = Math.atan2(c[1] - p.y, c[0] - p.x);
+      }
       p.facing = this.aim.angle;
     }
     this.moveMode = mode;
     this.hud.setMoveLabel(mode === 'stand' ? '' : mode === 'sneak' ? 'Sneaking' : mode === 'run' ? 'Running' : 'Walking');
     return { kcal, water, energy };
+  }
+  cursorWorld() {
+    try {
+      const im = this.scene.getGame().getInputManager();
+      return this.scene.getLayer('').convertCoords(im.getCursorX(), im.getCursorY(), 0);
+    } catch (e) {
+      return null;
+    }
   }
   updateCamera() {
     const p = SV.run.player;
@@ -5863,7 +5913,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing, SV.Care);
 
 };
-gdjs.AreaCode.userFunc0x1b5d060 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19c9598 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the intro (a guided first run that ends with a bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6389,7 +6439,7 @@ SV.Intro = {
 };
 
 };
-gdjs.AreaCode.userFunc0x16615c8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19c9698 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: web platforms (Playgama Bridge): rewarded ads, the leaderboard =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6669,8 +6719,43 @@ SV.Platform = SV.Platform || {
   },
 };
 
+// ----- Desktop or touch: on a real platform Bridge's device.type decides; elsewhere, a mouse and no touch screen.
+// Desktop: keyboard and mouse, no joystick or round action button (Playgama 1.5.4), and texts name keys and clicks;
+// touch screens never see key hints (1.4.7).
+SV.Device = {
+  desktop() {
+    if (this.known !== undefined) return this.known;
+    let d = false;
+    const b = SV.Platform.real();
+    if (typeof window !== 'undefined' && window.SV_TEST_DESKTOP !== undefined) d = !!window.SV_TEST_DESKTOP;
+    else if (b && b.device && b.device.type) d = b.device.type === 'desktop';
+    else if (typeof window !== 'undefined') {
+      const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const touch = (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) || 'ontouchstart' in window;
+      d = !coarse && !touch;
+    }
+    if (SV.Platform.state === 'ready') this.known = d; // decided once the platform is known
+    return d;
+  },
+  // Texts written for touch, said for the keyboard and mouse on desktop.
+  PHRASES: [
+    ['Drag on the left of the screen to walk; push further to run.', 'Walk with WASD or the arrow keys; hold Shift to run, C to sneak.'],
+    ['tap the action button (bottom right)', 'press Space (or click the field)'],
+    ['Hold the action button to aim, let go to throw.', 'Hold Space or the mouse button to aim at the cursor, let go to throw.'],
+    ['Hold the action button to draw, release to shoot.', 'Hold Space or the mouse button to draw, release to shoot.'],
+    ['Hold to draw the bow, release to shoot.', 'Hold Space or the mouse button to draw the bow, release to shoot.'],
+    ['Hold to aim, release to throw.', 'Hold Space or the mouse button to aim, release to throw.'],
+    ['tap to switch', 'Q or click to switch'],
+  ],
+  say(s) {
+    if (!s || !this.desktop()) return s;
+    for (const [a, b] of this.PHRASES) if (s.includes(a)) s = s.split(a).join(b);
+    return s.replace(/\bTap\b/g, 'Click').replace(/\btap\b/g, 'click');
+  },
 };
-gdjs.AreaCode.userFunc0xf72ff0 = function GDJSInlineCode(runtimeScene) {
+
+};
+gdjs.AreaCode.userFunc0x148cfb0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: run scores and the "Best runs" board =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6732,7 +6817,7 @@ SV.Board = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1661868 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1108208 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -6744,7 +6829,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0x1661970(runtimeScene);
+gdjs.AreaCode.userFunc0x18573f8(runtimeScene);
 
 }
 
@@ -6752,7 +6837,7 @@ gdjs.AreaCode.userFunc0x1661970(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1661118(runtimeScene);
+gdjs.AreaCode.userFunc0x10d08a0(runtimeScene);
 
 }
 
@@ -6760,7 +6845,7 @@ gdjs.AreaCode.userFunc0x1661118(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a62db8(runtimeScene);
+gdjs.AreaCode.userFunc0x10d09c0(runtimeScene);
 
 }
 
@@ -6768,7 +6853,7 @@ gdjs.AreaCode.userFunc0x1a62db8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x16612d0(runtimeScene);
+gdjs.AreaCode.userFunc0x13103e0(runtimeScene);
 
 }
 
@@ -6776,7 +6861,7 @@ gdjs.AreaCode.userFunc0x16612d0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x157c308(runtimeScene);
+gdjs.AreaCode.userFunc0x13d53f0(runtimeScene);
 
 }
 
@@ -6784,7 +6869,7 @@ gdjs.AreaCode.userFunc0x157c308(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x157dc88(runtimeScene);
+gdjs.AreaCode.userFunc0x16cd8f0(runtimeScene);
 
 }
 
@@ -6792,7 +6877,7 @@ gdjs.AreaCode.userFunc0x157dc88(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xf731c8(runtimeScene);
+gdjs.AreaCode.userFunc0x19e5ed8(runtimeScene);
 
 }
 
@@ -6800,7 +6885,7 @@ gdjs.AreaCode.userFunc0xf731c8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1b5c988(runtimeScene);
+gdjs.AreaCode.userFunc0x1b22618(runtimeScene);
 
 }
 
@@ -6808,7 +6893,7 @@ gdjs.AreaCode.userFunc0x1b5c988(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1398ae0(runtimeScene);
+gdjs.AreaCode.userFunc0x1254a70(runtimeScene);
 
 }
 
@@ -6816,7 +6901,7 @@ gdjs.AreaCode.userFunc0x1398ae0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1b64600(runtimeScene);
+gdjs.AreaCode.userFunc0x1300858(runtimeScene);
 
 }
 
@@ -6824,7 +6909,7 @@ gdjs.AreaCode.userFunc0x1b64600(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1b5c7c0(runtimeScene);
+gdjs.AreaCode.userFunc0x19bc510(runtimeScene);
 
 }
 
@@ -6832,7 +6917,7 @@ gdjs.AreaCode.userFunc0x1b5c7c0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x14df158(runtimeScene);
+gdjs.AreaCode.userFunc0x15c97a8(runtimeScene);
 
 }
 
@@ -6840,7 +6925,7 @@ gdjs.AreaCode.userFunc0x14df158(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1b5c5f0(runtimeScene);
+gdjs.AreaCode.userFunc0x19c9250(runtimeScene);
 
 }
 
@@ -6848,7 +6933,7 @@ gdjs.AreaCode.userFunc0x1b5c5f0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13c6df0(runtimeScene);
+gdjs.AreaCode.userFunc0x19c9350(runtimeScene);
 
 }
 
@@ -6856,7 +6941,7 @@ gdjs.AreaCode.userFunc0x13c6df0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1393f40(runtimeScene);
+gdjs.AreaCode.userFunc0x1a6aa08(runtimeScene);
 
 }
 
@@ -6864,7 +6949,7 @@ gdjs.AreaCode.userFunc0x1393f40(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a63038(runtimeScene);
+gdjs.AreaCode.userFunc0x19e56f8(runtimeScene);
 
 }
 
@@ -6872,7 +6957,7 @@ gdjs.AreaCode.userFunc0x1a63038(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x10ea168(runtimeScene);
+gdjs.AreaCode.userFunc0x1a6b098(runtimeScene);
 
 }
 
@@ -6880,7 +6965,7 @@ gdjs.AreaCode.userFunc0x10ea168(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x157b9f8(runtimeScene);
+gdjs.AreaCode.userFunc0x1a6ad58(runtimeScene);
 
 }
 
@@ -6888,7 +6973,7 @@ gdjs.AreaCode.userFunc0x157b9f8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11688b0(runtimeScene);
+gdjs.AreaCode.userFunc0x1a6b3c0(runtimeScene);
 
 }
 
@@ -6896,7 +6981,7 @@ gdjs.AreaCode.userFunc0x11688b0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1b5cf60(runtimeScene);
+gdjs.AreaCode.userFunc0x19c8ed8(runtimeScene);
 
 }
 
@@ -6904,7 +6989,7 @@ gdjs.AreaCode.userFunc0x1b5cf60(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1b5d060(runtimeScene);
+gdjs.AreaCode.userFunc0x19c9598(runtimeScene);
 
 }
 
@@ -6912,7 +6997,7 @@ gdjs.AreaCode.userFunc0x1b5d060(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x16615c8(runtimeScene);
+gdjs.AreaCode.userFunc0x19c9698(runtimeScene);
 
 }
 
@@ -6920,7 +7005,7 @@ gdjs.AreaCode.userFunc0x16615c8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0xf72ff0(runtimeScene);
+gdjs.AreaCode.userFunc0x148cfb0(runtimeScene);
 
 }
 
@@ -6928,12 +7013,12 @@ gdjs.AreaCode.userFunc0xf72ff0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1661868(runtimeScene);
+gdjs.AreaCode.userFunc0x1108208(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0x16617c8 = function GDJSInlineCode(runtimeScene) {
+};gdjs.AreaCode.userFunc0x1857f70 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -6959,7 +7044,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0x16617c8(runtimeScene);
+gdjs.AreaCode.userFunc0x1857f70(runtimeScene);
 
 }
 

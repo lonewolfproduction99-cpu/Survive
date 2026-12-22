@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnRewardedStateChanged = {};
 gdjs.evtsExt__PlaygamaBridge__OnRewardedStateChanged.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnRewardedStateChanged.userFunc0x113f428 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnRewardedStateChanged.userFunc0x11258a0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isRewardedStateChanged;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__OnRewardedStateChanged.eventsList0 = function(runt
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnRewardedStateChanged.userFunc0x113f428(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnRewardedStateChanged.userFunc0x11258a0(runtimeScene, eventsFunctionContext);
 
 }
 

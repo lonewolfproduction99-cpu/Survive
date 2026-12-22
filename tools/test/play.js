@@ -27,8 +27,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 server.listen(0, async () => {
   const port = server.address().port;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const vw = Number(process.env.VW || 405), vh = Number(process.env.VH || 720);
-  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: Number(process.env.DSF || 1.5), hasTouch: true, isMobile: true });
+  // DESKTOP=1 (and the desktop scenario): a mouse and keyboard, no touch screen, a landscape window.
+  const desk = !!process.env.DESKTOP || scenario === 'desktop';
+  const vw = Number(process.env.VW || (desk ? 1280 : 405)), vh = Number(process.env.VH || 720);
+  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: Number(process.env.DSF || (desk ? 1 : 1.5)), hasTouch: !desk, isMobile: !desk });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });

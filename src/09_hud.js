@@ -46,21 +46,29 @@ SV.Hud = class {
     this.stickKnob = SV.paint(this.g.scene, 'UI', 0, 0, 61);
     ui.add(this.stickBase, 'hud');
     ui.add(this.stickKnob, 'hud');
-    this.moveLabel = ui.text('', 30, H - 82, 22, SV.C.quiet, 'hud', 55);
-    // Action button (right thumb): its label follows what is nearest.
-    const r = 96;
-    this.ax = W - 40 - r;
+    this.moveLabel = ui.text('', SV.Device.desktop() ? 236 : 30, H - 82, 22, SV.C.quiet, 'hud', 55);
+    // Action button (right thumb): its label follows what is nearest. On desktop it is a key hint instead
+    // (Space, or a click on the field), with the other keys listed at the bottom left.
+    this.desk = SV.Device.desktop();
+    const r = this.desk ? 48 : 96;
+    this.ax = this.desk ? W - 40 - 170 : W - 40 - r;
     this.ay = H - 70 - r;
+    this.actionRight = this.desk ? W - 40 : this.ax + r;
     this.actionShape = SV.paint(this.g.scene, 'UI', this.ax, this.ay, 60);
     ui.add(this.actionShape, 'hud');
     this.actionText = ui.text('', 0, 0, 28, SV.C.white, 'hud', 62);
-    ui.hit('action', this.ax - r, this.ay - r, r * 2, r * 2, null, 'hud', 40);
+    if (this.desk) {
+      ui.hit('action', this.ax - 170, this.ay - r, 340, r * 2, null, 'hud', 40);
+      ui.rect(16, H - 262, Math.min(470, W - 420), 118, '0;0;0', 0.45, 'hud', 50, 10);
+      this.keyHelp = ui.text('WASD / arrows: walk · Shift: run · C: sneak\nSpace, E or click: act · Q: switch weapon\nB: bag · F: the button above Space', 28, H - 252, 20, SV.C.quiet, 'hud', 55, { w: Math.min(450, W - 440) });
+    } else ui.hit('action', this.ax - r, this.ay - r, r * 2, r * 2, null, 'hud', 40);
     this.actionR = r;
     this.setAction('', false, true);
     // Second action (fill a bottle at the creek...), above the action button.
     this.second = null;
     // Bag button
-    ui.button('bag', 'Bag', W / 2 - 80, H - 120, 160, 84, () => this.g.openBag(), 'hud', 45, { size: 30 });
+    if (this.desk) ui.button('bag', 'Bag (B)', 24, H - 126, 190, 84, () => this.g.openBag(), 'hud', 45, { size: 28 });
+    else ui.button('bag', 'Bag', W / 2 - 80, H - 120, 160, 84, () => this.g.openBag(), 'hud', 45, { size: 30 });
     this.drawStick(null);
     this.update(true);
   }
@@ -70,19 +78,31 @@ SV.Hud = class {
     this.actionEnabled = enabled;
     const o = this.actionShape;
     o.clear();
-    SV.fill(o, enabled ? '200;150;70' : '70;74;66', enabled ? 0.92 : 0.6);
-    o.drawCircle(0, 0, this.actionR);
-    o.setOutlineColor(enabled ? '255;220;150' : '110;114;104');
-    o.setOutlineOpacity(255);
-    o.setOutlineSize(4);
-    o.setFillOpacity(0);
-    o.drawCircle(0, 0, this.actionR - 2);
-    o.setOutlineSize(0);
+    if (this.desk) {
+      // A key hint, not a touch button: "Space  Pick up stick".
+      SV.fill(o, enabled ? '60;48;28' : '30;32;28', enabled ? 0.85 : 0.55);
+      o.drawRoundedRectangle(-170, -this.actionR, 170, this.actionR, 14);
+      o.setOutlineColor(enabled ? '232;176;84' : '90;94;84');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(3);
+      o.setFillOpacity(0);
+      o.drawRoundedRectangle(-168, -this.actionR + 2, 168, this.actionR - 2, 13);
+      o.setOutlineSize(0);
+    } else {
+      SV.fill(o, enabled ? '200;150;70' : '70;74;66', enabled ? 0.92 : 0.6);
+      o.drawCircle(0, 0, this.actionR);
+      o.setOutlineColor(enabled ? '255;220;150' : '110;114;104');
+      o.setOutlineOpacity(255);
+      o.setOutlineSize(4);
+      o.setFillOpacity(0);
+      o.drawCircle(0, 0, this.actionR - 2);
+      o.setOutlineSize(0);
+    }
     const t = this.actionText;
-    t.setText(label || '');
-    let size = 30;
+    t.setText(this.desk ? (label ? 'Space · ' + label : 'Space') : label || '');
+    let size = this.desk ? 26 : 30;
     t.setCharacterSize(size);
-    while (size > 16 && t.getWidth() > this.actionR * 1.8) {
+    while (size > 16 && t.getWidth() > (this.desk ? 316 : this.actionR * 1.8)) {
       size--;
       t.setCharacterSize(size);
     }
@@ -98,12 +118,13 @@ SV.Hud = class {
   setSecond(label, onTap) {
     const list = Array.isArray(label) ? label : label ? [[label, onTap]] : [];
     const key = list.map((b) => b[0]).join('|');
+    this.secondFns = list.map((b) => b[1]); // key F runs the first
     if (key === (this.secondKey || '')) return;
     this.secondKey = key;
     this.ui.clear('second');
     const w = 230;
     list.slice(0, 2).forEach(([l, fn], i) => {
-      this.ui.button(i ? 'second2' : 'second', l, this.ax + this.actionR - w - i * (w + 12), this.ay - this.actionR - 100, w, 76, fn, 'second', 45, { size: 26 });
+      this.ui.button(i ? 'second2' : 'second', l + (this.desk && !i ? ' (F)' : ''), this.actionRight - w - i * (w + 12), this.ay - this.actionR - 100, w, 76, fn, 'second', 45, { size: 26 });
     });
   }
   // Spear / bow switch, above the second action.
@@ -114,7 +135,7 @@ SV.Hud = class {
     this.ui.clear('weapon');
     if (!label) return;
     const w = 230;
-    this.ui.button('weapon', label, this.ax + this.actionR - w, this.ay - this.actionR - 190, w, 76, onTap, 'weapon', 45,
+    this.ui.button('weapon', label, this.actionRight - w, this.ay - this.actionR - 190, w, 76, onTap, 'weapon', 45,
       { size: 24, color: '60;72;50', sub: 'tap to switch' });
   }
   // stick: null, or {bx, by, kx, ky, mode}
@@ -123,6 +144,7 @@ SV.Hud = class {
     const k = this.stickKnob;
     b.clear();
     k.clear();
+    if (this.desk) return; // no joystick on desktop
     const H = this.H();
     if (!stick) {
       b.setPosition(160, H - 230);

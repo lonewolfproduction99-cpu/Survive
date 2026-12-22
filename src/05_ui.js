@@ -58,7 +58,7 @@ SV.UI = class {
     const o = this.scene.createObject('UiText');
     o.setLayer('UI');
     o.setZOrder(z || 20);
-    o.setText(String(str));
+    o.setText(SV.Device.say(String(str)));
     o.setCharacterSize(size);
     o.setColor(color || SV.C.text);
     o.setOutlineThickness(Math.max(2, Math.round(size / 9)));

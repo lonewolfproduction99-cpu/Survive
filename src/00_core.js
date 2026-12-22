@@ -151,7 +151,9 @@ SV.Viewport = {
   fit(game) {
     if (typeof window === 'undefined' || !window.innerHeight) return false;
     if (game.getAdaptGameResolutionAtRuntime()) game.setAdaptGameResolutionAtRuntime(false);
-    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, 860));
+    // Phones: 560-860 wide. Desktop windows are often landscape or square: there the view widens to fill them.
+    const max = SV.Device && SV.Device.desktop() ? 2560 : 860;
+    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, max));
     if (W === game.getGameResolutionWidth() && game.getGameResolutionHeight() === this.H) return false;
     game.setGameResolutionSize(W, this.H);
     return true;
@@ -208,7 +210,11 @@ SV.Input = {
     const key = (c) => im.isKeyPressed(c);
     const kx = (key(68) || key(39) ? 1 : 0) - (key(65) || key(37) ? 1 : 0);
     const ky = (key(83) || key(40) ? 1 : 0) - (key(87) || key(38) ? 1 : 0);
-    this.keys = { x: kx, y: ky, run: key(16), sneak: key(18), action: key(32) };
+    // Desktop also: E acts like Space, C sneaks, Q switches weapon, B opens the bag, F is the second action.
+    // GDevelop gives left and right Shift / Alt their own codes (1016 / 2016, 1018 / 2018).
+    const mod = (c) => key(c) || key(1000 + c) || key(2000 + c);
+    this.keys = { x: kx, y: ky, run: mod(16), sneak: mod(18) || key(67), action: key(32) || key(69),
+      weapon: key(81), bag: key(66), second: key(70) };
     return { started, ended };
   },
 };

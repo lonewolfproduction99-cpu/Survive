@@ -105,7 +105,7 @@ module.exports = async (t) => {
   let caught = 0;
   for (let cast = 0; cast < 6 && !caught; cast++) {
     await tapLabel('fish:tap'); // Cast
-    await waitFor(() => { const f = gdjs.Survive.game.debugState().fishing; return f && f.state !== 'wait'; }, 15000);
+    await waitFor(() => { const f = gdjs.Survive.game.debugState().fishing; return f && f.state !== 'wait'; }, 30000); // a bite can take 12 game seconds; the test browser runs slow
     s = await state();
     if (s.fishing.state !== 'bite') { console.log('cast', cast, s.fishing.state); continue; }
     if (cast === 0) await shot('64_bite');
