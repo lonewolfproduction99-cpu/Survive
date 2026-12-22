@@ -17,6 +17,17 @@ shutil.rmtree(build, ignore_errors=True)
 shutil.copytree(os.path.join(ROOT, "docs"), build)
 src = open(os.path.join(build, "index.html")).read()
 scripts = re.findall(r'<script src="[^"]+" crossorigin="anonymous"></script>', src)
+# The Playgama Bridge extension adds ~290 small scripts: join them into one file (same order) for the link.
+ext = [s for s in scripts if 'src="gdjs-evtsext__' in s]
+if ext:
+    names = [re.search(r'src="([^"]+)"', s).group(1) for s in ext]
+    with open(os.path.join(build, "extensions-bundle.js"), "w") as f:
+        for n in names:
+            f.write(open(os.path.join(build, n)).read() + "\n;\n")
+            os.remove(os.path.join(build, n))
+    first = scripts.index(ext[0])
+    scripts = [s for s in scripts if s not in ext]
+    scripts.insert(first, '<script src="extensions-bundle.js" crossorigin="anonymous"></script>')
 inline = src[src.index("<body>") + 6:src.index("</body>")]
 a = inline.index("(function() {")
 b = inline.index("})();", a) + len("})();")
