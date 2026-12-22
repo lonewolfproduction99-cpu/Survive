@@ -310,3 +310,30 @@ SV.Device = {
     return s.replace(/\bTap\b/g, 'Click').replace(/\btap\b/g, 'click');
   },
 };
+
+// ----- Language: only from Bridge's platform.language (Playgama 3.4.2), never the browser's or the device's.
+// The game starts in that language if it has it (Platform.Languages), otherwise in English, the default and the
+// fallback. Today the game is English only: a translation adds its code to Platform.Languages and its texts.
+SV.Lang = {
+  current: 'en', // the language the game shows
+  platform: null, // what Bridge said (ISO 639-1), null without Bridge
+  pick() {
+    const w = typeof window !== 'undefined' ? window : {};
+    const b = SV.Platform.real() || (w.bridge && w.bridge.isInitialized ? w.bridge : null);
+    let code = null;
+    try {
+      code = b && b.platform && b.platform.language ? String(b.platform.language).toLowerCase().slice(0, 2) : null;
+    } catch (e) {
+      code = null;
+    }
+    this.platform = code;
+    const have = SV.Platform.data().Languages || ['en'];
+    this.current = code && have.includes(code) ? code : 'en';
+    try {
+      document.documentElement.lang = this.current;
+    } catch (e) {
+      // ignore
+    }
+    return this.current;
+  },
+};

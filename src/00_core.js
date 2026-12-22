@@ -139,6 +139,10 @@ SV.Boot = class {
       return;
     }
     if (this.label) this.label.deleteFromScene();
+    if (!SV.Lang.chosen) {
+      SV.Lang.pick();
+      SV.Lang.chosen = true;
+    }
     this.game = new SV[this.cls](this.scene);
     SV.Platform.tick(this.scene);
     SV.Platform.gameReady();

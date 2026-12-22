@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnInviteFriendsCompleted = {};
 gdjs.evtsExt__PlaygamaBridge__OnInviteFriendsCompleted.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnInviteFriendsCompleted.userFunc0x11d8498 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnInviteFriendsCompleted.userFunc0x11d7890 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isInviteFriendsCompleted;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__OnInviteFriendsCompleted.eventsList0 = function(ru
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnInviteFriendsCompleted.userFunc0x11d8498(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnInviteFriendsCompleted.userFunc0x11d7890(runtimeScene, eventsFunctionContext);
 
 }
 

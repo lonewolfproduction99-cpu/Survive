@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeInGame = {};
 gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeInGame.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeInGame.userFunc0x136b238 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeInGame.userFunc0x10e3158 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.leaderboards.type === 'in_game';
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeInGame.eventsList0 = function(runt
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeInGame.userFunc0x136b238(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeInGame.userFunc0x10e3158(runtimeScene, eventsFunctionContext);
 
 }
 

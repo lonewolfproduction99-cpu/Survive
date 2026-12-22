@@ -149,6 +149,8 @@ interface are drawn by code.
   a new area, the end of a run, back to the menu; never in the intro); Bridge decides how often they show. The
   game pauses and goes quiet while an ad is open, the platform pauses it, or the page is hidden. Local play uses
   the browser's storage. `Platform.Interstitials: false` (or `--no-ads`) turns the interstitials off.
+- **Language:** taken only from Bridge (the platform's language, never the browser's). The game is in English:
+  any language it does not have (data `Platform.Languages`, today `["en"]`) falls back to English.
 - **Desktop:** on a computer (Bridge's device type on a platform; a mouse and no touch screen elsewhere) there
   is no joystick or round action button. WASD or the arrows walk, Shift runs, C sneaks, Space / E / a click on the
   field acts (hold it to aim; the bow and spear point at the mouse cursor), Q switches weapon, B opens the bag,

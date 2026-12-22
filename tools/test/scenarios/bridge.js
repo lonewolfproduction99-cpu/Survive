@@ -13,6 +13,11 @@ module.exports = async (t) => {
   const ready = c.findIndex((x) => x[0] === 'msg' && x[1] === 'game_ready');
   if (get < 0 || c[get][1].length !== 3) fail('one storage.get with all keys');
   if (ready < get) fail('game_ready before the data');
+  // The language comes from Bridge: German is not in the game yet, so English.
+  const lang = await evalG(() => ({ current: gdjs.Survive.Lang.current, platform: gdjs.Survive.Lang.platform, html: document.documentElement.lang }));
+  console.log('language', JSON.stringify(lang));
+  if (lang.platform !== 'de' || lang.current !== 'en' || lang.html !== 'en') fail('language');
+  if (await evalG(() => { const SV = gdjs.Survive; SV.Platform.data().Languages = ['en', 'de']; const c = SV.Lang.pick(); SV.Platform.data().Languages = ['en']; SV.Lang.pick(); return c; }) !== 'de') fail('a supported language is not used');
   const board = await evalG(() => gdjs.Survive.Board.list());
   if (board.length !== 1 || board[0].score !== 4321) fail('board from platform storage');
   await tapLabel('board');

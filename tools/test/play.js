@@ -53,7 +53,7 @@ server.listen(0, async () => {
       const emit = (ev, st) => { if (fb.on[ev]) fb.on[ev](st); };
       window.SV_TEST_BRIDGE = {
         isInitialized: true,
-        platform: { id: 'playgama', isAudioEnabled: true, on: (ev, f) => { fb.on[ev] = f; }, sendMessage: (m) => fb.calls.push(['msg', m]) },
+        platform: { id: 'playgama', language: 'de', isAudioEnabled: true, on: (ev, f) => { fb.on[ev] = f; }, sendMessage: (m) => fb.calls.push(['msg', m]) },
         advertisement: {
           isInterstitialSupported: true, isRewardedSupported: true, interstitialState: 'closed',
           on: (ev, f) => { fb.on[ev] = f; },

@@ -116,6 +116,9 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   `action`, key list, `Bag (B)` bottom left, no stick; `actionRight` places the second/weapon buttons. Keys in
   `SV.Input.keys` (Shift/Alt come as 1016/2016...). A mouse press on the field = the action button; `cursorWorld()`
   aims. `Viewport.fit` lets W reach 2560 on desktop. play.js `DESKTOP=1` (or scenario `desktop`): 1280x720, no touch.
+- Language: `SV.Lang.pick()` once in `SV.Boot` (Bridge `platform.language`, also the mock's; `current` is it if in
+  `Platform.Languages`, else 'en'; sets `<html lang>`). No text is translated yet: a translation would key texts
+  by `SV.Lang.current`. Never read `navigator.language`. Tested in `bridge` (fake platform says 'de').
 - Scores: `SV.Board` (`src/14_board.js`): `parts(run, outcome)`, `record()` once per run (`run.scored`) from the
   end panel, local top list `survive.board`, menu screen `board`.
 - Care package: `SV.Care` mixin (`src/10_care.js`): camp item `camp:care`, `dropCare()` makes an object

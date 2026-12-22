@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__SendCustomMessage = {};
 gdjs.evtsExt__PlaygamaBridge__SendCustomMessage.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__SendCustomMessage.userFunc0x1aff4f0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__SendCustomMessage.userFunc0x17bdde0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const id = eventsFunctionContext.getArgument("Id")
 const options = gdjs._playgamaBridgeExtension.actionParametersContainer
@@ -23,7 +23,7 @@ gdjs.evtsExt__PlaygamaBridge__SendCustomMessage.eventsList0 = function(runtimeSc
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__SendCustomMessage.userFunc0x1aff4f0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__SendCustomMessage.userFunc0x17bdde0(runtimeScene, eventsFunctionContext);
 
 }
 

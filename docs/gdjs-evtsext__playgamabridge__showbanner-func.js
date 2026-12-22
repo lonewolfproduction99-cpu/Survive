@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__ShowBanner = {};
 gdjs.evtsExt__PlaygamaBridge__ShowBanner.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__ShowBanner.userFunc0x18f6118 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__ShowBanner.userFunc0x1a53b68 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const position = eventsFunctionContext.getArgument("Position");
 const placement = eventsFunctionContext.getArgument("Placement");
@@ -20,7 +20,7 @@ gdjs.evtsExt__PlaygamaBridge__ShowBanner.eventsList0 = function(runtimeScene, ev
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__ShowBanner.userFunc0x18f6118(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__ShowBanner.userFunc0x1a53b68(runtimeScene, eventsFunctionContext);
 
 }
 

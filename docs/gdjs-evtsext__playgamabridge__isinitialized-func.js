@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsInitialized = {};
 gdjs.evtsExt__PlaygamaBridge__IsInitialized.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsInitialized.userFunc0x1b7d170 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsInitialized.userFunc0x1b8be60 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = window.bridge && window.bridge.isInitialized;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__IsInitialized.eventsList0 = function(runtimeScene,
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsInitialized.userFunc0x1b7d170(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsInitialized.userFunc0x1b8be60(runtimeScene, eventsFunctionContext);
 
 }
 

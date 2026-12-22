@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerLeaveRoom = {};
 gdjs.evtsExt__PlaygamaBridge__MultiplayerLeaveRoom.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerLeaveRoom.userFunc0x11e77e8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__MultiplayerLeaveRoom.userFunc0x19e6260 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 if (bridge.multiplayer) {
     bridge.multiplayer.leaveRoom();
@@ -20,7 +20,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerLeaveRoom.eventsList0 = function(runtim
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerLeaveRoom.userFunc0x11e77e8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__MultiplayerLeaveRoom.userFunc0x19e6260(runtimeScene, eventsFunctionContext);
 
 }
 

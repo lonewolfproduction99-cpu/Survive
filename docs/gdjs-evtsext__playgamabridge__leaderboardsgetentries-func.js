@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsGetEntries = {};
 gdjs.evtsExt__PlaygamaBridge__LeaderboardsGetEntries.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsGetEntries.userFunc0x1773430 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsGetEntries.userFunc0x14a5be0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 gdjs._playgamaBridgeExtension.isLastActionCompletedSuccessfully = false;
 gdjs._playgamaBridgeExtension.leaderboardEntries = [];
@@ -33,7 +33,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsGetEntries.eventsList0 = function(runt
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsGetEntries.userFunc0x1773430(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsGetEntries.userFunc0x14a5be0(runtimeScene, eventsFunctionContext);
 
 }
 
