@@ -9,13 +9,13 @@ and only CC0, CC-BY or commercial-OK licences. Record each pack's author, licenc
 |---|---|---|---|---|
 | `ninja_adventure/` | Pixel-Boy & AAA | CC0 | yes: the page says no generative AI | **shipping** (main style) |
 | `inkbubi_forest_animals_free/` | inkBubi | CC0 | **no** (itch page unreachable from here) | library, best style match for animals |
-| `scratchio_wild_animals/` | ScratchIO | CC0 | 2019, before AI tools | **shipping**: the rabbit; the rest is library |
+| `scratchio_wild_animals/` | ScratchIO | CC0 | 2019, before AI tools | **shipping**: the rabbit and the deer; the rest is library |
 
 ## What there is for Survive
 
 **Animals**
-- Deer: inkBubi `doe` (top-down, 4 directions, matches the style; needs the AI check); ScratchIO `Deer`
-  (stag, side view, realistic, large).
+- Deer: ScratchIO `Deer` (stag, side view) **is in the game**; inkBubi `doe` (top-down, 4 directions; needs
+  the AI check) is an alternative.
 - Rabbit: ScratchIO `Rabbit` (side view; idle, hop, run). No top-down rabbit in a matching style yet.
 - Predators and others: inkBubi `fox`, `owl`, `squirrel`, `frog`; ScratchIO `Fox`, `Wolf`, `Bear`, `Boar`.
 - Ninja Adventure `Actor/Animal`: boar, cow, horse, dog, cat, chicken, frog, fish and more (cute style);

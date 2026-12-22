@@ -2,7 +2,7 @@
 const SV = (gdjs.Survive = gdjs.Survive || {});
 // Pictures: the CC0 Ninja Adventure pack (Pixel-Boy & AAA), cut by tools/art/slice_pack.py into the "Art"
 // sprite object (one animation per picture) and the tiled "Ground" and "Forest" objects. The rabbit is
-// ScratchIO's (CC0); the deer is the pack's wild boar until a real one arrives. The creek, tracks, aiming cone, night
+// ScratchIO's (CC0), and so is the deer. The creek, tracks, aiming cone, night
 // and weather are still drawn by code (in the pack's colours).
 // Z order: ground 1, creek 2, camp ground 3, tracks 5, flat things 10-30, aim 50, then everything that
 // stands up is sorted by where its feet are (100 + y), shots 5000.
@@ -203,7 +203,7 @@ SV.View = class {
         break;
       case 'carcass':
         anim = 'carcass';
-        sc = 1.2;
+        sc = 1;
         z = 15;
         break;
       default:
@@ -255,7 +255,7 @@ SV.View = class {
       SV.View.moveAnimal(o, r.x, r.y, r.angle, r.state === 'flee' ? 'rabbit_run' : 'rabbit_hop', 'rabbit_idle');
     }
   }
-  // ---------- deer (the pack's wild boar for now) ----------
+  // ---------- deer (ScratchIO's, CC0) ----------
   rebuildDeer() {
     for (const o of Object.values(this.deer)) o.deleteFromScene();
     this.deer = {};
@@ -265,7 +265,6 @@ SV.View = class {
     const o = SV.sprite(this.scene, '', 'deer_idle', d.x, d.y, SV.View.yz(d.y));
     o.lx = d.x;
     o.ly = d.y;
-    o.setScale(1.15);
     this.deer[d.id] = o;
   }
   removeDeer(d) {
@@ -282,7 +281,11 @@ SV.View = class {
         if (o.getAnimationName() !== 'deer_bedded') o.setAnimationName('deer_bedded');
         o.setPosition(d.x, d.y);
         o.setZOrder(SV.View.yz(d.y + 18));
-      } else SV.View.moveAnimal(o, d.x, d.y, d.angle, 'deer_run', 'deer_idle');
+      } else {
+        // Walks while grazing, gallops when it flees; standing it grazes (head up when alert).
+        const fleeing = d.state === 'flee' || d.state === 'wounded';
+        SV.View.moveAnimal(o, d.x, d.y, d.angle, fleeing ? 'deer_run' : 'deer_walk', d.state === 'alert' ? 'deer_alert' : 'deer_idle');
+      }
       o.setColor(hurt ? '255;170;170' : '255;255;255');
     }
   }
@@ -360,7 +363,7 @@ SV.View = class {
       this.trapShapes.push(o);
       if (t.state === 'caught' && t.kind === 'deer') {
         // The snared deer pulls against the loop.
-        const d = SV.sprite(this.scene, '', 'deer_idle', t.x + 30, t.y, SV.View.yz(t.y + 18));
+        const d = SV.sprite(this.scene, '', 'deer_alert', t.x + 30, t.y - 10, SV.View.yz(t.y + 18));
         d.flipX(true);
         this.trapShapes.push(d);
         this.strugglers.push(d);

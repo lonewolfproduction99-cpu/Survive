@@ -12,6 +12,26 @@
    "made_by": "tools/art/slice_pack.py (mirrored, scaled 1.5x)"
   },
   {
+   "pattern": "game/assets/art/deer_*",
+   "source": "third-party",
+   "pack": "Animated Wild Animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "kept_in": "art/third_party/scratchio_wild_animals",
+   "made_by": "tools/art/slice_pack.py (mirrored, scaled 1.2x; deer_bedded = frame 0 with the lower legs cut off)"
+  },
+  {
+   "pattern": "game/assets/art/carcass.png",
+   "source": "third-party",
+   "pack": "Animated Wild Animals",
+   "author": "ScratchIO",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/animated-wild-animals",
+   "kept_in": "art/third_party/scratchio_wild_animals",
+   "made_by": "tools/art/slice_pack.py (deer idle frame 0 turned on its side, darkened)"
+  },
+  {
    "pattern": "game/assets/art/*",
    "source": "third-party",
    "pack": "Ninja Adventure Asset Pack",
@@ -20,7 +40,7 @@
    "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
    "kept_in": "art/third_party/ninja_adventure",
    "made_by": "tools/art/slice_pack.py",
-   "notes": "deer = Wild Boar (stand-in); rabbit_* frames come from ScratchIO (next entry). Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened"
+   "notes": "rabbit_*, deer_* and carcass.png come from ScratchIO (entries above). Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened"
   },
   {
    "pattern": "(code) creek, tracks, blood, aiming cone, night, weather, HUD and panels",

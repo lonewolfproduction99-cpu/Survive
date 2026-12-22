@@ -165,6 +165,14 @@
     "userAdded": true
    },
    {
+    "file": "assets/art/deer_alert.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_alert.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
     "file": "assets/art/deer_bedded.png",
     "kind": "image",
     "metadata": "",
@@ -173,10 +181,82 @@
     "userAdded": true
    },
    {
-    "file": "assets/art/deer_idle.png",
+    "file": "assets/art/deer_idle_0.png",
     "kind": "image",
     "metadata": "",
-    "name": "deer_idle.png",
+    "name": "deer_idle_0.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_1.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_1.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_2.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_2.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_3.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_3.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_4.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_4.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_5.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_5.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_6.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_6.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_7.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_7.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_8.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_8.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_idle_9.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_idle_9.png",
     "smoothed": false,
     "userAdded": true
    },
@@ -193,6 +273,102 @@
     "kind": "image",
     "metadata": "",
     "name": "deer_run_1.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_run_2.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_run_2.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_run_3.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_run_3.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_run_4.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_run_4.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_run_5.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_run_5.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_0.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_0.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_1.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_1.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_2.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_2.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_3.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_3.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_4.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_4.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_5.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_5.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_6.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_6.png",
+    "smoothed": false,
+    "userAdded": true
+   },
+   {
+    "file": "assets/art/deer_walk_7.png",
+    "kind": "image",
+    "metadata": "",
+    "name": "deer_walk_7.png",
     "smoothed": false,
     "userAdded": true
    },
@@ -7731,8 +7907,37 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 24,
-            "y": 25
+            "x": 31,
+            "y": 43
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "deer_alert",
+       "useMultipleDirections": false,
+       "directions": [
+        {
+         "looping": false,
+         "timeBetweenFrames": 1.0,
+         "sprites": [
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_alert.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -7760,8 +7965,8 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 24,
-            "y": 25
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -7780,17 +7985,170 @@
        "useMultipleDirections": false,
        "directions": [
         {
-         "looping": false,
-         "timeBetweenFrames": 1.0,
+         "looping": true,
+         "timeBetweenFrames": 0.22,
          "sprites": [
           {
            "hasCustomCollisionMask": false,
-           "image": "deer_idle.png",
+           "image": "deer_idle_0.png",
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 25,
-            "y": 24
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_1.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_2.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_3.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_4.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_5.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_6.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_7.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_8.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_9.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -7810,7 +8168,7 @@
        "directions": [
         {
          "looping": true,
-         "timeBetweenFrames": 0.14,
+         "timeBetweenFrames": 0.08,
          "sprites": [
           {
            "hasCustomCollisionMask": false,
@@ -7818,8 +8176,8 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 25,
-            "y": 24
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -7835,8 +8193,224 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 25,
-            "y": 24
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_2.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_3.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_4.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_5.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "deer_walk",
+       "useMultipleDirections": false,
+       "directions": [
+        {
+         "looping": true,
+         "timeBetweenFrames": 0.13,
+         "sprites": [
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_0.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_1.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_2.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_3.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_4.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_5.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_6.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_7.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -11331,8 +11905,37 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 24,
-            "y": 25
+            "x": 31,
+            "y": 43
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "deer_alert",
+       "useMultipleDirections": false,
+       "directions": [
+        {
+         "looping": false,
+         "timeBetweenFrames": 1.0,
+         "sprites": [
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_alert.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -11360,8 +11963,8 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 24,
-            "y": 25
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -11380,17 +11983,170 @@
        "useMultipleDirections": false,
        "directions": [
         {
-         "looping": false,
-         "timeBetweenFrames": 1.0,
+         "looping": true,
+         "timeBetweenFrames": 0.22,
          "sprites": [
           {
            "hasCustomCollisionMask": false,
-           "image": "deer_idle.png",
+           "image": "deer_idle_0.png",
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 25,
-            "y": 24
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_1.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_2.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_3.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_4.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_5.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_6.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_7.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_8.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_idle_9.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -11410,7 +12166,7 @@
        "directions": [
         {
          "looping": true,
-         "timeBetweenFrames": 0.14,
+         "timeBetweenFrames": 0.08,
          "sprites": [
           {
            "hasCustomCollisionMask": false,
@@ -11418,8 +12174,8 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 25,
-            "y": 24
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -11435,8 +12191,224 @@
            "points": [],
            "originPoint": {
             "name": "origine",
-            "x": 25,
-            "y": 24
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_2.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_3.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_4.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_run_5.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "deer_walk",
+       "useMultipleDirections": false,
+       "directions": [
+        {
+         "looping": true,
+         "timeBetweenFrames": 0.13,
+         "sprites": [
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_0.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_1.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_2.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_3.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_4.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_5.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_6.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
+           },
+           "centerPoint": {
+            "automatic": true,
+            "name": "centre",
+            "x": 0,
+            "y": 0
+           },
+           "customCollisionMask": []
+          },
+          {
+           "hasCustomCollisionMask": false,
+           "image": "deer_walk_7.png",
+           "points": [],
+           "originPoint": {
+            "name": "origine",
+            "x": 43,
+            "y": 31
            },
            "centerPoint": {
             "automatic": true,
@@ -14701,7 +15673,7 @@
     },
     {
      "type": "BuiltinCommonInstructions::JsCode",
-     "inlineCode": "// ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====\nconst SV = (gdjs.Survive = gdjs.Survive || {});\nSV.Menu = class {\n  constructor(scene) {\n    this.scene = scene;\n    SV.loadData(scene);\n    SV.game = this;\n    SV.run = null; // the menu starts from the saved run (Continue) or a new one\n    SV.Viewport.fit(scene.getGame());\n    SV.Input.sceneStarted();\n    this.ui = new SV.UI(scene);\n    this.setup = { difficulty: null, map: null, profession: null, extras: [] };\n    this.lastW = 0;\n    this.screen = 'title';\n    this.searched = false;\n  }\n  debugState() {\n    return { scene: 'Menu', screen: this.screen, setup: this.setup, hasSave: !!SV.Run.load(), run: SV.run || null };\n  }\n  W() {\n    return this.ui.W();\n  }\n  H() {\n    return this.ui.H();\n  }\n  go(screen) {\n    this.screen = screen;\n    this.draw();\n  }\n  // Backdrop from the Ninja Adventure pack: forest at the top, a small camp in a clearing, dimmed.\n  drawBackdrop() {\n    this.ui.clear('bg');\n    const W = this.W();\n    const H = this.H();\n    const sc = this.scene;\n    const add = (o, z) => {\n      o.setLayer('UI');\n      o.setZOrder(z);\n      this.ui.add(o, 'bg');\n      return o;\n    };\n    const g = add(sc.createObject('Ground_grass'), 1);\n    g.setPosition(0, 0);\n    g.setWidth(W);\n    g.setHeight(H);\n    const f = add(sc.createObject('Forest_grass'), 2);\n    f.setPosition(0, 0);\n    f.setWidth(W);\n    f.setHeight(H * 0.3);\n    const R = SV.util.rng(42);\n    for (let x = -20; x < W + 60; x += 64) add(SV.sprite(sc, 'UI', 'tree_pine', x + R.range(-8, 8), H * 0.3 + 40 + R.range(0, 20)), 3);\n    const cx = W / 2;\n    const cy = H * 0.46;\n    add(SV.sprite(sc, 'UI', 'camp_ground', cx, cy), 4).setScale(0.9);\n    add(SV.sprite(sc, 'UI', 'tent', cx - 60, cy - 50), 5).setScale(0.8);\n    add(SV.sprite(sc, 'UI', 'fire_pit', cx + 40, cy + 30), 5).setScale(0.75);\n    add(SV.sprite(sc, 'UI', 'flame', cx + 41, cy + 22), 6).setScale(1.2);\n    add(SV.sprite(sc, 'UI', 'hunter_idle_down', cx - 10, cy + 60), 7);\n    const r = add(SV.sprite(sc, 'UI', 'rabbit_idle', W * 0.82, H * 0.62), 5);\n    r.flipX(true);\n    add(SV.sprite(sc, 'UI', 'deer_idle', W * 0.16, H * 0.68), 5);\n    for (let i = 0; i < 9; i++) add(SV.sprite(sc, 'UI', i % 3 ? 'bush_' + R.int(0, 6) : 'tree_round', R.range(30, W - 30), R.range(H * 0.58, H - 40)), 4);\n    this.ui.rect(0, 0, W, H, '10;14;20', 0.45, 'bg', 8);\n  }\n  header(title, sub) {\n    const W = this.W();\n    this.ui.rect(0, 0, W, 150, '0;0;0', 0.45, 'screen', 5);\n    this.ui.text(title, 30, 34, 46, SV.C.accent, 'screen', 20, { w: W - 60, align: 'center' });\n    if (sub) this.ui.text(sub, 30, 96, 24, SV.C.quiet, 'screen', 20, { w: W - 60, align: 'center' });\n  }\n  backButton(to) {\n    this.ui.button('back', 'Back', 24, this.H() - 110, 180, 80, () => this.go(to), 'screen', 40, { size: 28 });\n  }\n  draw() {\n    this.ui.clear('screen');\n    this[this.screen]();\n  }\n  title() {\n    const W = this.W();\n    const H = this.H();\n    this.ui.text('SURVIVE', 0, H * 0.14, 96, SV.C.accent, 'screen', 20, { w: W, align: 'center' });\n    this.ui.text('working title', 0, H * 0.14 + 110, 26, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });\n    const save = SV.Run.load();\n    let y = H * 0.56;\n    const bw = Math.min(520, W - 80);\n    const bx = (W - bw) / 2;\n    if (save) {\n      const map = SV.byId(SV.data.maps, save.map) || {};\n      const prof = SV.byId(SV.data.professions, save.profession) || {};\n      this.ui.button('continue', 'Continue', bx, y, bw, 120, () => this.continueRun(save), 'screen', 30,\n        { size: 36, sub: 'Day ' + save.day + ' · ' + (map.Name || '') + ' · ' + (prof.Name || ''), color: '70;88;46' });\n      y += 140;\n    }\n    this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });\n    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), rabbit: ScratchIO · CC0', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });\n  }\n  cards(list, pick, tagPrefix, subFn) {\n    const W = this.W();\n    const bw = Math.min(600, W - 60);\n    const bx = (W - bw) / 2;\n    let y = 190;\n    const h = list.length > 5 ? 118 : 150;\n    for (const it of list) {\n      const locked = it.Playable === false;\n      // The name, and the description wrapped underneath (the card grows to fit it).\n      this.ui.text(it.Name + (locked ? '  (coming later)' : ''), bx + 18, y + 12, 32, locked ? SV.C.dim : SV.C.text, 'screen', 34);\n      const d = this.ui.text(subFn ? subFn(it) : it.Desc, bx + 18, y + 56, 21, locked ? SV.C.dim : SV.C.quiet, 'screen', 34, { w: bw - 36, wrap: true });\n      const ch = Math.max(h, 56 + d.getHeight() + 16);\n      this.ui.button(tagPrefix + it.Id, '', bx, y, bw, ch, () => pick(it), 'screen', 30, { disabled: locked });\n      y += ch + 14;\n    }\n  }\n  difficulty() {\n    this.header('Difficulty', 'How hard should the wilderness be?');\n    this.cards(SV.data.difficulties, (d) => {\n      this.setup.difficulty = d.Id;\n      this.go('map');\n    }, 'difficulty:');\n    this.backButton('title');\n  }\n  map() {\n    this.header('Map', 'Where did you go down?');\n    this.cards(SV.data.maps, (m) => {\n      this.setup.map = m.Id;\n      this.go('profession');\n    }, 'map:');\n    this.backButton('difficulty');\n  }\n  // Professions: a grid of tiles (tap one to see it), its details below, and Choose.\n  profession() {\n    this.header('Profession', 'Who were you before the crash?');\n    const W = this.W();\n    const H = this.H();\n    const list = SV.data.professions.filter((p) => p.Playable !== false);\n    if (!list.some((p) => p.Id === this.pickProf)) this.pickProf = list[0].Id;\n    const bw = Math.min(640, W - 40);\n    const bx = (W - bw) / 2;\n    const gap = 12;\n    const cw = (bw - gap) / 2;\n    const th = 96;\n    list.forEach((p, i) => {\n      const x = bx + (i % 2) * (cw + gap);\n      const y = 176 + Math.floor(i / 2) * (th + gap);\n      const on = p.Id === this.pickProf;\n      this.ui.button('profession:' + p.Id, '', x, y, cw, th, () => {\n        this.pickProf = p.Id;\n        this.draw();\n      }, 'screen', 30, { color: on ? '70;88;46' : SV.C.panel2, outline: on ? SV.C.accent : null });\n      this.ui.text(p.Name, x + 16, y + 12, 30, SV.C.text, 'screen', 34);\n      this.ui.text(p.Tag || '', x + 16, y + 54, 20, SV.C.quiet, 'screen', 34, { w: cw - 32 });\n    });\n    // Details of the one picked.\n    const p = SV.byId(SV.data.professions, this.pickProf);\n    const skillName = (id) => (SV.byId(SV.data.skills, id) || { Name: id }).Name;\n    let y = 176 + Math.ceil(list.length / 2) * (th + gap) + 6;\n    const bottom = H - 130;\n    this.ui.rect(bx, y, bw, bottom - y, '0;0;0', 0.6, 'screen', 20, 16);\n    y += 16;\n    this.ui.text(p.Name, bx + 20, y, 34, SV.C.accent, 'screen', 34);\n    y += 50;\n    let t = this.ui.text(p.Desc, bx + 20, y, 23, SV.C.text, 'screen', 34, { w: bw - 40, wrap: true });\n    y += t.getHeight() + 14;\n    const sk = Object.entries(p.Skills || {}).map(([k, v]) => skillName(k) + ' ' + v).join(', ');\n    t = this.ui.text('Skills: ' + sk, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });\n    y += t.getHeight() + 8;\n    const kit = (p.Kit || []).map((k) => (k.Qty > 1 ? k.Qty + ' × ' : '') + SV.item(k.Item).Name).join(', ');\n    this.ui.text('Starts with: ' + kit, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });\n    this.ui.button('profession:go', 'Choose ' + p.Name, W - 340, H - 110, 316, 80, () => {\n      this.setup.profession = p.Id;\n      this.setup.extras = [];\n      this.go('extras');\n    }, 'screen', 40, { size: 30, color: '90;110;50' });\n    this.backButton('map');\n  }\n  extras() {\n    const C = SV.data.startChoices;\n    const need = C.Pick || 2;\n    this.header('Pack two extras', 'You grabbed these from the plane before you left it. Pick ' + need + '.');\n    const W = this.W();\n    const bw = Math.min(600, W - 60);\n    const bx = (W - bw) / 2;\n    let y = 190;\n    (C.Items || []).forEach((e, i) => {\n      const on = this.setup.extras.includes(e);\n      this.ui.button('extra:' + e.Item, (on ? '[x] ' : '[  ] ') + (e.Qty > 1 ? e.Qty + ' × ' : '') + SV.item(e.Item).Name, bx, y, bw, 100, () => {\n        const list = this.setup.extras;\n        if (on) list.splice(list.indexOf(e), 1);\n        else if (list.length < need) list.push(e);\n        this.draw();\n      }, 'screen', 30, { size: 30, align: 'left', color: on ? '70;88;46' : SV.C.panel2 });\n      y += 114;\n    });\n    const ok = this.setup.extras.length === need;\n    this.ui.button('start', 'Start', W - 260, this.H() - 110, 236, 80, () => this.startRun(), 'screen', 40,\n      { size: 32, disabled: !ok, color: '90;110;50' });\n    this.backButton('profession');\n  }\n  startRun() {\n    SV.Run.clear();\n    SV.Run.create(this.setup);\n    this.searched = false;\n    this.go('crash');\n  }\n  crash() {\n    const W = this.W();\n    const map = SV.Run.map();\n    this.header('The crash', map.Name);\n    this.ui.rect(30, 190, W - 60, 420, '0;0;0', 0.55, 'screen', 10, 18);\n    this.ui.text(map.Crash || '', 56, 216, 30, SV.C.text, 'screen', 20, { w: W - 112, wrap: true });\n    const bw = Math.min(520, W - 80);\n    const bx = (W - bw) / 2;\n    this.ui.button('search', this.searched ? 'Wreck searched' : 'Search the wreck', bx, 660, bw, 100, () => {\n      this.searched = true;\n      const got = {};\n      for (const id of map.Wreck || []) {\n        SV.Run.add(id);\n        got[id] = (got[id] || 0) + 1;\n      }\n      this.ui.toast('Found: ' + Object.entries(got).map(([k, n]) => n + ' ' + SV.item(k).Name).join(', '), SV.C.good);\n      this.draw();\n    }, 'screen', 30, { size: 32, disabled: this.searched });\n    this.ui.button('headout', 'Head out', bx, 780, bw, 100, () => this.go('direction'), 'screen', 30, { size: 32, color: '90;110;50' });\n  }\n  direction() {\n    if (!this.options) this.options = SV.Travel.options();\n    this.header('Which way?', 'One of them leads towards help. From the lake shore you cannot tell which.');\n    const W = this.W();\n    const bw = Math.min(600, W - 60);\n    const bx = (W - bw) / 2;\n    let y = 200;\n    this.options.forEach((o, i) => {\n      this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,\n        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + o.hours + ' h walk', align: 'left' });\n      y += 170;\n    });\n  }\n  leave(opt) {\n    const msgs = SV.Travel.go(opt);\n    SV.pendingMessages = msgs;\n    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');\n  }\n  continueRun(save) {\n    SV.run = save;\n    SV.pendingMessages = ['Welcome back. Day ' + save.day + ', ' + SV.util.fmtHour(save.hour) + '.'];\n    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');\n  }\n  update() {\n    const g = this.scene.getGame();\n    SV.Viewport.fit(g);\n    if (this.W() !== this.lastW) {\n      this.lastW = this.W();\n      this.drawBackdrop();\n      this.draw();\n    }\n    const dt = this.scene.getElapsedTime() / 1000;\n    const ev = SV.Input.poll(this.scene);\n    for (const p of ev.ended) this.ui.tap(p.sx, p.sy, p.x, p.y);\n    this.ui.updateToasts(dt);\n  }\n};\n",
+     "inlineCode": "// ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====\nconst SV = (gdjs.Survive = gdjs.Survive || {});\nSV.Menu = class {\n  constructor(scene) {\n    this.scene = scene;\n    SV.loadData(scene);\n    SV.game = this;\n    SV.run = null; // the menu starts from the saved run (Continue) or a new one\n    SV.Viewport.fit(scene.getGame());\n    SV.Input.sceneStarted();\n    this.ui = new SV.UI(scene);\n    this.setup = { difficulty: null, map: null, profession: null, extras: [] };\n    this.lastW = 0;\n    this.screen = 'title';\n    this.searched = false;\n  }\n  debugState() {\n    return { scene: 'Menu', screen: this.screen, setup: this.setup, hasSave: !!SV.Run.load(), run: SV.run || null };\n  }\n  W() {\n    return this.ui.W();\n  }\n  H() {\n    return this.ui.H();\n  }\n  go(screen) {\n    this.screen = screen;\n    this.draw();\n  }\n  // Backdrop from the Ninja Adventure pack: forest at the top, a small camp in a clearing, dimmed.\n  drawBackdrop() {\n    this.ui.clear('bg');\n    const W = this.W();\n    const H = this.H();\n    const sc = this.scene;\n    const add = (o, z) => {\n      o.setLayer('UI');\n      o.setZOrder(z);\n      this.ui.add(o, 'bg');\n      return o;\n    };\n    const g = add(sc.createObject('Ground_grass'), 1);\n    g.setPosition(0, 0);\n    g.setWidth(W);\n    g.setHeight(H);\n    const f = add(sc.createObject('Forest_grass'), 2);\n    f.setPosition(0, 0);\n    f.setWidth(W);\n    f.setHeight(H * 0.3);\n    const R = SV.util.rng(42);\n    for (let x = -20; x < W + 60; x += 64) add(SV.sprite(sc, 'UI', 'tree_pine', x + R.range(-8, 8), H * 0.3 + 40 + R.range(0, 20)), 3);\n    const cx = W / 2;\n    const cy = H * 0.46;\n    add(SV.sprite(sc, 'UI', 'camp_ground', cx, cy), 4).setScale(0.9);\n    add(SV.sprite(sc, 'UI', 'tent', cx - 60, cy - 50), 5).setScale(0.8);\n    add(SV.sprite(sc, 'UI', 'fire_pit', cx + 40, cy + 30), 5).setScale(0.75);\n    add(SV.sprite(sc, 'UI', 'flame', cx + 41, cy + 22), 6).setScale(1.2);\n    add(SV.sprite(sc, 'UI', 'hunter_idle_down', cx - 10, cy + 60), 7);\n    const r = add(SV.sprite(sc, 'UI', 'rabbit_idle', W * 0.82, H * 0.62), 5);\n    r.flipX(true);\n    add(SV.sprite(sc, 'UI', 'deer_idle', W * 0.16, H * 0.68), 5);\n    for (let i = 0; i < 9; i++) add(SV.sprite(sc, 'UI', i % 3 ? 'bush_' + R.int(0, 6) : 'tree_round', R.range(30, W - 30), R.range(H * 0.58, H - 40)), 4);\n    this.ui.rect(0, 0, W, H, '10;14;20', 0.45, 'bg', 8);\n  }\n  header(title, sub) {\n    const W = this.W();\n    this.ui.rect(0, 0, W, 150, '0;0;0', 0.45, 'screen', 5);\n    this.ui.text(title, 30, 34, 46, SV.C.accent, 'screen', 20, { w: W - 60, align: 'center' });\n    if (sub) this.ui.text(sub, 30, 96, 24, SV.C.quiet, 'screen', 20, { w: W - 60, align: 'center' });\n  }\n  backButton(to) {\n    this.ui.button('back', 'Back', 24, this.H() - 110, 180, 80, () => this.go(to), 'screen', 40, { size: 28 });\n  }\n  draw() {\n    this.ui.clear('screen');\n    this[this.screen]();\n  }\n  title() {\n    const W = this.W();\n    const H = this.H();\n    this.ui.text('SURVIVE', 0, H * 0.14, 96, SV.C.accent, 'screen', 20, { w: W, align: 'center' });\n    this.ui.text('working title', 0, H * 0.14 + 110, 26, SV.C.quiet, 'screen', 20, { w: W, align: 'center' });\n    const save = SV.Run.load();\n    let y = H * 0.56;\n    const bw = Math.min(520, W - 80);\n    const bx = (W - bw) / 2;\n    if (save) {\n      const map = SV.byId(SV.data.maps, save.map) || {};\n      const prof = SV.byId(SV.data.professions, save.profession) || {};\n      this.ui.button('continue', 'Continue', bx, y, bw, 120, () => this.continueRun(save), 'screen', 30,\n        { size: 36, sub: 'Day ' + save.day + ' · ' + (map.Name || '') + ' · ' + (prof.Name || ''), color: '70;88;46' });\n      y += 140;\n    }\n    this.ui.button('new', 'New run', bx, y, bw, 100, () => this.go('difficulty'), 'screen', 30, { size: 36 });\n    this.ui.text('Prototype · art: Ninja Adventure (Pixel-Boy & AAA), rabbit and deer: ScratchIO · CC0', 20, H - 76, 22, SV.C.quiet, 'screen', 20, { w: W - 40, align: 'center' });\n  }\n  cards(list, pick, tagPrefix, subFn) {\n    const W = this.W();\n    const bw = Math.min(600, W - 60);\n    const bx = (W - bw) / 2;\n    let y = 190;\n    const h = list.length > 5 ? 118 : 150;\n    for (const it of list) {\n      const locked = it.Playable === false;\n      // The name, and the description wrapped underneath (the card grows to fit it).\n      this.ui.text(it.Name + (locked ? '  (coming later)' : ''), bx + 18, y + 12, 32, locked ? SV.C.dim : SV.C.text, 'screen', 34);\n      const d = this.ui.text(subFn ? subFn(it) : it.Desc, bx + 18, y + 56, 21, locked ? SV.C.dim : SV.C.quiet, 'screen', 34, { w: bw - 36, wrap: true });\n      const ch = Math.max(h, 56 + d.getHeight() + 16);\n      this.ui.button(tagPrefix + it.Id, '', bx, y, bw, ch, () => pick(it), 'screen', 30, { disabled: locked });\n      y += ch + 14;\n    }\n  }\n  difficulty() {\n    this.header('Difficulty', 'How hard should the wilderness be?');\n    this.cards(SV.data.difficulties, (d) => {\n      this.setup.difficulty = d.Id;\n      this.go('map');\n    }, 'difficulty:');\n    this.backButton('title');\n  }\n  map() {\n    this.header('Map', 'Where did you go down?');\n    this.cards(SV.data.maps, (m) => {\n      this.setup.map = m.Id;\n      this.go('profession');\n    }, 'map:');\n    this.backButton('difficulty');\n  }\n  // Professions: a grid of tiles (tap one to see it), its details below, and Choose.\n  profession() {\n    this.header('Profession', 'Who were you before the crash?');\n    const W = this.W();\n    const H = this.H();\n    const list = SV.data.professions.filter((p) => p.Playable !== false);\n    if (!list.some((p) => p.Id === this.pickProf)) this.pickProf = list[0].Id;\n    const bw = Math.min(640, W - 40);\n    const bx = (W - bw) / 2;\n    const gap = 12;\n    const cw = (bw - gap) / 2;\n    const th = 96;\n    list.forEach((p, i) => {\n      const x = bx + (i % 2) * (cw + gap);\n      const y = 176 + Math.floor(i / 2) * (th + gap);\n      const on = p.Id === this.pickProf;\n      this.ui.button('profession:' + p.Id, '', x, y, cw, th, () => {\n        this.pickProf = p.Id;\n        this.draw();\n      }, 'screen', 30, { color: on ? '70;88;46' : SV.C.panel2, outline: on ? SV.C.accent : null });\n      this.ui.text(p.Name, x + 16, y + 12, 30, SV.C.text, 'screen', 34);\n      this.ui.text(p.Tag || '', x + 16, y + 54, 20, SV.C.quiet, 'screen', 34, { w: cw - 32 });\n    });\n    // Details of the one picked.\n    const p = SV.byId(SV.data.professions, this.pickProf);\n    const skillName = (id) => (SV.byId(SV.data.skills, id) || { Name: id }).Name;\n    let y = 176 + Math.ceil(list.length / 2) * (th + gap) + 6;\n    const bottom = H - 130;\n    this.ui.rect(bx, y, bw, bottom - y, '0;0;0', 0.6, 'screen', 20, 16);\n    y += 16;\n    this.ui.text(p.Name, bx + 20, y, 34, SV.C.accent, 'screen', 34);\n    y += 50;\n    let t = this.ui.text(p.Desc, bx + 20, y, 23, SV.C.text, 'screen', 34, { w: bw - 40, wrap: true });\n    y += t.getHeight() + 14;\n    const sk = Object.entries(p.Skills || {}).map(([k, v]) => skillName(k) + ' ' + v).join(', ');\n    t = this.ui.text('Skills: ' + sk, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });\n    y += t.getHeight() + 8;\n    const kit = (p.Kit || []).map((k) => (k.Qty > 1 ? k.Qty + ' × ' : '') + SV.item(k.Item).Name).join(', ');\n    this.ui.text('Starts with: ' + kit, bx + 20, y, 21, SV.C.quiet, 'screen', 34, { w: bw - 40, wrap: true });\n    this.ui.button('profession:go', 'Choose ' + p.Name, W - 340, H - 110, 316, 80, () => {\n      this.setup.profession = p.Id;\n      this.setup.extras = [];\n      this.go('extras');\n    }, 'screen', 40, { size: 30, color: '90;110;50' });\n    this.backButton('map');\n  }\n  extras() {\n    const C = SV.data.startChoices;\n    const need = C.Pick || 2;\n    this.header('Pack two extras', 'You grabbed these from the plane before you left it. Pick ' + need + '.');\n    const W = this.W();\n    const bw = Math.min(600, W - 60);\n    const bx = (W - bw) / 2;\n    let y = 190;\n    (C.Items || []).forEach((e, i) => {\n      const on = this.setup.extras.includes(e);\n      this.ui.button('extra:' + e.Item, (on ? '[x] ' : '[  ] ') + (e.Qty > 1 ? e.Qty + ' × ' : '') + SV.item(e.Item).Name, bx, y, bw, 100, () => {\n        const list = this.setup.extras;\n        if (on) list.splice(list.indexOf(e), 1);\n        else if (list.length < need) list.push(e);\n        this.draw();\n      }, 'screen', 30, { size: 30, align: 'left', color: on ? '70;88;46' : SV.C.panel2 });\n      y += 114;\n    });\n    const ok = this.setup.extras.length === need;\n    this.ui.button('start', 'Start', W - 260, this.H() - 110, 236, 80, () => this.startRun(), 'screen', 40,\n      { size: 32, disabled: !ok, color: '90;110;50' });\n    this.backButton('profession');\n  }\n  startRun() {\n    SV.Run.clear();\n    SV.Run.create(this.setup);\n    this.searched = false;\n    this.go('crash');\n  }\n  crash() {\n    const W = this.W();\n    const map = SV.Run.map();\n    this.header('The crash', map.Name);\n    this.ui.rect(30, 190, W - 60, 420, '0;0;0', 0.55, 'screen', 10, 18);\n    this.ui.text(map.Crash || '', 56, 216, 30, SV.C.text, 'screen', 20, { w: W - 112, wrap: true });\n    const bw = Math.min(520, W - 80);\n    const bx = (W - bw) / 2;\n    this.ui.button('search', this.searched ? 'Wreck searched' : 'Search the wreck', bx, 660, bw, 100, () => {\n      this.searched = true;\n      const got = {};\n      for (const id of map.Wreck || []) {\n        SV.Run.add(id);\n        got[id] = (got[id] || 0) + 1;\n      }\n      this.ui.toast('Found: ' + Object.entries(got).map(([k, n]) => n + ' ' + SV.item(k).Name).join(', '), SV.C.good);\n      this.draw();\n    }, 'screen', 30, { size: 32, disabled: this.searched });\n    this.ui.button('headout', 'Head out', bx, 780, bw, 100, () => this.go('direction'), 'screen', 30, { size: 32, color: '90;110;50' });\n  }\n  direction() {\n    if (!this.options) this.options = SV.Travel.options();\n    this.header('Which way?', 'One of them leads towards help. From the lake shore you cannot tell which.');\n    const W = this.W();\n    const bw = Math.min(600, W - 60);\n    const bx = (W - bw) / 2;\n    let y = 200;\n    this.options.forEach((o, i) => {\n      this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,\n        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + o.hours + ' h walk', align: 'left' });\n      y += 170;\n    });\n  }\n  leave(opt) {\n    const msgs = SV.Travel.go(opt);\n    SV.pendingMessages = msgs;\n    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');\n  }\n  continueRun(save) {\n    SV.run = save;\n    SV.pendingMessages = ['Welcome back. Day ' + save.day + ', ' + SV.util.fmtHour(save.hour) + '.'];\n    this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Area');\n  }\n  update() {\n    const g = this.scene.getGame();\n    SV.Viewport.fit(g);\n    if (this.W() !== this.lastW) {\n      this.lastW = this.W();\n      this.drawBackdrop();\n      this.draw();\n    }\n    const dt = this.scene.getElapsedTime() / 1000;\n    const ev = SV.Input.poll(this.scene);\n    for (const p of ev.ended) this.ui.tap(p.sx, p.sy, p.x, p.y);\n    this.ui.updateToasts(dt);\n  }\n};\n",
      "parameterObjects": "",
      "useStrict": true,
      "eventsSheetExpanded": false
@@ -14739,7 +15711,7 @@
     },
     {
      "type": "BuiltinCommonInstructions::JsCode",
-     "inlineCode": "// ===== Survive: the world view =====\nconst SV = (gdjs.Survive = gdjs.Survive || {});\n// Pictures: the CC0 Ninja Adventure pack (Pixel-Boy & AAA), cut by tools/art/slice_pack.py into the \"Art\"\n// sprite object (one animation per picture) and the tiled \"Ground\" and \"Forest\" objects. The rabbit is\n// ScratchIO's (CC0); the deer is the pack's wild boar until a real one arrives. The creek, tracks, aiming cone, night\n// and weather are still drawn by code (in the pack's colours).\n// Z order: ground 1, creek 2, camp ground 3, tracks 5, flat things 10-30, aim 50, then everything that\n// stands up is sorted by where its feet are (100 + y), shots 5000.\nSV.View = class {\n  constructor(scene, area) {\n    this.scene = scene;\n    this.area = area;\n    this.objs = {}; // area object id -> sprite\n    this.rabbits = {}; // rabbit id -> sprite\n    this.deer = {}; // deer id -> sprite\n    this.trapShapes = [];\n    this.campParts = [];\n    this.campSig = '';\n    this.flicker = 0;\n  }\n  static yz(y) {\n    return 100 + Math.round(y);\n  }\n  build() {\n    const a = this.area;\n    const S = a.size;\n    const M = 600;\n    // Ground inside the area, thick forest all round it, in the map's look (grass, snow, swamp, sand).\n    const theme = SV.Run.theme();\n    const map = SV.Run.map();\n    const ground = this.scene.createObject('Ground_' + theme);\n    ground.setPosition(0, 0);\n    ground.setWidth(S);\n    ground.setHeight(S);\n    ground.setZOrder(1);\n    for (const [x, y, w, h] of [[-M, -M, S + 2 * M, M], [-M, S, S + 2 * M, M], [-M, 0, M, S], [S, 0, M, S]]) {\n      const f = this.scene.createObject('Forest_' + theme);\n      f.setPosition(x, y);\n      f.setWidth(w);\n      f.setHeight(h);\n      f.setZOrder(6); // over the creek where it runs out of the area\n    }\n    // A row of trees just outside the edge so the forest has a soft border (always behind you).\n    const edge = Object.keys(map.TreeKinds || { tree_pine: 1 })[0];\n    const step = edge === 'tree_palm' ? 120 : 64;\n    for (let t = 20; t < S; t += step) {\n      for (const [x, y] of [[t, -6], [t + step / 2, S + 84], [-46, t + 50], [S + 46, t + 18]]) {\n        SV.sprite(this.scene, '', edge, x, y, 7);\n      }\n    }\n    // The creek: a bank, a foam line and the water, in the pack's water colours.\n    SV.paint(this.scene, '', 0, 0, 2, (o) => {\n      const p = a.creek.pts;\n      const band = (w, c, al) => {\n        SV.fill(o, c, al);\n        for (let i = 0; i < p.length - 1; i++) {\n          const [ax, ay] = p[i];\n          const [bx, by] = p[i + 1];\n          const len = Math.hypot(bx - ax, by - ay);\n          const nx = (-(by - ay) / len) * (w / 2);\n          const ny = ((bx - ax) / len) * (w / 2);\n          o.beginFillPath();\n          o.drawPathMoveTo(ax + nx, ay + ny);\n          o.drawPathLineTo(bx + nx, by + ny);\n          o.drawPathLineTo(bx - nx, by - ny);\n          o.drawPathLineTo(ax - nx, ay - ny);\n          o.closePath();\n          o.endFillPath();\n          o.drawCircle(bx, by, w / 2);\n        }\n        o.drawCircle(p[0][0], p[0][1], w / 2);\n      };\n      const c = map.CreekColors || {};\n      band(a.creek.w + 24, c.Bank || '150;83;64', 1);\n      band(a.creek.w + 10, c.Foam || '255;255;255', 1);\n      band(a.creek.w, c.Water || '113;221;238', 1);\n      band(a.creek.w * 0.4, c.Deep || '121;184;206', 0.55);\n    });\n    // The camp clearing.\n    const half = (SV.B().CampSize || 280) / 2;\n    const cg = SV.sprite(this.scene, '', 'camp_ground', a.cx, a.cy, 3);\n    cg.setScale((half * 2) / 288);\n    this.campLabel = this.scene.createObject('UiText');\n    this.campLabel.setLayer('');\n    this.campLabel.setText('CAMP');\n    this.campLabel.setCharacterSize(22);\n    this.campLabel.setColor('255;240;200');\n    this.campLabel.setZOrder(4);\n    this.campLabel.setPosition(a.cx - this.campLabel.getWidth() / 2, a.cy + half - 40);\n    this.tracks = SV.paint(this.scene, '', 0, 0, 5);\n    this.aim = SV.paint(this.scene, '', 0, 0, 50);\n    this.player = SV.sprite(this.scene, '', 'hunter_idle_down', 0, 0, 100);\n    this.weapon = SV.sprite(this.scene, '', 'spear', 0, 0, 100);\n    this.weapon.hide();\n    this.shot = SV.sprite(this.scene, '', 'arrow', 0, 0, 5000);\n    this.shot.hide();\n    this.lastP = null;\n    for (const ob of a.objs) this.addObj(ob);\n    for (const r of a.rabbits) this.addRabbit(r);\n    this.rebuildDeer();\n    this.drawCamp();\n    this.drawTraps();\n    // Night: a dark layer with a lit circle around the camp fire.\n    this.night = SV.paint(this.scene, 'Night', 0, 0, 1);\n    // Weather over everything in the world: cloud shade, rain streaks, fog, lightning.\n    this.sky = SV.paint(this.scene, 'Night', 0, 0, 2);\n    this.drops = [];\n    this.flash = 0;\n  }\n  // ---------- area objects ----------\n  addObj(ob) {\n    if (this.objs[ob.id]) this.objs[ob.id].deleteFromScene();\n    const o = SV.sprite(this.scene, '', null, ob.x, ob.y, 20);\n    this.objs[ob.id] = o;\n    this.drawObj(ob, o);\n    return o;\n  }\n  removeObj(ob) {\n    const o = this.objs[ob.id];\n    if (o) o.deleteFromScene();\n    delete this.objs[ob.id];\n  }\n  // Which picture an item uses when it lies on the ground (and in lists later).\n  static icon(id) {\n    const map = {\n      stick: 'icon_stick', stone: 'icon_stone', dry_grass: 'icon_dry_grass', log: 'icon_log', cordage: 'icon_cordage',\n      berries: 'icon_berries', mushroom: 'mushroom', red_mushroom: 'mushroom_red', roasted_mushroom: 'mushroom',\n      raw_rabbit: 'icon_raw_meat', raw_venison: 'icon_raw_meat', cooked_rabbit: 'icon_cooked_meat',\n      cooked_venison: 'icon_cooked_meat', smoked_rabbit: 'icon_dried_meat', venison_jerky: 'icon_dried_meat',\n      charred_meat: 'icon_charred', deer_hide: 'icon_hide', hide_pack: 'icon_pack', bow_stave: 'icon_stave',\n      bow: 'bow', arrow: 'arrow', energy_bar: 'icon_energy_bar', bottle_empty: 'icon_bottle', bottle_raw: 'icon_bottle',\n      bottle_safe: 'icon_bottle', matches: 'icon_matches', spear: 'spear', snare: 'snare', stone_knife: 'icon_knife',\n      stone_axe: 'icon_axe', hunting_knife: 'icon_hunting_knife', hatchet: 'icon_hatchet', plant_guide: 'icon_book',\n      pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',\n      flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',\n      smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',\n      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', deer_snare: 'snare', stakes: 'icon_stave',\n    };\n    return map[id] || 'icon_pouch';\n  }\n  drawObj(ob, o) {\n    o = o || this.objs[ob.id];\n    if (!o) return;\n    const s = ob.size || 1;\n    let anim = null;\n    let z = 20;\n    let sc = 1;\n    o.setAngle(0);\n    switch (ob.t) {\n      case 'tree':\n        anim = ob.kind || (ob.id % 3 === 0 ? 'tree_round' : 'tree_pine');\n        sc = anim === 'tree_palm' ? s * 0.8 : s; // a palm picture is a clump of three\n        z = SV.View.yz(ob.y);\n        break;\n      case 'hill':\n        anim = 'hill';\n        sc = ((ob.r || 105) * 2) / 180;\n        z = SV.View.yz(ob.y + 40);\n        break;\n      case 'stump':\n        anim = 'stump';\n        z = SV.View.yz(ob.y + 10);\n        break;\n      case 'bush':\n        anim = 'bush_' + Math.max(0, Math.min(6, ob.berries | 0));\n        z = SV.View.yz(ob.y + 12);\n        break;\n      case 'rock':\n        anim = 'rock';\n        sc = s * 1.1;\n        z = SV.View.yz(ob.y + 14);\n        break;\n      case 'stick':\n        anim = 'icon_stick';\n        o.setAngle(((ob.a || 0) * 180) / Math.PI);\n        break;\n      case 'stone':\n        anim = 'icon_stone';\n        sc = 0.7;\n        break;\n      case 'grass':\n        anim = 'icon_dry_grass';\n        sc = 0.8;\n        break;\n      case 'mushroom':\n        anim = ob.red ? 'mushroom_red' : 'mushroom';\n        break;\n      case 'herb':\n        anim = 'herb';\n        z = SV.View.yz(ob.y + 6);\n        break;\n      case 'spring':\n        anim = 'spring';\n        z = 9;\n        break;\n      case 'burrow':\n        anim = 'burrow';\n        sc = 0.8;\n        z = 10;\n        break;\n      case 'item':\n        anim = SV.View.icon(ob.item);\n        break;\n      case 'carcass':\n        anim = 'carcass';\n        sc = 1.2;\n        z = 15;\n        break;\n      default:\n        break;\n    }\n    if (!anim) {\n      o.hide();\n      return;\n    }\n    o.setAnimationName(anim);\n    o.setScale(sc);\n    o.setZOrder(z);\n  }\n  // ---------- rabbits (ScratchIO's rabbit) ----------\n  addRabbit(r) {\n    const o = SV.sprite(this.scene, '', 'rabbit_idle', r.x, r.y, SV.View.yz(r.y));\n    o.lx = r.x;\n    o.ly = r.y;\n    this.rabbits[r.id] = o;\n    if (r.state === 'hidden') o.hide();\n  }\n  showRabbit(r, on) {\n    const o = this.rabbits[r.id];\n    if (!o) return;\n    if (on) o.hide(false);\n    else o.hide();\n  }\n  removeRabbit(r) {\n    const o = this.rabbits[r.id];\n    if (o) o.deleteFromScene();\n    delete this.rabbits[r.id];\n  }\n  // Side-on animals: run or stand, and face the way they are heading (the pictures face right).\n  static moveAnimal(o, x, y, angle, run, idle) {\n    const moved = Math.hypot(x - o.lx, y - o.ly) > 0.3;\n    const want = moved ? run : idle;\n    if (o.getAnimationName() !== want) o.setAnimationName(want);\n    if (Math.abs(Math.cos(angle)) > 0.2) o.flipX(Math.cos(angle) < 0);\n    o.setPosition(x, y);\n    o.setZOrder(SV.View.yz(y + 18));\n    o.lx = x;\n    o.ly = y;\n  }\n  updateRabbits() {\n    for (const r of this.area.rabbits) {\n      const o = this.rabbits[r.id];\n      if (!o) continue;\n      // Hops along while grazing, sprints when it flees.\n      SV.View.moveAnimal(o, r.x, r.y, r.angle, r.state === 'flee' ? 'rabbit_run' : 'rabbit_hop', 'rabbit_idle');\n    }\n  }\n  // ---------- deer (the pack's wild boar for now) ----------\n  rebuildDeer() {\n    for (const o of Object.values(this.deer)) o.deleteFromScene();\n    this.deer = {};\n    for (const d of this.area.deer || []) this.addDeer(d);\n  }\n  addDeer(d) {\n    const o = SV.sprite(this.scene, '', 'deer_idle', d.x, d.y, SV.View.yz(d.y));\n    o.lx = d.x;\n    o.ly = d.y;\n    o.setScale(1.15);\n    this.deer[d.id] = o;\n  }\n  removeDeer(d) {\n    const o = this.deer[d.id];\n    if (o) o.deleteFromScene();\n    delete this.deer[d.id];\n  }\n  updateDeer() {\n    for (const d of this.area.deer || []) {\n      const o = this.deer[d.id];\n      if (!o) continue;\n      const hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);\n      if (d.state === 'bedded') {\n        if (o.getAnimationName() !== 'deer_bedded') o.setAnimationName('deer_bedded');\n        o.setPosition(d.x, d.y);\n        o.setZOrder(SV.View.yz(d.y + 18));\n      } else SV.View.moveAnimal(o, d.x, d.y, d.angle, 'deer_run', 'deer_idle');\n      o.setColor(hurt ? '255;170;170' : '255;255;255');\n    }\n  }\n  // ---------- a spear or arrow in flight ----------\n  drawShot(s) {\n    const v = this.shot;\n    if (!s) {\n      v.hide();\n      return;\n    }\n    if (v.getAnimationName() !== s.kind) v.setAnimationName(s.kind === 'arrow' ? 'arrow' : 'spear');\n    v.hide(false);\n    v.setPosition(s.x, s.y);\n    v.setAngle((s.angle * 180) / Math.PI);\n  }\n  // ---------- tracks: shown only near the player (further for a Hunter and with Tracking) ----------\n  seeRange() {\n    const B = SV.B();\n    return ((B.TrackSeeRange || 170) + SV.Run.level('tracking') * (B.TrackRangePerLevel || 6)) * SV.Run.perk('TrackRange', 1);\n  }\n  drawTracks(px, py) {\n    const o = this.tracks;\n    o.clear();\n    const now = SV.now();\n    const life = SV.B().TrackLifeHours || 10;\n    const range = this.seeRange();\n    for (const k of this.area.tracks) {\n      const d = SV.util.dist(k.x, k.y, px, py);\n      if (d > range) continue;\n      const fresh = 1 - (now - k.t) / life;\n      if (fresh <= 0) continue;\n      const fade = Math.min(1, (range - d) / 60);\n      SV.fill(o, '58;42;26', 0.6 * fresh * fade);\n      const c = Math.cos(k.a);\n      const s = Math.sin(k.a);\n      if (k.k === 'd') {\n        // A deer's split hoof: two slim halves.\n        o.drawEllipse(k.x + c * 4 - s * 3, k.y + s * 4 + c * 3, 7, 4);\n        o.drawEllipse(k.x + c * 4 + s * 3, k.y + s * 4 - c * 3, 7, 4);\n        o.drawEllipse(k.x - c * 16 - s * 3, k.y - s * 16 + c * 3, 7, 4);\n        o.drawEllipse(k.x - c * 16 + s * 3, k.y - s * 16 - c * 3, 7, 4);\n        continue;\n      }\n      // Two long hind prints ahead, two small fore prints behind.\n      o.drawCircle(k.x + c * 6 - s * 5, k.y + s * 6 + c * 5, 4);\n      o.drawCircle(k.x + c * 6 + s * 5, k.y + s * 6 - c * 5, 4);\n      o.drawCircle(k.x - c * 6, k.y - s * 6, 2.6);\n      o.drawCircle(k.x - c * 11, k.y - s * 11, 2.6);\n    }\n    // Blood from a wounded deer shows from further away.\n    for (const b of this.area.blood || []) {\n      const d = SV.util.dist(b.x, b.y, px, py);\n      if (d > range * 1.6) continue;\n      const fresh = 1 - (now - b.t) / life;\n      if (fresh <= 0) continue;\n      SV.fill(o, '170;20;24', 0.85 * fresh * Math.min(1, (range * 1.6 - d) / 60));\n      o.drawCircle(b.x, b.y, 5);\n      o.drawCircle(b.x + 6, b.y + 3, 3);\n    }\n  }\n  // ---------- traps ----------\n  drawTraps() {\n    for (const s of this.trapShapes) s.deleteFromScene();\n    this.trapShapes = [];\n    this.strugglers = [];\n    for (const t of this.area.traps) {\n      if (t.kind === 'pit') {\n        // Hidden under branches while set; open (broken stakes) once sprung.\n        this.trapShapes.push(SV.sprite(this.scene, '', t.state === 'set' ? 'pit_covered' : 'pit_open', t.x, t.y, 12));\n        continue;\n      }\n      const o = SV.sprite(this.scene, '', 'snare', t.x, t.y, 22);\n      if (t.kind === 'deer') o.setScale(1.8);\n      if (t.state === 'sprung') o.setOpacity(130);\n      this.trapShapes.push(o);\n      if (t.state === 'caught' && t.kind === 'deer') {\n        // The snared deer pulls against the loop.\n        const d = SV.sprite(this.scene, '', 'deer_idle', t.x + 30, t.y, SV.View.yz(t.y + 18));\n        d.flipX(true);\n        this.trapShapes.push(d);\n        this.strugglers.push(d);\n      } else if (t.state === 'caught') this.trapShapes.push(SV.sprite(this.scene, '', 'rabbit_idle', t.x + 4, t.y - 4, 23));\n    }\n  }\n  // ---------- camp: fire, food on the stones, rack and shelter (rebuilt only when something changes) ----------\n  drawCamp() {\n    const a = this.area;\n    const info = (sl) => (SV.game && SV.game.cookInfo ? SV.game.cookInfo(sl).state : 'raw');\n    const cook = (a.fire.cook || []).map((sl) => sl.id + ':' + info(sl));\n    const smoke = SV.B().SmokeHours || 4;\n    const rack = a.rack ? a.rack.items.map((sl) => sl.id + ':' + (sl.t >= smoke)) : null;\n    const sig = JSON.stringify([a.fire.built, a.fire.lit, a.fire.fuel > 0, cook, rack, a.shelter]);\n    if (sig === this.campSig) return;\n    this.campSig = sig;\n    for (const o of this.campParts) o.deleteFromScene();\n    this.campParts = [];\n    const put = (anim, x, y, z, sc) => {\n      const o = SV.sprite(this.scene, '', anim, x, y, z);\n      if (sc) o.setScale(sc);\n      this.campParts.push(o);\n      return o;\n    };\n    if (a.fire.built) {\n      put(a.fire.lit || a.fire.fuel > 0 ? 'fire_pit' : 'fire_ash', a.cx, a.cy, 25, 0.75);\n      if (a.fire.lit) put('flame', a.cx + 1, a.cy - 8, SV.View.yz(a.cy + 6), 1.2);\n      // Food on the stones round the fire.\n      (a.fire.cook || []).forEach((sl, i) => {\n        const an = -Math.PI / 2 + (i - (a.fire.cook.length - 1) / 2) * 0.75;\n        const st = info(sl);\n        const it = SV.item(sl.id);\n        const id = st === 'burnt' ? 'charred_meat' : st === 'done' ? it.Cooks || it.Boils || sl.id : sl.id;\n        put(SV.View.icon(id), a.cx + Math.cos(an) * 44, a.cy + Math.sin(an) * 44, 27, 0.8);\n      });\n    }\n    if (a.rack) {\n      const rx = a.cx + 92;\n      const ry = a.cy - 6;\n      put('rack', rx, ry, SV.View.yz(ry + 10), 0.8);\n      a.rack.items.forEach((sl, i) => {\n        const done = sl.t >= smoke;\n        put(SV.View.icon(done ? SV.item(sl.id).Smokes : sl.id), rx - 24 + i * 16, ry - 6, SV.View.yz(ry + 11), 0.6);\n      });\n    }\n    if (a.shelter) put('tent', a.cx - 70, a.cy - 70, SV.View.yz(a.cy - 40), 0.8);\n  }\n  // ---------- player (the pack's hunter) ----------\n  // weapon: null, 'spear' or 'bow'; draw: 0..1 how far the bow string is pulled\n  placePlayer(p, weapon, draw) {\n    const o = this.player;\n    const c = Math.cos(p.facing);\n    const s = Math.sin(p.facing);\n    const dir = Math.abs(c) > Math.abs(s) ? (c > 0 ? 'right' : 'left') : s > 0 ? 'down' : 'up';\n    const moved = this.lastP && Math.hypot(p.x - this.lastP.x, p.y - this.lastP.y) > 0.4;\n    this.lastP = { x: p.x, y: p.y };\n    const anim = draw > 0 ? 'hunter_attack_' + dir : (moved ? 'hunter_walk_' : 'hunter_idle_') + dir;\n    if (o.getAnimationName() !== anim) o.setAnimationName(anim);\n    o.setPosition(p.x, p.y);\n    const z = SV.View.yz(p.y + 22);\n    o.setZOrder(z);\n    const w = this.weapon;\n    if (!weapon) {\n      w.hide();\n      return;\n    }\n    w.hide(false);\n    if (w.getAnimationName() !== weapon) w.setAnimationName(weapon);\n    // Held in front, pointing where you face; the bow pulls back a little with the draw.\n    const reach = weapon === 'bow' ? 22 - (draw || 0) * 6 : 14;\n    w.setPosition(p.x + c * reach, p.y + s * reach + 6);\n    w.setAngle((p.facing * 180) / Math.PI);\n    w.setZOrder(dir === 'up' ? z - 1 : z + 1);\n  }\n  // Aiming cone from the player: narrow = accurate.\n  drawAim(p, angle, cone, range) {\n    const o = this.aim;\n    o.clear();\n    if (angle === null) return;\n    SV.fill(o, '255;240;200', 0.18);\n    const a0 = angle - cone;\n    const a1 = angle + cone;\n    o.beginFillPath();\n    o.drawPathMoveTo(p.x, p.y);\n    const steps = 8;\n    for (let i = 0; i <= steps; i++) {\n      const an = a0 + ((a1 - a0) * i) / steps;\n      o.drawPathLineTo(p.x + Math.cos(an) * range, p.y + Math.sin(an) * range);\n    }\n    o.closePath();\n    o.endFillPath();\n    SV.fill(o, '255;250;230', 0.6);\n    o.drawCircle(p.x + Math.cos(angle) * range, p.y + Math.sin(angle) * range, 6);\n  }\n  // ---------- trees go see-through when you walk behind them ----------\n  fadeTrees(px, py) {\n    for (const ob of this.area.objs) {\n      if (ob.t !== 'tree') continue;\n      const o = this.objs[ob.id];\n      if (!o) continue;\n      const s = ob.size || 1;\n      const near = Math.abs(px - ob.x) < 46 * s && py < ob.y + 4 && py > ob.y - 90 * s;\n      o.setOpacity(near ? 120 : 255);\n    }\n  }\n  // ---------- night: darkness with a lit circle around a burning fire ----------\n  drawNight(camX, camY, W, H) {\n    const o = this.night;\n    o.clear();\n    const dark = SV.Run.darkness();\n    if (dark <= 0.01) return;\n    const a = this.area;\n    const alpha = 0.72 * dark;\n    const big = Math.hypot(W, H) * 2;\n    if (a.fire.lit) {\n      const fx = a.cx - camX + W / 2;\n      const fy = a.cy - camY + H / 2;\n      const R = (SV.B().FireRadius || 230) * (0.97 + 0.03 * Math.sin(this.flicker * 7));\n      const rings = 6;\n      for (let i = 0; i < rings; i++) {\n        const r0 = R * (0.45 + (0.55 * i) / rings);\n        const r1 = R * (0.45 + (0.55 * (i + 1)) / rings);\n        SV.fill(o, '8;10;30', alpha * ((i + 1) / (rings + 1)));\n        o.drawTorus(fx, fy, r0, r1, 0, 360);\n      }\n      SV.fill(o, '8;10;30', alpha);\n      o.drawTorus(fx, fy, R, big, 0, 360);\n      SV.fill(o, '255;160;60', 0.08 * dark);\n      o.drawCircle(fx, fy, R * 0.6);\n    } else {\n      SV.fill(o, '8;10;30', alpha);\n      o.drawRectangle(0, 0, W, H);\n    }\n  }\n  // ---------- weather (screen space on the Night layer) ----------\n  drawSky(dt, camX, camY, W, H, p) {\n    const o = this.sky;\n    o.clear();\n    const kind = SV.Weather.kind();\n    const rain = SV.Weather.rain();\n    const shade = { cloudy: 0.1, rain: 0.2, storm: 0.3, fog: 0.05 }[kind] || 0;\n    if (shade) {\n      SV.fill(o, '40;50;62', shade);\n      o.drawRectangle(0, 0, W, H);\n    }\n    if (SV.Weather.fog()) {\n      // Thick around the edges, thinner close to you.\n      const px = p.x - camX + W / 2;\n      const py = p.y - camY + H / 2;\n      const R = 300;\n      const rings = 5;\n      for (let i = 0; i < rings; i++) {\n        SV.fill(o, '196;202;208', 0.62 * ((i + 1) / (rings + 1)));\n        o.drawTorus(px, py, R * (0.4 + (0.6 * i) / rings), R * (0.4 + (0.6 * (i + 1)) / rings), 0, 360);\n      }\n      SV.fill(o, '196;202;208', 0.62);\n      o.drawTorus(px, py, R, Math.hypot(W, H) * 2, 0, 360);\n    }\n    const snow = SV.Weather.snowing();\n    const want = rain >= 2 ? 160 : rain ? 80 : 0;\n    if (snow !== this.wasSnow) this.drops = [];\n    this.wasSnow = snow;\n    while (this.drops.length < want) {\n      this.drops.push(snow ? { x: Math.random() * W, y: Math.random() * H, v: 90 + Math.random() * 120, r: 2 + Math.random() * 3, ph: Math.random() * 6 } :\n        { x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });\n    }\n    if (this.drops.length > want) this.drops.length = want;\n    if (want && snow) {\n      // Snowflakes drift down (sideways in a blizzard).\n      const wind = rain >= 2 ? 1.6 : 0.3;\n      SV.fill(o, '250;252;255', 0.9);\n      for (const d of this.drops) {\n        d.ph += dt * 2;\n        d.y += d.v * dt;\n        d.x += (d.v * wind + Math.sin(d.ph) * 30) * dt;\n        if (d.y > H || d.x > W + 20) {\n          d.y = -10 - Math.random() * 40;\n          d.x = Math.random() * (W + 300) - 300;\n        }\n        o.drawCircle(d.x, d.y, d.r);\n      }\n    } else if (want) {\n      const wind = rain >= 2 ? 0.35 : 0.12;\n      o.setOutlineColor('200;214;234');\n      o.setOutlineOpacity(rain >= 2 ? 150 : 120);\n      o.setOutlineSize(2);\n      for (const d of this.drops) {\n        d.y += d.v * dt;\n        d.x += d.v * wind * dt;\n        if (d.y > H || d.x > W + 40) {\n          d.y = -d.l - Math.random() * 60;\n          d.x = Math.random() * (W + 200) - 200;\n        }\n        o.drawLineV2(d.x, d.y, d.x + wind * d.l, d.y + d.l, 2);\n      }\n      o.setOutlineSize(0);\n      SV.fill(o, '220;232;244', 0.35);\n      for (let i = 0; i < (rain >= 2 ? 10 : 5); i++) o.drawCircle(Math.random() * W, 160 + Math.random() * (H - 160), 3);\n    }\n    // Lightning in a storm.\n    if (rain >= 2 && Math.random() < dt * 0.07) this.flash = 1;\n    if (this.flash > 0) {\n      SV.fill(o, '235;240;255', 0.5 * this.flash);\n      o.drawRectangle(0, 0, W, H);\n      this.flash = Math.max(0, this.flash - dt * 4);\n    }\n  }\n  tick(dt) {\n    this.flicker += dt;\n    for (const [i, d] of (this.strugglers || []).entries()) d.setAngle(Math.sin(this.flicker * 9 + i) * 12 * (Math.sin(this.flicker * 1.7 + i) > 0 ? 1 : 0.2));\n    this.drawCamp();\n  }\n};\n",
+     "inlineCode": "// ===== Survive: the world view =====\nconst SV = (gdjs.Survive = gdjs.Survive || {});\n// Pictures: the CC0 Ninja Adventure pack (Pixel-Boy & AAA), cut by tools/art/slice_pack.py into the \"Art\"\n// sprite object (one animation per picture) and the tiled \"Ground\" and \"Forest\" objects. The rabbit is\n// ScratchIO's (CC0), and so is the deer. The creek, tracks, aiming cone, night\n// and weather are still drawn by code (in the pack's colours).\n// Z order: ground 1, creek 2, camp ground 3, tracks 5, flat things 10-30, aim 50, then everything that\n// stands up is sorted by where its feet are (100 + y), shots 5000.\nSV.View = class {\n  constructor(scene, area) {\n    this.scene = scene;\n    this.area = area;\n    this.objs = {}; // area object id -> sprite\n    this.rabbits = {}; // rabbit id -> sprite\n    this.deer = {}; // deer id -> sprite\n    this.trapShapes = [];\n    this.campParts = [];\n    this.campSig = '';\n    this.flicker = 0;\n  }\n  static yz(y) {\n    return 100 + Math.round(y);\n  }\n  build() {\n    const a = this.area;\n    const S = a.size;\n    const M = 600;\n    // Ground inside the area, thick forest all round it, in the map's look (grass, snow, swamp, sand).\n    const theme = SV.Run.theme();\n    const map = SV.Run.map();\n    const ground = this.scene.createObject('Ground_' + theme);\n    ground.setPosition(0, 0);\n    ground.setWidth(S);\n    ground.setHeight(S);\n    ground.setZOrder(1);\n    for (const [x, y, w, h] of [[-M, -M, S + 2 * M, M], [-M, S, S + 2 * M, M], [-M, 0, M, S], [S, 0, M, S]]) {\n      const f = this.scene.createObject('Forest_' + theme);\n      f.setPosition(x, y);\n      f.setWidth(w);\n      f.setHeight(h);\n      f.setZOrder(6); // over the creek where it runs out of the area\n    }\n    // A row of trees just outside the edge so the forest has a soft border (always behind you).\n    const edge = Object.keys(map.TreeKinds || { tree_pine: 1 })[0];\n    const step = edge === 'tree_palm' ? 120 : 64;\n    for (let t = 20; t < S; t += step) {\n      for (const [x, y] of [[t, -6], [t + step / 2, S + 84], [-46, t + 50], [S + 46, t + 18]]) {\n        SV.sprite(this.scene, '', edge, x, y, 7);\n      }\n    }\n    // The creek: a bank, a foam line and the water, in the pack's water colours.\n    SV.paint(this.scene, '', 0, 0, 2, (o) => {\n      const p = a.creek.pts;\n      const band = (w, c, al) => {\n        SV.fill(o, c, al);\n        for (let i = 0; i < p.length - 1; i++) {\n          const [ax, ay] = p[i];\n          const [bx, by] = p[i + 1];\n          const len = Math.hypot(bx - ax, by - ay);\n          const nx = (-(by - ay) / len) * (w / 2);\n          const ny = ((bx - ax) / len) * (w / 2);\n          o.beginFillPath();\n          o.drawPathMoveTo(ax + nx, ay + ny);\n          o.drawPathLineTo(bx + nx, by + ny);\n          o.drawPathLineTo(bx - nx, by - ny);\n          o.drawPathLineTo(ax - nx, ay - ny);\n          o.closePath();\n          o.endFillPath();\n          o.drawCircle(bx, by, w / 2);\n        }\n        o.drawCircle(p[0][0], p[0][1], w / 2);\n      };\n      const c = map.CreekColors || {};\n      band(a.creek.w + 24, c.Bank || '150;83;64', 1);\n      band(a.creek.w + 10, c.Foam || '255;255;255', 1);\n      band(a.creek.w, c.Water || '113;221;238', 1);\n      band(a.creek.w * 0.4, c.Deep || '121;184;206', 0.55);\n    });\n    // The camp clearing.\n    const half = (SV.B().CampSize || 280) / 2;\n    const cg = SV.sprite(this.scene, '', 'camp_ground', a.cx, a.cy, 3);\n    cg.setScale((half * 2) / 288);\n    this.campLabel = this.scene.createObject('UiText');\n    this.campLabel.setLayer('');\n    this.campLabel.setText('CAMP');\n    this.campLabel.setCharacterSize(22);\n    this.campLabel.setColor('255;240;200');\n    this.campLabel.setZOrder(4);\n    this.campLabel.setPosition(a.cx - this.campLabel.getWidth() / 2, a.cy + half - 40);\n    this.tracks = SV.paint(this.scene, '', 0, 0, 5);\n    this.aim = SV.paint(this.scene, '', 0, 0, 50);\n    this.player = SV.sprite(this.scene, '', 'hunter_idle_down', 0, 0, 100);\n    this.weapon = SV.sprite(this.scene, '', 'spear', 0, 0, 100);\n    this.weapon.hide();\n    this.shot = SV.sprite(this.scene, '', 'arrow', 0, 0, 5000);\n    this.shot.hide();\n    this.lastP = null;\n    for (const ob of a.objs) this.addObj(ob);\n    for (const r of a.rabbits) this.addRabbit(r);\n    this.rebuildDeer();\n    this.drawCamp();\n    this.drawTraps();\n    // Night: a dark layer with a lit circle around the camp fire.\n    this.night = SV.paint(this.scene, 'Night', 0, 0, 1);\n    // Weather over everything in the world: cloud shade, rain streaks, fog, lightning.\n    this.sky = SV.paint(this.scene, 'Night', 0, 0, 2);\n    this.drops = [];\n    this.flash = 0;\n  }\n  // ---------- area objects ----------\n  addObj(ob) {\n    if (this.objs[ob.id]) this.objs[ob.id].deleteFromScene();\n    const o = SV.sprite(this.scene, '', null, ob.x, ob.y, 20);\n    this.objs[ob.id] = o;\n    this.drawObj(ob, o);\n    return o;\n  }\n  removeObj(ob) {\n    const o = this.objs[ob.id];\n    if (o) o.deleteFromScene();\n    delete this.objs[ob.id];\n  }\n  // Which picture an item uses when it lies on the ground (and in lists later).\n  static icon(id) {\n    const map = {\n      stick: 'icon_stick', stone: 'icon_stone', dry_grass: 'icon_dry_grass', log: 'icon_log', cordage: 'icon_cordage',\n      berries: 'icon_berries', mushroom: 'mushroom', red_mushroom: 'mushroom_red', roasted_mushroom: 'mushroom',\n      raw_rabbit: 'icon_raw_meat', raw_venison: 'icon_raw_meat', cooked_rabbit: 'icon_cooked_meat',\n      cooked_venison: 'icon_cooked_meat', smoked_rabbit: 'icon_dried_meat', venison_jerky: 'icon_dried_meat',\n      charred_meat: 'icon_charred', deer_hide: 'icon_hide', hide_pack: 'icon_pack', bow_stave: 'icon_stave',\n      bow: 'bow', arrow: 'arrow', energy_bar: 'icon_energy_bar', bottle_empty: 'icon_bottle', bottle_raw: 'icon_bottle',\n      bottle_safe: 'icon_bottle', matches: 'icon_matches', spear: 'spear', snare: 'snare', stone_knife: 'icon_knife',\n      stone_axe: 'icon_axe', hunting_knife: 'icon_hunting_knife', hatchet: 'icon_hatchet', plant_guide: 'icon_book',\n      pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',\n      flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',\n      smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',\n      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', deer_snare: 'snare', stakes: 'icon_stave',\n    };\n    return map[id] || 'icon_pouch';\n  }\n  drawObj(ob, o) {\n    o = o || this.objs[ob.id];\n    if (!o) return;\n    const s = ob.size || 1;\n    let anim = null;\n    let z = 20;\n    let sc = 1;\n    o.setAngle(0);\n    switch (ob.t) {\n      case 'tree':\n        anim = ob.kind || (ob.id % 3 === 0 ? 'tree_round' : 'tree_pine');\n        sc = anim === 'tree_palm' ? s * 0.8 : s; // a palm picture is a clump of three\n        z = SV.View.yz(ob.y);\n        break;\n      case 'hill':\n        anim = 'hill';\n        sc = ((ob.r || 105) * 2) / 180;\n        z = SV.View.yz(ob.y + 40);\n        break;\n      case 'stump':\n        anim = 'stump';\n        z = SV.View.yz(ob.y + 10);\n        break;\n      case 'bush':\n        anim = 'bush_' + Math.max(0, Math.min(6, ob.berries | 0));\n        z = SV.View.yz(ob.y + 12);\n        break;\n      case 'rock':\n        anim = 'rock';\n        sc = s * 1.1;\n        z = SV.View.yz(ob.y + 14);\n        break;\n      case 'stick':\n        anim = 'icon_stick';\n        o.setAngle(((ob.a || 0) * 180) / Math.PI);\n        break;\n      case 'stone':\n        anim = 'icon_stone';\n        sc = 0.7;\n        break;\n      case 'grass':\n        anim = 'icon_dry_grass';\n        sc = 0.8;\n        break;\n      case 'mushroom':\n        anim = ob.red ? 'mushroom_red' : 'mushroom';\n        break;\n      case 'herb':\n        anim = 'herb';\n        z = SV.View.yz(ob.y + 6);\n        break;\n      case 'spring':\n        anim = 'spring';\n        z = 9;\n        break;\n      case 'burrow':\n        anim = 'burrow';\n        sc = 0.8;\n        z = 10;\n        break;\n      case 'item':\n        anim = SV.View.icon(ob.item);\n        break;\n      case 'carcass':\n        anim = 'carcass';\n        sc = 1;\n        z = 15;\n        break;\n      default:\n        break;\n    }\n    if (!anim) {\n      o.hide();\n      return;\n    }\n    o.setAnimationName(anim);\n    o.setScale(sc);\n    o.setZOrder(z);\n  }\n  // ---------- rabbits (ScratchIO's rabbit) ----------\n  addRabbit(r) {\n    const o = SV.sprite(this.scene, '', 'rabbit_idle', r.x, r.y, SV.View.yz(r.y));\n    o.lx = r.x;\n    o.ly = r.y;\n    this.rabbits[r.id] = o;\n    if (r.state === 'hidden') o.hide();\n  }\n  showRabbit(r, on) {\n    const o = this.rabbits[r.id];\n    if (!o) return;\n    if (on) o.hide(false);\n    else o.hide();\n  }\n  removeRabbit(r) {\n    const o = this.rabbits[r.id];\n    if (o) o.deleteFromScene();\n    delete this.rabbits[r.id];\n  }\n  // Side-on animals: run or stand, and face the way they are heading (the pictures face right).\n  static moveAnimal(o, x, y, angle, run, idle) {\n    const moved = Math.hypot(x - o.lx, y - o.ly) > 0.3;\n    const want = moved ? run : idle;\n    if (o.getAnimationName() !== want) o.setAnimationName(want);\n    if (Math.abs(Math.cos(angle)) > 0.2) o.flipX(Math.cos(angle) < 0);\n    o.setPosition(x, y);\n    o.setZOrder(SV.View.yz(y + 18));\n    o.lx = x;\n    o.ly = y;\n  }\n  updateRabbits() {\n    for (const r of this.area.rabbits) {\n      const o = this.rabbits[r.id];\n      if (!o) continue;\n      // Hops along while grazing, sprints when it flees.\n      SV.View.moveAnimal(o, r.x, r.y, r.angle, r.state === 'flee' ? 'rabbit_run' : 'rabbit_hop', 'rabbit_idle');\n    }\n  }\n  // ---------- deer (ScratchIO's, CC0) ----------\n  rebuildDeer() {\n    for (const o of Object.values(this.deer)) o.deleteFromScene();\n    this.deer = {};\n    for (const d of this.area.deer || []) this.addDeer(d);\n  }\n  addDeer(d) {\n    const o = SV.sprite(this.scene, '', 'deer_idle', d.x, d.y, SV.View.yz(d.y));\n    o.lx = d.x;\n    o.ly = d.y;\n    this.deer[d.id] = o;\n  }\n  removeDeer(d) {\n    const o = this.deer[d.id];\n    if (o) o.deleteFromScene();\n    delete this.deer[d.id];\n  }\n  updateDeer() {\n    for (const d of this.area.deer || []) {\n      const o = this.deer[d.id];\n      if (!o) continue;\n      const hurt = d.hp < ((SV.data.animals.deer || {}).Hp || 2);\n      if (d.state === 'bedded') {\n        if (o.getAnimationName() !== 'deer_bedded') o.setAnimationName('deer_bedded');\n        o.setPosition(d.x, d.y);\n        o.setZOrder(SV.View.yz(d.y + 18));\n      } else {\n        // Walks while grazing, gallops when it flees; standing it grazes (head up when alert).\n        const fleeing = d.state === 'flee' || d.state === 'wounded';\n        SV.View.moveAnimal(o, d.x, d.y, d.angle, fleeing ? 'deer_run' : 'deer_walk', d.state === 'alert' ? 'deer_alert' : 'deer_idle');\n      }\n      o.setColor(hurt ? '255;170;170' : '255;255;255');\n    }\n  }\n  // ---------- a spear or arrow in flight ----------\n  drawShot(s) {\n    const v = this.shot;\n    if (!s) {\n      v.hide();\n      return;\n    }\n    if (v.getAnimationName() !== s.kind) v.setAnimationName(s.kind === 'arrow' ? 'arrow' : 'spear');\n    v.hide(false);\n    v.setPosition(s.x, s.y);\n    v.setAngle((s.angle * 180) / Math.PI);\n  }\n  // ---------- tracks: shown only near the player (further for a Hunter and with Tracking) ----------\n  seeRange() {\n    const B = SV.B();\n    return ((B.TrackSeeRange || 170) + SV.Run.level('tracking') * (B.TrackRangePerLevel || 6)) * SV.Run.perk('TrackRange', 1);\n  }\n  drawTracks(px, py) {\n    const o = this.tracks;\n    o.clear();\n    const now = SV.now();\n    const life = SV.B().TrackLifeHours || 10;\n    const range = this.seeRange();\n    for (const k of this.area.tracks) {\n      const d = SV.util.dist(k.x, k.y, px, py);\n      if (d > range) continue;\n      const fresh = 1 - (now - k.t) / life;\n      if (fresh <= 0) continue;\n      const fade = Math.min(1, (range - d) / 60);\n      SV.fill(o, '58;42;26', 0.6 * fresh * fade);\n      const c = Math.cos(k.a);\n      const s = Math.sin(k.a);\n      if (k.k === 'd') {\n        // A deer's split hoof: two slim halves.\n        o.drawEllipse(k.x + c * 4 - s * 3, k.y + s * 4 + c * 3, 7, 4);\n        o.drawEllipse(k.x + c * 4 + s * 3, k.y + s * 4 - c * 3, 7, 4);\n        o.drawEllipse(k.x - c * 16 - s * 3, k.y - s * 16 + c * 3, 7, 4);\n        o.drawEllipse(k.x - c * 16 + s * 3, k.y - s * 16 - c * 3, 7, 4);\n        continue;\n      }\n      // Two long hind prints ahead, two small fore prints behind.\n      o.drawCircle(k.x + c * 6 - s * 5, k.y + s * 6 + c * 5, 4);\n      o.drawCircle(k.x + c * 6 + s * 5, k.y + s * 6 - c * 5, 4);\n      o.drawCircle(k.x - c * 6, k.y - s * 6, 2.6);\n      o.drawCircle(k.x - c * 11, k.y - s * 11, 2.6);\n    }\n    // Blood from a wounded deer shows from further away.\n    for (const b of this.area.blood || []) {\n      const d = SV.util.dist(b.x, b.y, px, py);\n      if (d > range * 1.6) continue;\n      const fresh = 1 - (now - b.t) / life;\n      if (fresh <= 0) continue;\n      SV.fill(o, '170;20;24', 0.85 * fresh * Math.min(1, (range * 1.6 - d) / 60));\n      o.drawCircle(b.x, b.y, 5);\n      o.drawCircle(b.x + 6, b.y + 3, 3);\n    }\n  }\n  // ---------- traps ----------\n  drawTraps() {\n    for (const s of this.trapShapes) s.deleteFromScene();\n    this.trapShapes = [];\n    this.strugglers = [];\n    for (const t of this.area.traps) {\n      if (t.kind === 'pit') {\n        // Hidden under branches while set; open (broken stakes) once sprung.\n        this.trapShapes.push(SV.sprite(this.scene, '', t.state === 'set' ? 'pit_covered' : 'pit_open', t.x, t.y, 12));\n        continue;\n      }\n      const o = SV.sprite(this.scene, '', 'snare', t.x, t.y, 22);\n      if (t.kind === 'deer') o.setScale(1.8);\n      if (t.state === 'sprung') o.setOpacity(130);\n      this.trapShapes.push(o);\n      if (t.state === 'caught' && t.kind === 'deer') {\n        // The snared deer pulls against the loop.\n        const d = SV.sprite(this.scene, '', 'deer_alert', t.x + 30, t.y - 10, SV.View.yz(t.y + 18));\n        d.flipX(true);\n        this.trapShapes.push(d);\n        this.strugglers.push(d);\n      } else if (t.state === 'caught') this.trapShapes.push(SV.sprite(this.scene, '', 'rabbit_idle', t.x + 4, t.y - 4, 23));\n    }\n  }\n  // ---------- camp: fire, food on the stones, rack and shelter (rebuilt only when something changes) ----------\n  drawCamp() {\n    const a = this.area;\n    const info = (sl) => (SV.game && SV.game.cookInfo ? SV.game.cookInfo(sl).state : 'raw');\n    const cook = (a.fire.cook || []).map((sl) => sl.id + ':' + info(sl));\n    const smoke = SV.B().SmokeHours || 4;\n    const rack = a.rack ? a.rack.items.map((sl) => sl.id + ':' + (sl.t >= smoke)) : null;\n    const sig = JSON.stringify([a.fire.built, a.fire.lit, a.fire.fuel > 0, cook, rack, a.shelter]);\n    if (sig === this.campSig) return;\n    this.campSig = sig;\n    for (const o of this.campParts) o.deleteFromScene();\n    this.campParts = [];\n    const put = (anim, x, y, z, sc) => {\n      const o = SV.sprite(this.scene, '', anim, x, y, z);\n      if (sc) o.setScale(sc);\n      this.campParts.push(o);\n      return o;\n    };\n    if (a.fire.built) {\n      put(a.fire.lit || a.fire.fuel > 0 ? 'fire_pit' : 'fire_ash', a.cx, a.cy, 25, 0.75);\n      if (a.fire.lit) put('flame', a.cx + 1, a.cy - 8, SV.View.yz(a.cy + 6), 1.2);\n      // Food on the stones round the fire.\n      (a.fire.cook || []).forEach((sl, i) => {\n        const an = -Math.PI / 2 + (i - (a.fire.cook.length - 1) / 2) * 0.75;\n        const st = info(sl);\n        const it = SV.item(sl.id);\n        const id = st === 'burnt' ? 'charred_meat' : st === 'done' ? it.Cooks || it.Boils || sl.id : sl.id;\n        put(SV.View.icon(id), a.cx + Math.cos(an) * 44, a.cy + Math.sin(an) * 44, 27, 0.8);\n      });\n    }\n    if (a.rack) {\n      const rx = a.cx + 92;\n      const ry = a.cy - 6;\n      put('rack', rx, ry, SV.View.yz(ry + 10), 0.8);\n      a.rack.items.forEach((sl, i) => {\n        const done = sl.t >= smoke;\n        put(SV.View.icon(done ? SV.item(sl.id).Smokes : sl.id), rx - 24 + i * 16, ry - 6, SV.View.yz(ry + 11), 0.6);\n      });\n    }\n    if (a.shelter) put('tent', a.cx - 70, a.cy - 70, SV.View.yz(a.cy - 40), 0.8);\n  }\n  // ---------- player (the pack's hunter) ----------\n  // weapon: null, 'spear' or 'bow'; draw: 0..1 how far the bow string is pulled\n  placePlayer(p, weapon, draw) {\n    const o = this.player;\n    const c = Math.cos(p.facing);\n    const s = Math.sin(p.facing);\n    const dir = Math.abs(c) > Math.abs(s) ? (c > 0 ? 'right' : 'left') : s > 0 ? 'down' : 'up';\n    const moved = this.lastP && Math.hypot(p.x - this.lastP.x, p.y - this.lastP.y) > 0.4;\n    this.lastP = { x: p.x, y: p.y };\n    const anim = draw > 0 ? 'hunter_attack_' + dir : (moved ? 'hunter_walk_' : 'hunter_idle_') + dir;\n    if (o.getAnimationName() !== anim) o.setAnimationName(anim);\n    o.setPosition(p.x, p.y);\n    const z = SV.View.yz(p.y + 22);\n    o.setZOrder(z);\n    const w = this.weapon;\n    if (!weapon) {\n      w.hide();\n      return;\n    }\n    w.hide(false);\n    if (w.getAnimationName() !== weapon) w.setAnimationName(weapon);\n    // Held in front, pointing where you face; the bow pulls back a little with the draw.\n    const reach = weapon === 'bow' ? 22 - (draw || 0) * 6 : 14;\n    w.setPosition(p.x + c * reach, p.y + s * reach + 6);\n    w.setAngle((p.facing * 180) / Math.PI);\n    w.setZOrder(dir === 'up' ? z - 1 : z + 1);\n  }\n  // Aiming cone from the player: narrow = accurate.\n  drawAim(p, angle, cone, range) {\n    const o = this.aim;\n    o.clear();\n    if (angle === null) return;\n    SV.fill(o, '255;240;200', 0.18);\n    const a0 = angle - cone;\n    const a1 = angle + cone;\n    o.beginFillPath();\n    o.drawPathMoveTo(p.x, p.y);\n    const steps = 8;\n    for (let i = 0; i <= steps; i++) {\n      const an = a0 + ((a1 - a0) * i) / steps;\n      o.drawPathLineTo(p.x + Math.cos(an) * range, p.y + Math.sin(an) * range);\n    }\n    o.closePath();\n    o.endFillPath();\n    SV.fill(o, '255;250;230', 0.6);\n    o.drawCircle(p.x + Math.cos(angle) * range, p.y + Math.sin(angle) * range, 6);\n  }\n  // ---------- trees go see-through when you walk behind them ----------\n  fadeTrees(px, py) {\n    for (const ob of this.area.objs) {\n      if (ob.t !== 'tree') continue;\n      const o = this.objs[ob.id];\n      if (!o) continue;\n      const s = ob.size || 1;\n      const near = Math.abs(px - ob.x) < 46 * s && py < ob.y + 4 && py > ob.y - 90 * s;\n      o.setOpacity(near ? 120 : 255);\n    }\n  }\n  // ---------- night: darkness with a lit circle around a burning fire ----------\n  drawNight(camX, camY, W, H) {\n    const o = this.night;\n    o.clear();\n    const dark = SV.Run.darkness();\n    if (dark <= 0.01) return;\n    const a = this.area;\n    const alpha = 0.72 * dark;\n    const big = Math.hypot(W, H) * 2;\n    if (a.fire.lit) {\n      const fx = a.cx - camX + W / 2;\n      const fy = a.cy - camY + H / 2;\n      const R = (SV.B().FireRadius || 230) * (0.97 + 0.03 * Math.sin(this.flicker * 7));\n      const rings = 6;\n      for (let i = 0; i < rings; i++) {\n        const r0 = R * (0.45 + (0.55 * i) / rings);\n        const r1 = R * (0.45 + (0.55 * (i + 1)) / rings);\n        SV.fill(o, '8;10;30', alpha * ((i + 1) / (rings + 1)));\n        o.drawTorus(fx, fy, r0, r1, 0, 360);\n      }\n      SV.fill(o, '8;10;30', alpha);\n      o.drawTorus(fx, fy, R, big, 0, 360);\n      SV.fill(o, '255;160;60', 0.08 * dark);\n      o.drawCircle(fx, fy, R * 0.6);\n    } else {\n      SV.fill(o, '8;10;30', alpha);\n      o.drawRectangle(0, 0, W, H);\n    }\n  }\n  // ---------- weather (screen space on the Night layer) ----------\n  drawSky(dt, camX, camY, W, H, p) {\n    const o = this.sky;\n    o.clear();\n    const kind = SV.Weather.kind();\n    const rain = SV.Weather.rain();\n    const shade = { cloudy: 0.1, rain: 0.2, storm: 0.3, fog: 0.05 }[kind] || 0;\n    if (shade) {\n      SV.fill(o, '40;50;62', shade);\n      o.drawRectangle(0, 0, W, H);\n    }\n    if (SV.Weather.fog()) {\n      // Thick around the edges, thinner close to you.\n      const px = p.x - camX + W / 2;\n      const py = p.y - camY + H / 2;\n      const R = 300;\n      const rings = 5;\n      for (let i = 0; i < rings; i++) {\n        SV.fill(o, '196;202;208', 0.62 * ((i + 1) / (rings + 1)));\n        o.drawTorus(px, py, R * (0.4 + (0.6 * i) / rings), R * (0.4 + (0.6 * (i + 1)) / rings), 0, 360);\n      }\n      SV.fill(o, '196;202;208', 0.62);\n      o.drawTorus(px, py, R, Math.hypot(W, H) * 2, 0, 360);\n    }\n    const snow = SV.Weather.snowing();\n    const want = rain >= 2 ? 160 : rain ? 80 : 0;\n    if (snow !== this.wasSnow) this.drops = [];\n    this.wasSnow = snow;\n    while (this.drops.length < want) {\n      this.drops.push(snow ? { x: Math.random() * W, y: Math.random() * H, v: 90 + Math.random() * 120, r: 2 + Math.random() * 3, ph: Math.random() * 6 } :\n        { x: Math.random() * W, y: Math.random() * H, v: 1100 + Math.random() * 500, l: 22 + Math.random() * 18 });\n    }\n    if (this.drops.length > want) this.drops.length = want;\n    if (want && snow) {\n      // Snowflakes drift down (sideways in a blizzard).\n      const wind = rain >= 2 ? 1.6 : 0.3;\n      SV.fill(o, '250;252;255', 0.9);\n      for (const d of this.drops) {\n        d.ph += dt * 2;\n        d.y += d.v * dt;\n        d.x += (d.v * wind + Math.sin(d.ph) * 30) * dt;\n        if (d.y > H || d.x > W + 20) {\n          d.y = -10 - Math.random() * 40;\n          d.x = Math.random() * (W + 300) - 300;\n        }\n        o.drawCircle(d.x, d.y, d.r);\n      }\n    } else if (want) {\n      const wind = rain >= 2 ? 0.35 : 0.12;\n      o.setOutlineColor('200;214;234');\n      o.setOutlineOpacity(rain >= 2 ? 150 : 120);\n      o.setOutlineSize(2);\n      for (const d of this.drops) {\n        d.y += d.v * dt;\n        d.x += d.v * wind * dt;\n        if (d.y > H || d.x > W + 40) {\n          d.y = -d.l - Math.random() * 60;\n          d.x = Math.random() * (W + 200) - 200;\n        }\n        o.drawLineV2(d.x, d.y, d.x + wind * d.l, d.y + d.l, 2);\n      }\n      o.setOutlineSize(0);\n      SV.fill(o, '220;232;244', 0.35);\n      for (let i = 0; i < (rain >= 2 ? 10 : 5); i++) o.drawCircle(Math.random() * W, 160 + Math.random() * (H - 160), 3);\n    }\n    // Lightning in a storm.\n    if (rain >= 2 && Math.random() < dt * 0.07) this.flash = 1;\n    if (this.flash > 0) {\n      SV.fill(o, '235;240;255', 0.5 * this.flash);\n      o.drawRectangle(0, 0, W, H);\n      this.flash = Math.max(0, this.flash - dt * 4);\n    }\n  }\n  tick(dt) {\n    this.flicker += dt;\n    for (const [i, d] of (this.strugglers || []).entries()) d.setAngle(Math.sin(this.flicker * 9 + i) * 12 * (Math.sin(this.flicker * 1.7 + i) > 0 ? 1 : 0.2));\n    this.drawCamp();\n  }\n};\n",
      "parameterObjects": "",
      "useStrict": true,
      "eventsSheetExpanded": false

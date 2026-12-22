@@ -146,54 +146,100 @@
   "frames": [
    "carcass.png"
   ],
-  "h": 51,
+  "h": 86,
   "loop": false,
   "origin": [
-   24,
-   25
+   31,
+   43
   ],
   "speed": 0,
-  "w": 48
+  "w": 62
+ },
+ "deer_alert": {
+  "frames": [
+   "deer_alert.png"
+  ],
+  "h": 62,
+  "loop": false,
+  "origin": [
+   43,
+   31
+  ],
+  "speed": 0,
+  "w": 86
  },
  "deer_bedded": {
   "frames": [
    "deer_bedded.png"
   ],
-  "h": 51,
+  "h": 62,
   "loop": false,
   "origin": [
-   24,
-   25
+   43,
+   31
   ],
   "speed": 0,
-  "w": 48
+  "w": 86
  },
  "deer_idle": {
   "frames": [
-   "deer_idle.png"
+   "deer_idle_0.png",
+   "deer_idle_1.png",
+   "deer_idle_2.png",
+   "deer_idle_3.png",
+   "deer_idle_4.png",
+   "deer_idle_5.png",
+   "deer_idle_6.png",
+   "deer_idle_7.png",
+   "deer_idle_8.png",
+   "deer_idle_9.png"
   ],
-  "h": 48,
-  "loop": false,
+  "h": 62,
+  "loop": true,
   "origin": [
-   25,
-   24
+   43,
+   31
   ],
-  "speed": 0,
-  "w": 51
+  "speed": 0.22,
+  "w": 86
  },
  "deer_run": {
   "frames": [
    "deer_run_0.png",
-   "deer_run_1.png"
+   "deer_run_1.png",
+   "deer_run_2.png",
+   "deer_run_3.png",
+   "deer_run_4.png",
+   "deer_run_5.png"
   ],
-  "h": 48,
+  "h": 62,
   "loop": true,
   "origin": [
-   25,
-   24
+   43,
+   31
   ],
-  "speed": 0.14,
-  "w": 51
+  "speed": 0.08,
+  "w": 86
+ },
+ "deer_walk": {
+  "frames": [
+   "deer_walk_0.png",
+   "deer_walk_1.png",
+   "deer_walk_2.png",
+   "deer_walk_3.png",
+   "deer_walk_4.png",
+   "deer_walk_5.png",
+   "deer_walk_6.png",
+   "deer_walk_7.png"
+  ],
+  "h": 62,
+  "loop": true,
+  "origin": [
+   43,
+   31
+  ],
+  "speed": 0.13,
+  "w": 86
  },
  "fire_ash": {
   "frames": [

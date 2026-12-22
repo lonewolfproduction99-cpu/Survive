@@ -19,7 +19,8 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   time), pre-scaled with nearest-neighbour (world x3, item icons x2); build_project turns the manifest into
   `Art`'s animations. Re-run the slicer, then build, after changing it. Record sources in
   `art/asset_sources.json` and `CREDITS.md`. Rabbit: ScratchIO's (`art/third_party/scratchio_wild_animals`,
-  mirrored to face right, x1.5; idle, hop while grazing, run when fleeing). Stand-in: wild boar = deer. All
+  mirrored to face right, x1.5; idle, hop while grazing, run when fleeing). Deer: ScratchIO's too (x1.2; `deer_idle` grazes, `deer_walk`,
+  `deer_run`, `deer_alert` head up; `deer_bedded` and `carcass` are cut from frame 0). All
   animal pictures face right; `View.moveAnimal` flips them. Trees' origin is the trunk foot. Things that stand up sort by their feet
   (`View.yz(y) = 100 + y`); flat things use 10-30. The camp is rebuilt only when `drawCamp`'s signature changes.
   Item pictures: `SV.View.icon(itemId)`.

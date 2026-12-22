@@ -9,7 +9,7 @@ sharp when GDevelop scales the screen. Writes game/assets/art/*.png and game/ass
 
 A few pictures are put together here from the pack's pieces (no new drawing): the grass ground and forest
 textures, the camp clearing, a bush with 0-6 berries (berry pixels in the pack's red), a brown mushroom
-(the red one recoloured), a carcass (the boar on its side, darkened).
+(the red one recoloured), and the deer lying down and dead (ScratchIO frames cut and turned).
 
 Run: python3 tools/art/slice_pack.py
 """
@@ -207,12 +207,20 @@ def build():
     anim("rabbit_idle", scratchio("Rabbit/Rabbit_Idle.png", 32, 26), 1.5, 0.2)
     anim("rabbit_hop", scratchio("Rabbit/Rabbit_Hop.png", 32, 26), 1.5, 0.08)
     anim("rabbit_run", scratchio("Rabbit/Rabbit_Run.png", 32, 26), 1.5, 0.07)
-    # The deer: the pack's wild boar stands in (it faces right).
-    anim("deer_run", strip("Actor/Animal/WildBoar/SpriteSheet.png", 2, 17, 16), 3, 0.14)
-    save("deer_idle", strip("Actor/Animal/WildBoar/SpriteSheet.png", 2, 17, 16)[0])
-    lying = strip("Actor/Animal/WildBoar/SpriteSheet.png", 2, 17, 16)[0].rotate(90, expand=True)
-    save("deer_bedded", lying)
-    save("carcass", ImageEnhance.Brightness(lying.rotate(180)).enhance(0.75))
+    # The deer: ScratchIO's too (72 x 52 frames, mirrored to face right, 1.2x). Idle is a grazing cycle
+    # (head down and up); frame 0 has the head up (alert). Lying and the carcass are made from frame 0.
+    DS = 1.2
+    idle = scratchio("Deer/Deer_Idle.png", 72, 52)
+    anim("deer_idle", idle, DS, 0.22)
+    anim("deer_walk", scratchio("Deer/Deer_Walk.png", 72, 52), DS, 0.13)
+    anim("deer_run", scratchio("Deer/Deer_Run.png", 72, 52), DS, 0.08)
+    save("deer_alert", idle[0], DS)
+    # Bedded down: head, body and the tops of the legs, sunk to the ground line (legs folded under).
+    lying = Image.new("RGBA", (72, 52))
+    lying.alpha_composite(idle[0].crop((0, 0, 72, 38)), (0, 14))
+    save("deer_bedded", lying, DS)
+    # Dead: lying on its side (legs out), a little darker.
+    save("carcass", ImageEnhance.Brightness(idle[0].rotate(-90, expand=True)).enhance(0.8), DS)
 
     # ---- weapons, all pointing right ----
     save("arrow", load("Items/WeaponCharacter/Bow/Arrow.png"), 3)
