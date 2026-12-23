@@ -60,6 +60,7 @@ SV.UI = class {
     o.setZOrder(z || 20);
     o.setText(SV.Device.say(String(str)));
     o.setCharacterSize(size);
+    o.__req = size; // the size asked for (play-tests check for labels shrunk to fit)
     o.setColor(color || SV.C.text);
     o.setOutlineThickness(Math.max(2, Math.round(size / 9)));
     if (opts.w && opts.wrap) {
@@ -121,13 +122,50 @@ SV.UI = class {
       this.text(opts.sub, x + 16, y + 12 + size * 1.25 + 6, ss, dis ? SV.C.dim : SV.C.quiet, group, z + 2,
         { w: w - 32, wrap: true, align: opts.align || 'left' });
     } else if (opts.sub) {
-      this.text(label, x + 16, y + h / 2 - size - 2, size, tc, group, z + 2, { w: w - 32, align: opts.align || 'center' });
-      this.text(opts.sub, x + 16, y + h / 2 + 4, Math.round(size * 0.7), dis ? SV.C.dim : SV.C.quiet, group, z + 2,
-        { w: w - 32, align: opts.align || 'center' });
+      this.labelAndSub(label, opts.sub, x, y, w, h, size, tc, dis ? SV.C.dim : SV.C.quiet, group, z + 2, opts.align || 'center');
     } else {
       this.text(label, x + 12, y + (h - size * 1.2) / 2, size, tc, group, z + 2, { w: w - 24, align: opts.align || 'center' });
     }
     return this.hit(tag, x, y, w, h, dis ? null : onTap, group, z + 3, { disabled: dis });
+  }
+  // A label over a smaller second line, centred in the button. Either one that does not fit on one line wraps
+  // (the sub onto at most two lines at SubMin px or more, the label onto two lines) rather than shrinking; only
+  // when the wrapped pair would not fit the button's height do they shrink to one line each, as before.
+  labelAndSub(label, sub, x, y, w, h, size, color, subColor, group, z, align) {
+    const MIN = SV.B().UiSubMin || 18;
+    const tw = w - 32;
+    const ss = Math.max(MIN, Math.round(size * 0.7));
+    const one = (str, px, col) => this.text(str, x + 16, y, px, col, group, z, { w: tw, align });
+    const wrapped = (str, px, col) => this.text(str, x + 16, y, px, col, group, z, { w: tw, wrap: true, align });
+    const drop = (o) => {
+      const g = this.groups[group];
+      g.splice(g.indexOf(o), 1);
+      o.deleteFromScene();
+    };
+    // The label: one line if it fits at 85% of its size or more, else two lines at 90%.
+    let l = one(label, size, color);
+    if (l.getCharacterSize() < size * 0.85) {
+      drop(l);
+      l = wrapped(label, Math.round(size * 0.9), color);
+    }
+    let s = one(sub, ss, subColor);
+    if (s.getCharacterSize() < ss) {
+      drop(s);
+      s = wrapped(sub, ss, subColor);
+    }
+    const gap = 4;
+    const total = l.getHeight() + gap + s.getHeight();
+    if (total > h - 6 || s.getHeight() > ss * 2.8) {
+      // Too tall for the button: one line each, shrunk to fit (the old way).
+      drop(l);
+      drop(s);
+      one(label, size, color).setY(y + h / 2 - size * 1.25 - 1);
+      one(sub, Math.round(size * 0.7), subColor).setY(y + h / 2 + 3);
+      return;
+    }
+    const top = y + (h - total) / 2;
+    l.setY(top);
+    s.setY(top + l.getHeight() + gap);
   }
   hitAt(x, y) {
     let best = null;

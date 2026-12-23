@@ -62,7 +62,7 @@ SV.Cooking = {
     const box = this.openPanel('cook', 'Cooking fire', 1060);
     let y = box.y;
     const slots = this.cookSlots();
-    this.ui.text(f.lit ? 'The fire burns ' + Math.round(f.fuel * 10) / 10 + ' h more. Food cooks while you are away too.'
+    const head = this.ui.text(f.lit ? 'The fire burns ' + Math.round(f.fuel * 10) / 10 + ' h more. Food cooks while you are away too.'
       : 'The fire is out: nothing cooks until you light it.', box.x, y, 22, f.lit ? SV.C.quiet : SV.C.bad, 'panel', 110, { w: box.w - 210, wrap: true });
     // Keep the fire going from here.
     if (f.lit) {
@@ -72,7 +72,7 @@ SV.Cooking = {
       this.ui.button('cook:light', 'Light fire', box.x + box.w - 196, y - 6, 196, 70, () => this.lightFire(), 'panel', 110,
         { size: 22, color: '110;70;34', sub: SV.Run.hasFlag('FireSteel') ? 'flint and steel' : SV.Run.count('matches') ? 'with a match' : 'fire plow' });
     }
-    y += 76;
+    y += Math.max(76, head.getHeight() + 14);
     this.ui.text('On the fire (' + f.cook.length + ' / ' + slots + ')', box.x, y, 26, SV.C.accent, 'panel', 110);
     y += 44;
     this.cookRows = [];
@@ -115,7 +115,7 @@ SV.Cooking = {
     } else {
       y = this.grid(box, ids.slice(0, 4).map((id) => ({ tag: 'cook:put:' + id, label: SV.item(id).Name + ' ×' + SV.Run.count(id),
         sub: full ? 'The fire is full' : 'About ' + Math.round((SV.item(id).CookHours || 0.5) * 60) + ' min',
-        disabled: full, onTap: () => this.putOn(id) })), y, 84);
+        disabled: full, onTap: () => this.putOn(id) })), y, 96, 24);
     }
     const bw = (box.w - 12) / 2;
     this.ui.button('cook:wait', 'Wait 15 min', box.x, box.bottom - 90, bw, 84, () => this.cookWait(), 'panel', 110, { size: 26, disabled: !f.cook.length });

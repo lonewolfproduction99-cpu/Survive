@@ -33,7 +33,8 @@ module.exports = async (t) => {
   if (o['blind toward'].same < 10 || o['blind toward'].same > 55) fail('blind road walk stray rate off: ' + o['blind toward'].same);
   if (o['blind side'].further < 10 || o['blind side'].further > 45) fail('blind detour lost rate off');
   if (o['scouted side'].further >= o['blind side'].further) fail('a look from the rock should help on detours');
-  if (r.remaining < 10) fail('journey not longer');
+  // The first walk (a random way) may already have been toward the road: one area fewer.
+  if (r.remaining < r.map - 1) fail('journey not longer: ' + r.remaining + ' of ' + r.map);
   // The travel panel shows miles and hours; a real walk counts them.
   await tapLabel('camp:travel');
   await sleep(400);

@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PlayerName = {};
 gdjs.evtsExt__PlaygamaBridge__PlayerName.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PlayerName.userFunc0x15de2c8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PlayerName.userFunc0x16b9e28 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.player.name;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__PlayerName.eventsList0 = function(runtimeScene, ev
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PlayerName.userFunc0x15de2c8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PlayerName.userFunc0x16b9e28(runtimeScene, eventsFunctionContext);
 
 }
 

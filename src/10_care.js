@@ -16,11 +16,11 @@ SV.Care = {
     if (run.tutorial || SV.Platform.rewardedMode() === 'none') return null;
     const C = this.careData();
     const used = run.careDay === run.day ? run.careCount || 0 : 0;
-    if (this.area.objs.some((o) => o.t === 'crate')) return { can: false, sub: 'A crate is waiting for you out there' };
+    if (this.area.objs.some((o) => o.t === 'crate')) return { can: false, sub: 'A crate is waiting' };
     if (used >= (C.PerDay || 1)) return { can: false, sub: 'Another one tomorrow' };
     if (SV.Run.darkness() > 0.6) return { can: false, sub: 'Nobody flies at night' };
     const test = SV.Platform.rewardedMode() === 'test';
-    return { can: SV.Platform.canReward(), sub: test ? 'Supplies drop in (TEST: no ad here)' : 'Watch an ad: supplies drop in' };
+    return { can: SV.Platform.canReward(), sub: test ? 'TEST: free, no ad' : 'Watch an ad: supplies' };
   },
   callCare() {
     const st = this.careState();

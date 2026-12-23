@@ -25,7 +25,7 @@ SV.Panels = {
     return { x: x + 20, y: top, w: w - 40, bottom: y + h - 20, px: x, pw: w };
   },
   // Buttons in a two-column grid. items: [{tag, label, sub, onTap, disabled, color}]
-  grid(box, items, y, rowH) {
+  grid(box, items, y, rowH, size) {
     rowH = rowH || 100;
     const gap = 12;
     const cw = (box.w - gap) / 2;
@@ -33,7 +33,7 @@ SV.Panels = {
       const cx = box.x + (i % 2) * (cw + gap);
       const cy = y + Math.floor(i / 2) * (rowH + gap);
       this.ui.button(it.tag, it.label, cx, cy, cw, rowH, it.onTap, 'panel', 110,
-        { size: 26, sub: it.sub, disabled: it.disabled, color: it.color });
+        { size: size || 26, sub: it.sub, disabled: it.disabled, color: it.color });
     });
     return y + Math.ceil(items.length / 2) * (rowH + gap);
   },
@@ -73,7 +73,7 @@ SV.Panels = {
       const how = SV.Run.hasFlag('FireSteel') ? 'Strike flint and steel' : m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)';
       items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34' });
     } else {
-      items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h more · have ' + SV.Run.count('stick'),
+      items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h · have ' + SV.Run.count('stick'),
         disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
     }
     if (fire.lit && SV.Run.count('log')) {
@@ -87,12 +87,12 @@ SV.Panels = {
     items.push({ tag: 'camp:cook', label: 'Cooking fire', sub: fire.built ? this.cookNote() : 'Build a fire pit first',
       disabled: !fire.built, onTap: () => this.openCook(), color: fire.cook.some((s) => this.cookInfo(s).state !== 'raw') ? '110;70;34' : null });
     const rackDone = a.rack && a.rack.items.filter((s) => s.t >= (B.SmokeHours || 4)).length;
-    items.push({ tag: 'camp:rack', label: 'Smoking rack', sub: !a.rack ? 'Build one: light food for travel' : rackDone ? rackDone + ' ready' : a.rack.items.length + ' / ' + (B.SmokeSlots || 4) + ' hanging',
+    items.push({ tag: 'camp:rack', label: 'Smoking rack', sub: !a.rack ? 'Light food for travel' : rackDone ? rackDone + ' ready' : a.rack.items.length + ' / ' + (B.SmokeSlots || 4) + ' hanging',
       disabled: !fire.built, onTap: () => this.openRack() });
     items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
     items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
     const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
-    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'Only at night or when tired' : fire.cook.length ? 'Food on the fire will burn!' : SV.Weather.raining() && !a.shelter ? 'No shelter: you will get soaked' : 'Until morning', disabled: !canSleep,
+    items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'At night or when tired' : fire.cook.length ? 'Your food will burn!' : SV.Weather.raining() && !a.shelter ? 'You will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
     items.push({ tag: 'camp:skills', label: 'Skills', sub: 'Your levels', onTap: () => this.openSkills() });
     if (!SV.Intro.canTravel()) items.push({ tag: 'camp:travel', label: 'Travel on', sub: 'Later in the intro', disabled: true });
@@ -322,23 +322,33 @@ SV.Panels = {
     for (const id of ids.slice(this.bagPage * per, this.bagPage * per + per)) {
       const it = SV.item(id);
       const n = SV.Run.count(id);
-      this.ui.rect(box.x, y, box.w, 88, SV.C.panel2, 0.9, 'panel', 104, 10);
-      this.ui.add(SV.paint(this.scene, 'UI', box.x + 30, y + 44, 106, (o) => {
-        SV.fill(o, it.Color || '200;200;200', 1);
-        o.drawCircle(0, 0, 16);
-      }), 'panel');
-      let name = it.Name + (n > 1 ? '  ×' + n : '');
-      if (knows && it.Poison) name += ' (poisonous)';
-      this.ui.text(name, box.x + 58, y + 10, 26, SV.C.text, 'panel', 110, { w: box.w * 0.5 });
-      const info = [SV.util.kg((it.Kg || 0) * n) + ' kg'];
-      if (it.Kcal) info.push(it.Kcal + ' kcal');
-      this.ui.text(info.join(' · '), box.x + 58, y + 50, 20, SV.C.quiet, 'panel', 110);
       const acts = [];
       if (it.Kcal) acts.push(['Eat', () => this.eat(id)]);
       if (it.Drink) acts.push(['Drink', () => this.drinkBottle(id)]);
       if (it.Heal) acts.push(['Use', () => this.useHeal(id)]);
       if (it.Trap && !inCamp) acts.push([it.Trap === 'pit' ? 'Dig pit' : 'Set here', () => this.setSnare(id)]);
       acts.push(['Drop', () => this.drop(id)]);
+      const actW = acts.reduce((t, [label]) => t + (label.length > 5 ? 128 : 96) + 8, 0);
+      this.ui.rect(box.x, y, box.w, 88, SV.C.panel2, 0.9, 'panel', 104, 10);
+      this.ui.add(SV.paint(this.scene, 'UI', box.x + 30, y + 44, 106, (o) => {
+        SV.fill(o, it.Color || '200;200;200', 1);
+        o.drawCircle(0, 0, 16);
+      }), 'panel');
+      // The name gets all the room up to the buttons; a long one wraps onto two lines rather than shrinking.
+      const nameW = box.w - 58 - actW - 4;
+      const name = it.Name + (n > 1 ? '  ×' + n : '');
+      let nt = this.ui.text(name, box.x + 58, y + 10, 26, SV.C.text, 'panel', 110, { w: nameW });
+      const two = nt.getCharacterSize() < 22;
+      if (two) {
+        const g = this.ui.groups.panel;
+        g.splice(g.indexOf(nt), 1);
+        nt.deleteFromScene();
+        nt = this.ui.text(name, box.x + 58, y + 4, 22, SV.C.text, 'panel', 110, { w: nameW, wrap: true });
+      }
+      const info = [SV.util.kg((it.Kg || 0) * n) + ' kg'];
+      if (it.Kcal) info.push(it.Kcal + ' kcal');
+      if (knows && it.Poison) info.splice(1, 1, 'poisonous'); // its kcal do not matter then
+      this.ui.text(info.join(' · '), box.x + 58, two ? y + 4 + nt.getHeight() + 2 : y + 50, 20, knows && it.Poison ? SV.C.bad : SV.C.quiet, 'panel', 110, { w: nameW });
       let bx = box.x + box.w;
       for (const [label, fn] of acts.reverse()) {
         const bw = label.length > 5 ? 128 : 96;
@@ -461,7 +471,9 @@ SV.Panels = {
     const fuzzy = SV.Run.dif('LostChance', 0) >= 0.3; // Hard and Iron Man
     const mi = (k) => ' (roughly ' + SV.Travel.milesFor(k) + ' miles)';
     const text = n <= 1 ? 'The road is just beyond the next ridge!' : fuzzy ? 'The road looks ' + n + ' to ' + (n + 1) + ' areas away' + mi(n + 0.5) : 'The road looks about ' + n + ' areas away' + mi(n);
-    run.known = { areaNo: run.areaNo, remaining: n, text };
+    // short: for the camp menu's Travel button.
+    const short = n <= 1 ? 'The road is close!' : 'Road: ' + (fuzzy ? n + '-' + (n + 1) : 'about ' + n) + ' areas';
+    run.known = { areaNo: run.areaNo, remaining: n, text, short };
     if (first) this.xp('navigation', 30);
     this.openLookout();
   },

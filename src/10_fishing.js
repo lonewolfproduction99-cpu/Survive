@@ -37,6 +37,8 @@ SV.Fishing = {
     this.fishProg = bar(by, '120;190;90');
     this.fishLine = bar(by + 46, '230;90;60');
     this.fishBtnY = by + 100;
+    // The big button fills the room down to the level line (less on short screens).
+    this.fishBtnH = SV.util.clamp(box.bottom - 136 - this.fishBtnY, 90, 170);
     this.ui.button('fish:stop', 'Stop fishing', box.x + box.w / 2 - 130, box.bottom - 86, 260, 80, () => this.stopFish(), 'panel', 110, { size: 26 });
     this.fishInfo = this.ui.text((this.area.fish > 0 ? '' : 'This water looks fished out. ') + 'Fishing level ' + lvl, box.x, box.bottom - 130, 22, SV.C.quiet, 'panel', 110,
       { w: box.w, align: 'center' });
@@ -49,7 +51,7 @@ SV.Fishing = {
     this.fishBtnLabel = label;
     this.ui.clear('fishbtn');
     const b = this.fish.box;
-    this.ui.button('fish:tap', label, b.x + b.w / 2 - 170, this.fishBtnY, 340, 170, fn, 'fishbtn', 112,
+    this.ui.button('fish:tap', label, b.x + b.w / 2 - 170, this.fishBtnY, 340, this.fishBtnH || 170, fn, 'fishbtn', 112,
       { size: 46, color: label === 'Cast' ? '60;90;110' : '130;80;36' });
   },
   stopFish() {

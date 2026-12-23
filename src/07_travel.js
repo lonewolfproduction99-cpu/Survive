@@ -57,12 +57,12 @@ SV.Travel = {
   // How far the road is, as far as the player knows.
   knownText() {
     const k = SV.run.known;
-    if (!k) return 'You do not know the way';
+    if (!k) return 'Way unknown';
     if (k.areaNo !== SV.run.areaNo) {
       const n = SV.run.areaNo - k.areaNo;
-      return 'Last look from a rock: ' + n + (n === 1 ? ' area' : ' areas') + ' back';
+      return 'Looked ' + n + (n === 1 ? ' area' : ' areas') + ' back';
     }
-    return k.text;
+    return k.short || k.text;
   },
   // A way's distance in miles (older saves: from its hours).
   miles(o) {

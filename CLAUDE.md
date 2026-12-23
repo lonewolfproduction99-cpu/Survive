@@ -134,6 +134,13 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Way buttons ("Which way?" and Travel): `ui.button(..., {sub, wrap: true, right})` puts the distance at the right
   of the label line and wraps the description at 24 px instead of shrinking one line. `area.scoutedFrom` is
   'tree' or 'rock'. Menu `header()` wraps its sub line. Scenario `scoutui` (run it at VW=340 VH=760 too).
+- Text fit: `ui.labelAndSub` (every button with a sub) wraps a sub that does not fit onto two lines at
+  Balance.UiSubMin (18) px, and a long label onto two, before it shrinks anything; only when the pair is too tall
+  for the button does it shrink one line each. Every text remembers its asked size (`o.__req`). Scenario
+  `textfit` walks every profession through the menus and every panel (and camp-menu states) and fails on any
+  label shrunk below 80% or 18 px, off screen, out of its button, or overlapping; run it at the default size and
+  at VW=340 VH=760 after changing any UI text. Camp-menu subs must stay short (about 22 characters). The HUD's
+  weather line moves under the bars (22 px) when the top row is too full.
 - QA Tool (Dec 2026): two local agent runs, notes in `tools/publish/QA_TOOL_RUN.md`.
 - Language: `SV.Lang.pick()` once in `SV.Boot` (Bridge `platform.language`, also the mock's; `current` is it if in
   `Platform.Languages`, else 'en'; sets `<html lang>`). No text is translated yet: a translation would key texts
@@ -151,7 +158,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

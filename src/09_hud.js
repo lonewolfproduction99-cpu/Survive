@@ -198,13 +198,22 @@ SV.Hud = class {
     const wt = this.weather;
     wt.setText(sky + air + '°C' + note);
     wt.setColor(dusk ? SV.C.accent : wet >= 60 ? SV.C.water : SV.Weather.raining() ? '200;220;240' : SV.C.text);
-    // Shrink to fit between the clock and the weight.
+    // Between the clock and the weight, shrunk a little if needed; on a narrow screen where it would get small,
+    // it moves under the bars instead (that strip is free: toasts start below it).
     const room = this.W() - 2 * Math.max(this.clock.getWidth(), this.weight.getWidth()) - 70;
     let size = 28;
     wt.setCharacterSize(size);
-    while (size > 18 && wt.getWidth() > room) wt.setCharacterSize(--size);
+    while (size > 24 && wt.getWidth() > room) wt.setCharacterSize(--size);
+    if (wt.getWidth() > room) {
+      size = 22;
+      wt.setCharacterSize(size);
+      wt.setY(127);
+      wt.__req = 22; // its own row's size, not a shrink (play-tests)
+    } else {
+      wt.__req = 28;
+      wt.setY(12 + (28 - size) / 2);
+    }
     wt.setX(this.W() / 2 - wt.getWidth() / 2);
-    wt.setY(12 + (28 - size) / 2);
     const w = SV.Run.weight();
     const lim = SV.Run.carryLimit();
     this.weight.setText(SV.util.kg(w) + ' / ' + lim + ' kg');
