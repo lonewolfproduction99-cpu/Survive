@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerJoinOrCreateRoom = {};
 gdjs.evtsExt__PlaygamaBridge__MultiplayerJoinOrCreateRoom.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerJoinOrCreateRoom.userFunc0x147c7e0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__MultiplayerJoinOrCreateRoom.userFunc0x1919b70 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 gdjs._playgamaBridgeExtension.isLastActionCompletedSuccessfully = false;
 gdjs._playgamaBridgeExtension.multiplayerLastError = '';
@@ -37,7 +37,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerJoinOrCreateRoom.eventsList0 = function
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerJoinOrCreateRoom.userFunc0x147c7e0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__MultiplayerJoinOrCreateRoom.userFunc0x1919b70(runtimeScene, eventsFunctionContext);
 
 }
 

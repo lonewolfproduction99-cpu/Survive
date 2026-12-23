@@ -25,7 +25,7 @@ gdjs.AreaCode.GDForest_9595sandObjects1= [];
 gdjs.AreaCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.AreaCode.userFunc0x13f21c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b64938 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -291,7 +291,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0x13f22b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b64a78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -492,7 +492,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a0bed8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1ac3660 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -725,7 +725,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a0bcb8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19a00a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -987,7 +987,7 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1616e28 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1ac3780 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1341,7 +1341,7 @@ SV.Beasts = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a0c158 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x12c6330 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1649,7 +1649,7 @@ SV.Deer = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1616d68 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1496488 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1796,7 +1796,7 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a28138 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x199fa00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1954,7 +1954,7 @@ SV.Weather = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a283d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x14963c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: sound (effects, ambient loops, music) and the sound settings =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2129,7 +2129,7 @@ SV.Audio = {
 };
 
 };
-gdjs.AreaCode.userFunc0x191d700 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x159f7f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2225,7 +2225,7 @@ SV.UI = class {
     this.rect(0, 0, this.W(), this.H(), '0;0;0', alpha === undefined ? 0.55 : alpha, group, z);
     this.hit('blocker:' + group, 0, 0, this.W(), this.H(), null, group, z);
   }
-  // opts: {color, textColor, disabled, size, sub (second line), radius}
+  // opts: {color, textColor, disabled, size, sub (second line), subSize, wrap (sub wraps under a top-aligned label), radius}
   button(tag, label, x, y, w, h, onTap, group, z, opts) {
     opts = opts || {};
     z = z || 30;
@@ -2241,7 +2241,19 @@ SV.UI = class {
     }), group);
     const size = opts.size || 30;
     const tc = dis ? SV.C.dim : opts.textColor || SV.C.text;
-    if (opts.sub) {
+    if (opts.sub && opts.wrap) {
+      // A label at the top and a sub text that wraps onto as many lines as it needs, at a readable size.
+      const ss = opts.subSize || Math.max(24, Math.round(size * 0.72));
+      // opts.right: a short text (a distance) at the right end of the label line.
+      let lw = w - 32;
+      if (opts.right) {
+        const r = this.text(opts.right, x + 16, y + 12 + (size - ss) * 0.6, ss, tc, group, z + 2, { w: w - 32, align: 'right' });
+        lw = w - 48 - r.getWidth();
+      }
+      this.text(label, x + 16, y + 12, size, tc, group, z + 2, { w: lw, align: opts.align || 'left' });
+      this.text(opts.sub, x + 16, y + 12 + size * 1.25 + 6, ss, dis ? SV.C.dim : SV.C.quiet, group, z + 2,
+        { w: w - 32, wrap: true, align: opts.align || 'left' });
+    } else if (opts.sub) {
       this.text(label, x + 16, y + h / 2 - size - 2, size, tc, group, z + 2, { w: w - 32, align: opts.align || 'center' });
       this.text(opts.sub, x + 16, y + h / 2 + 4, Math.round(size * 0.7), dis ? SV.C.dim : SV.C.quiet, group, z + 2,
         { w: w - 32, align: opts.align || 'center' });
@@ -2326,7 +2338,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x129b1e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x12c5c90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2397,8 +2409,11 @@ SV.Menu = class {
   header(title, sub) {
     const W = this.W();
     this.ui.rect(0, 0, W, 150, '0;0;0', 0.45, 'screen', 5);
-    this.ui.text(title, 30, 34, 46, SV.C.accent, 'screen', 20, { w: W - 60, align: 'center' });
-    if (sub) this.ui.text(sub, 30, 96, 24, SV.C.quiet, 'screen', 20, { w: W - 60, align: 'center' });
+    this.ui.text(title, 30, sub ? 22 : 34, 46, SV.C.accent, 'screen', 20, { w: W - 60, align: 'center' });
+    if (!sub) return;
+    // Wraps onto two lines rather than shrinking on narrow screens; smaller only if it would need three.
+    const t = this.ui.text(sub, 30, 84, 24, SV.C.quiet, 'screen', 20, { w: W - 60, wrap: true, align: 'center' });
+    if (t.getHeight() > 64) t.setCharacterSize(20);
   }
   backButton(to) {
     this.ui.button('back', 'Back', 24, this.H() - 110, 180, 80, () => this.go(to), 'screen', 40, { size: 28 });
@@ -2640,7 +2655,7 @@ SV.Menu = class {
     let y = 200;
     this.options.forEach((o, i) => {
       this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,
-        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + SV.Travel.wayText(o), align: 'left' });
+        { size: 34, sub: SV.Travel.describe(o, false), right: 'about ' + SV.Travel.wayText(o), align: 'left', wrap: true });
       y += 170;
     });
   }
@@ -2671,7 +2686,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x11e0208 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a25ed0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2724,9 +2739,10 @@ SV.Travel = {
     return area.paths;
   },
   // What the player can tell about a way: the real hint once seen from a hill, else only its look.
+  // (The road itself is named in the button's label, so it is not repeated here.)
   describe(o, scouted) {
-    if (scouted) return (o.kind === 'toward' ? 'The road lies this way. ' : '') + o.hint;
-    return o.look + (o.hunch ? ' · you have a hunch about this way' : '');
+    if (scouted) return o.hint;
+    return o.look + (o.hunch ? '. You have a hunch about this way' : '');
   },
   // How far the road is, as far as the player knows.
   knownText() {
@@ -2822,7 +2838,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0x121ceb0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b67ab0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3501,7 +3517,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a281d8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1ac3260 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3730,7 +3746,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x134c2f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a06fd0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the care package (watch a rewarded ad: a mystery crate drops in by parachute) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3858,7 +3874,7 @@ SV.Care = {
 };
 
 };
-gdjs.AreaCode.userFunc0x191dbe8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b159a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4123,7 +4139,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.AreaCode.userFunc0x191d3b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x159f958 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const SV = (gdjs.Survive = gdjs.Survive || {});
 
@@ -4213,7 +4229,7 @@ SV.Dusk = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1277378 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x12a1770 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4424,7 +4440,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.AreaCode.userFunc0x11e0770 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1623898 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4685,7 +4701,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.AreaCode.userFunc0x11e0640 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1861d68 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -5142,6 +5158,7 @@ SV.Panels = {
     if (SV.Body.dead()) return this.die();
     const first = !this.area.scouted;
     this.area.scouted = true;
+    this.area.scoutedFrom = tree ? 'tree' : 'rock';
     SV.Travel.paths(this.area);
     const run = SV.run;
     const n = run.remaining;
@@ -5163,10 +5180,13 @@ SV.Panels = {
     y += t.getHeight() + 24;
     for (const o of SV.Travel.paths(this.area)) {
       const road = o.kind === 'toward';
-      this.ui.rect(box.x, y, box.w, 96, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
+      // The hint wraps; the row's box is drawn behind it once its height is known.
       this.ui.text(o.dir + (road ? ' · the road' : ''), box.x + 16, y + 10, 28, road ? SV.C.good : SV.C.text, 'panel', 110);
-      this.ui.text(o.hint + ' · ' + SV.Travel.wayText(o), box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
-      y += 106;
+      this.ui.text(SV.Travel.wayText(o), box.x + 16, y + 12, 24, SV.C.text, 'panel', 110, { w: box.w - 32, align: 'right' });
+      const hint = this.ui.text(o.hint, box.x + 16, y + 52, 24, SV.C.quiet, 'panel', 110, { w: box.w - 32, wrap: true });
+      const h = Math.max(96, 52 + hint.getHeight() + 14);
+      this.ui.rect(box.x, y, box.w, h, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
+      y += h + 10;
     }
     this.ui.button('lookout:down', 'Climb down', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
   },
@@ -5178,7 +5198,7 @@ SV.Panels = {
     const can = SV.Travel.canTravel();
     let y = box.y;
     const walked = SV.run.miles ? ' Walked so far: ' + SV.run.miles + ' miles.' : '';
-    let t = this.ui.text(can ? (scouted ? 'You saw the land from the rock.' : 'You cannot see far from here: without a look from a lookout rock it is easy to get turned around.') + walked : '',
+    let t = this.ui.text(can ? (scouted ? 'You saw the land from ' + (this.area.scoutedFrom === 'tree' ? 'a treetop.' : 'the rock.') : 'You cannot see far from here: without a look from a lookout rock it is easy to get turned around.') + walked : '',
       box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
     if (can) y += t.getHeight() + 10;
     t = this.ui.text(SV.Travel.loadText(), box.x, y, 24, !can ? SV.C.bad : SV.Travel.loadMul() >= 1.05 ? SV.C.accent : SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
@@ -5186,7 +5206,7 @@ SV.Panels = {
     this.travelOptions.forEach((o, i) => {
       const road = scouted && o.kind === 'toward';
       this.ui.button('travel:' + i, o.dir + (road ? ' · the road' : ''), box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
-        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + SV.Travel.wayText(o), disabled: !can || !SV.Intro.canTravel(), align: 'left', color: road ? '60;84;60' : null });
+        { size: 32, sub: SV.Travel.describe(o, scouted), right: SV.Travel.wayText(o), wrap: true, disabled: !can || !SV.Intro.canTravel(), align: 'left', color: road ? '60;84;60' : null });
       y += 166;
     });
     this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
@@ -5270,7 +5290,7 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0x16d4190 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1385960 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6060,7 +6080,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing, SV.Care);
 
 };
-gdjs.AreaCode.userFunc0x1a0bb88 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a25cb8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the intro (a guided first run that ends with a bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6586,7 +6606,7 @@ SV.Intro = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1ae5900 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a06e70 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: web platforms (Playgama Bridge): rewarded ads, the leaderboard =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6945,7 +6965,7 @@ SV.Lang = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1ae5760 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1b15b00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: run scores and the "Best runs" board =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -7007,7 +7027,7 @@ SV.Board = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1a28548 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x168a0c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -7019,7 +7039,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0x13f21c0(runtimeScene);
+gdjs.AreaCode.userFunc0x1b64938(runtimeScene);
 
 }
 
@@ -7027,7 +7047,7 @@ gdjs.AreaCode.userFunc0x13f21c0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13f22b0(runtimeScene);
+gdjs.AreaCode.userFunc0x1b64a78(runtimeScene);
 
 }
 
@@ -7035,7 +7055,7 @@ gdjs.AreaCode.userFunc0x13f22b0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a0bed8(runtimeScene);
+gdjs.AreaCode.userFunc0x1ac3660(runtimeScene);
 
 }
 
@@ -7043,7 +7063,7 @@ gdjs.AreaCode.userFunc0x1a0bed8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a0bcb8(runtimeScene);
+gdjs.AreaCode.userFunc0x19a00a8(runtimeScene);
 
 }
 
@@ -7051,7 +7071,7 @@ gdjs.AreaCode.userFunc0x1a0bcb8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1616e28(runtimeScene);
+gdjs.AreaCode.userFunc0x1ac3780(runtimeScene);
 
 }
 
@@ -7059,7 +7079,7 @@ gdjs.AreaCode.userFunc0x1616e28(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a0c158(runtimeScene);
+gdjs.AreaCode.userFunc0x12c6330(runtimeScene);
 
 }
 
@@ -7067,7 +7087,7 @@ gdjs.AreaCode.userFunc0x1a0c158(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1616d68(runtimeScene);
+gdjs.AreaCode.userFunc0x1496488(runtimeScene);
 
 }
 
@@ -7075,7 +7095,7 @@ gdjs.AreaCode.userFunc0x1616d68(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a28138(runtimeScene);
+gdjs.AreaCode.userFunc0x199fa00(runtimeScene);
 
 }
 
@@ -7083,7 +7103,7 @@ gdjs.AreaCode.userFunc0x1a28138(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a283d0(runtimeScene);
+gdjs.AreaCode.userFunc0x14963c8(runtimeScene);
 
 }
 
@@ -7091,7 +7111,7 @@ gdjs.AreaCode.userFunc0x1a283d0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x191d700(runtimeScene);
+gdjs.AreaCode.userFunc0x159f7f8(runtimeScene);
 
 }
 
@@ -7099,7 +7119,7 @@ gdjs.AreaCode.userFunc0x191d700(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x129b1e0(runtimeScene);
+gdjs.AreaCode.userFunc0x12c5c90(runtimeScene);
 
 }
 
@@ -7107,7 +7127,7 @@ gdjs.AreaCode.userFunc0x129b1e0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11e0208(runtimeScene);
+gdjs.AreaCode.userFunc0x1a25ed0(runtimeScene);
 
 }
 
@@ -7115,7 +7135,7 @@ gdjs.AreaCode.userFunc0x11e0208(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x121ceb0(runtimeScene);
+gdjs.AreaCode.userFunc0x1b67ab0(runtimeScene);
 
 }
 
@@ -7123,7 +7143,7 @@ gdjs.AreaCode.userFunc0x121ceb0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a281d8(runtimeScene);
+gdjs.AreaCode.userFunc0x1ac3260(runtimeScene);
 
 }
 
@@ -7131,7 +7151,7 @@ gdjs.AreaCode.userFunc0x1a281d8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x134c2f0(runtimeScene);
+gdjs.AreaCode.userFunc0x1a06fd0(runtimeScene);
 
 }
 
@@ -7139,7 +7159,7 @@ gdjs.AreaCode.userFunc0x134c2f0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x191dbe8(runtimeScene);
+gdjs.AreaCode.userFunc0x1b159a0(runtimeScene);
 
 }
 
@@ -7147,7 +7167,7 @@ gdjs.AreaCode.userFunc0x191dbe8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x191d3b0(runtimeScene);
+gdjs.AreaCode.userFunc0x159f958(runtimeScene);
 
 }
 
@@ -7155,7 +7175,7 @@ gdjs.AreaCode.userFunc0x191d3b0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1277378(runtimeScene);
+gdjs.AreaCode.userFunc0x12a1770(runtimeScene);
 
 }
 
@@ -7163,7 +7183,7 @@ gdjs.AreaCode.userFunc0x1277378(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11e0770(runtimeScene);
+gdjs.AreaCode.userFunc0x1623898(runtimeScene);
 
 }
 
@@ -7171,7 +7191,7 @@ gdjs.AreaCode.userFunc0x11e0770(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x11e0640(runtimeScene);
+gdjs.AreaCode.userFunc0x1861d68(runtimeScene);
 
 }
 
@@ -7179,7 +7199,7 @@ gdjs.AreaCode.userFunc0x11e0640(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x16d4190(runtimeScene);
+gdjs.AreaCode.userFunc0x1385960(runtimeScene);
 
 }
 
@@ -7187,7 +7207,7 @@ gdjs.AreaCode.userFunc0x16d4190(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a0bb88(runtimeScene);
+gdjs.AreaCode.userFunc0x1a25cb8(runtimeScene);
 
 }
 
@@ -7195,7 +7215,7 @@ gdjs.AreaCode.userFunc0x1a0bb88(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1ae5900(runtimeScene);
+gdjs.AreaCode.userFunc0x1a06e70(runtimeScene);
 
 }
 
@@ -7203,7 +7223,7 @@ gdjs.AreaCode.userFunc0x1ae5900(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1ae5760(runtimeScene);
+gdjs.AreaCode.userFunc0x1b15b00(runtimeScene);
 
 }
 
@@ -7211,12 +7231,12 @@ gdjs.AreaCode.userFunc0x1ae5760(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1a28548(runtimeScene);
+gdjs.AreaCode.userFunc0x168a0c0(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0x11e0b10 = function GDJSInlineCode(runtimeScene) {
+};gdjs.AreaCode.userFunc0x1b64708 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -7242,7 +7262,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0x11e0b10(runtimeScene);
+gdjs.AreaCode.userFunc0x1b64708(runtimeScene);
 
 }
 

@@ -92,7 +92,7 @@ SV.UI = class {
     this.rect(0, 0, this.W(), this.H(), '0;0;0', alpha === undefined ? 0.55 : alpha, group, z);
     this.hit('blocker:' + group, 0, 0, this.W(), this.H(), null, group, z);
   }
-  // opts: {color, textColor, disabled, size, sub (second line), radius}
+  // opts: {color, textColor, disabled, size, sub (second line), subSize, wrap (sub wraps under a top-aligned label), radius}
   button(tag, label, x, y, w, h, onTap, group, z, opts) {
     opts = opts || {};
     z = z || 30;
@@ -108,7 +108,19 @@ SV.UI = class {
     }), group);
     const size = opts.size || 30;
     const tc = dis ? SV.C.dim : opts.textColor || SV.C.text;
-    if (opts.sub) {
+    if (opts.sub && opts.wrap) {
+      // A label at the top and a sub text that wraps onto as many lines as it needs, at a readable size.
+      const ss = opts.subSize || Math.max(24, Math.round(size * 0.72));
+      // opts.right: a short text (a distance) at the right end of the label line.
+      let lw = w - 32;
+      if (opts.right) {
+        const r = this.text(opts.right, x + 16, y + 12 + (size - ss) * 0.6, ss, tc, group, z + 2, { w: w - 32, align: 'right' });
+        lw = w - 48 - r.getWidth();
+      }
+      this.text(label, x + 16, y + 12, size, tc, group, z + 2, { w: lw, align: opts.align || 'left' });
+      this.text(opts.sub, x + 16, y + 12 + size * 1.25 + 6, ss, dis ? SV.C.dim : SV.C.quiet, group, z + 2,
+        { w: w - 32, wrap: true, align: opts.align || 'left' });
+    } else if (opts.sub) {
       this.text(label, x + 16, y + h / 2 - size - 2, size, tc, group, z + 2, { w: w - 32, align: opts.align || 'center' });
       this.text(opts.sub, x + 16, y + h / 2 + 4, Math.round(size * 0.7), dis ? SV.C.dim : SV.C.quiet, group, z + 2,
         { w: w - 32, align: opts.align || 'center' });

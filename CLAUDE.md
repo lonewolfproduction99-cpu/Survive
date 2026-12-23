@@ -131,6 +131,9 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   each per day, `run.duskWarned`) say what the fire lacks (pit and missing materials, lighting, fuel past dusk)
   and "Head back to camp" when far away; the HUD's weather line shows "dark in 1.5 h · fire not lit". Not in the
   intro. Toasts over 60 characters wrap onto more lines; `ui.toast(msg, color, secs)`. Scenario `dusk`.
+- Way buttons ("Which way?" and Travel): `ui.button(..., {sub, wrap: true, right})` puts the distance at the right
+  of the label line and wraps the description at 24 px instead of shrinking one line. `area.scoutedFrom` is
+  'tree' or 'rock'. Menu `header()` wraps its sub line. Scenario `scoutui` (run it at VW=340 VH=760 too).
 - QA Tool (Dec 2026): two local agent runs, notes in `tools/publish/QA_TOOL_RUN.md`.
 - Language: `SV.Lang.pick()` once in `SV.Boot` (Bridge `platform.language`, also the mock's; `current` is it if in
   `Platform.Languages`, else 'en'; sets `<html lang>`). No text is translated yet: a translation would key texts
@@ -148,7 +151,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

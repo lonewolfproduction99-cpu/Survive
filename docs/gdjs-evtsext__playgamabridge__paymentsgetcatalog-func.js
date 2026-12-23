@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsGetCatalog = {};
 gdjs.evtsExt__PlaygamaBridge__PaymentsGetCatalog.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsGetCatalog.userFunc0x1306350 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PaymentsGetCatalog.userFunc0x13e8688 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 gdjs._playgamaBridgeExtension.isLastActionCompletedSuccessfully = false;
 
@@ -32,7 +32,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsGetCatalog.eventsList0 = function(runtimeS
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsGetCatalog.userFunc0x1306350(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PaymentsGetCatalog.userFunc0x13e8688(runtimeScene, eventsFunctionContext);
 
 }
 

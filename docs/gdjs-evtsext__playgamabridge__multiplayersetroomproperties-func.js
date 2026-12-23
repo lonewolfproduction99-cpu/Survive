@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomProperties = {};
 gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomProperties.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomProperties.userFunc0x1266140 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomProperties.userFunc0x11f9190 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const properties = gdjs._playgamaBridgeExtension.actionParametersContainer;
 gdjs._playgamaBridgeExtension.actionParametersContainer = {};
@@ -23,7 +23,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomProperties.eventsList0 = functio
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomProperties.userFunc0x1266140(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__MultiplayerSetRoomProperties.userFunc0x11f9190(runtimeScene, eventsFunctionContext);
 
 }
 

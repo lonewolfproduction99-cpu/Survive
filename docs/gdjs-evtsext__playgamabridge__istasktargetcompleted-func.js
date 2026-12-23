@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsTaskTargetCompleted = {};
 gdjs.evtsExt__PlaygamaBridge__IsTaskTargetCompleted.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsTaskTargetCompleted.userFunc0x19504a0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsTaskTargetCompleted.userFunc0x17804d0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const i = eventsFunctionContext.getArgument("TaskIndex");
 const j = eventsFunctionContext.getArgument("TargetIndex");
@@ -23,7 +23,7 @@ gdjs.evtsExt__PlaygamaBridge__IsTaskTargetCompleted.eventsList0 = function(runti
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsTaskTargetCompleted.userFunc0x19504a0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsTaskTargetCompleted.userFunc0x17804d0(runtimeScene, eventsFunctionContext);
 
 }
 

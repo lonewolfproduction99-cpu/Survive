@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsFirstCatalogItemPropertyValue = {};
 gdjs.evtsExt__PlaygamaBridge__PaymentsFirstCatalogItemPropertyValue.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsFirstCatalogItemPropertyValue.userFunc0x13d7fc8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PaymentsFirstCatalogItemPropertyValue.userFunc0x1102d58 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const filterProperty = eventsFunctionContext.getArgument("FilterProperty");
 const filterPropertyValue = eventsFunctionContext.getArgument("FilterPropertyValue");
@@ -41,7 +41,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsFirstCatalogItemPropertyValue.eventsList0 
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsFirstCatalogItemPropertyValue.userFunc0x13d7fc8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PaymentsFirstCatalogItemPropertyValue.userFunc0x1102d58(runtimeScene, eventsFunctionContext);
 
 }
 

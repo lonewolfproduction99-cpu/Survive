@@ -453,6 +453,7 @@ SV.Panels = {
     if (SV.Body.dead()) return this.die();
     const first = !this.area.scouted;
     this.area.scouted = true;
+    this.area.scoutedFrom = tree ? 'tree' : 'rock';
     SV.Travel.paths(this.area);
     const run = SV.run;
     const n = run.remaining;
@@ -474,10 +475,13 @@ SV.Panels = {
     y += t.getHeight() + 24;
     for (const o of SV.Travel.paths(this.area)) {
       const road = o.kind === 'toward';
-      this.ui.rect(box.x, y, box.w, 96, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
+      // The hint wraps; the row's box is drawn behind it once its height is known.
       this.ui.text(o.dir + (road ? ' · the road' : ''), box.x + 16, y + 10, 28, road ? SV.C.good : SV.C.text, 'panel', 110);
-      this.ui.text(o.hint + ' · ' + SV.Travel.wayText(o), box.x + 16, y + 52, 22, SV.C.quiet, 'panel', 110, { w: box.w - 32 });
-      y += 106;
+      this.ui.text(SV.Travel.wayText(o), box.x + 16, y + 12, 24, SV.C.text, 'panel', 110, { w: box.w - 32, align: 'right' });
+      const hint = this.ui.text(o.hint, box.x + 16, y + 52, 24, SV.C.quiet, 'panel', 110, { w: box.w - 32, wrap: true });
+      const h = Math.max(96, 52 + hint.getHeight() + 14);
+      this.ui.rect(box.x, y, box.w, h, road ? '50;74;50' : SV.C.panel2, 0.95, 'panel', 104, 10);
+      y += h + 10;
     }
     this.ui.button('lookout:down', 'Climb down', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
   },
@@ -489,7 +493,7 @@ SV.Panels = {
     const can = SV.Travel.canTravel();
     let y = box.y;
     const walked = SV.run.miles ? ' Walked so far: ' + SV.run.miles + ' miles.' : '';
-    let t = this.ui.text(can ? (scouted ? 'You saw the land from the rock.' : 'You cannot see far from here: without a look from a lookout rock it is easy to get turned around.') + walked : '',
+    let t = this.ui.text(can ? (scouted ? 'You saw the land from ' + (this.area.scoutedFrom === 'tree' ? 'a treetop.' : 'the rock.') : 'You cannot see far from here: without a look from a lookout rock it is easy to get turned around.') + walked : '',
       box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
     if (can) y += t.getHeight() + 10;
     t = this.ui.text(SV.Travel.loadText(), box.x, y, 24, !can ? SV.C.bad : SV.Travel.loadMul() >= 1.05 ? SV.C.accent : SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
@@ -497,7 +501,7 @@ SV.Panels = {
     this.travelOptions.forEach((o, i) => {
       const road = scouted && o.kind === 'toward';
       this.ui.button('travel:' + i, o.dir + (road ? ' · the road' : ''), box.x, y, box.w, 150, () => this.travel(o), 'panel', 110,
-        { size: 32, sub: SV.Travel.describe(o, scouted) + ' · ' + SV.Travel.wayText(o), disabled: !can || !SV.Intro.canTravel(), align: 'left', color: road ? '60;84;60' : null });
+        { size: 32, sub: SV.Travel.describe(o, scouted), right: SV.Travel.wayText(o), wrap: true, disabled: !can || !SV.Intro.canTravel(), align: 'left', color: road ? '60;84;60' : null });
       y += 166;
     });
     this.ui.button('travel:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });

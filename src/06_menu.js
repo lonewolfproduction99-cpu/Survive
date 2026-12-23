@@ -67,8 +67,11 @@ SV.Menu = class {
   header(title, sub) {
     const W = this.W();
     this.ui.rect(0, 0, W, 150, '0;0;0', 0.45, 'screen', 5);
-    this.ui.text(title, 30, 34, 46, SV.C.accent, 'screen', 20, { w: W - 60, align: 'center' });
-    if (sub) this.ui.text(sub, 30, 96, 24, SV.C.quiet, 'screen', 20, { w: W - 60, align: 'center' });
+    this.ui.text(title, 30, sub ? 22 : 34, 46, SV.C.accent, 'screen', 20, { w: W - 60, align: 'center' });
+    if (!sub) return;
+    // Wraps onto two lines rather than shrinking on narrow screens; smaller only if it would need three.
+    const t = this.ui.text(sub, 30, 84, 24, SV.C.quiet, 'screen', 20, { w: W - 60, wrap: true, align: 'center' });
+    if (t.getHeight() > 64) t.setCharacterSize(20);
   }
   backButton(to) {
     this.ui.button('back', 'Back', 24, this.H() - 110, 180, 80, () => this.go(to), 'screen', 40, { size: 28 });
@@ -310,7 +313,7 @@ SV.Menu = class {
     let y = 200;
     this.options.forEach((o, i) => {
       this.ui.button('dir:' + i, o.dir, bx, y, bw, 150, () => this.leave(o), 'screen', 30,
-        { size: 34, sub: SV.Travel.describe(o, false) + ' · about ' + SV.Travel.wayText(o), align: 'left' });
+        { size: 34, sub: SV.Travel.describe(o, false), right: 'about ' + SV.Travel.wayText(o), align: 'left', wrap: true });
       y += 170;
     });
   }

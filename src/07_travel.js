@@ -49,9 +49,10 @@ SV.Travel = {
     return area.paths;
   },
   // What the player can tell about a way: the real hint once seen from a hill, else only its look.
+  // (The road itself is named in the button's label, so it is not repeated here.)
   describe(o, scouted) {
-    if (scouted) return (o.kind === 'toward' ? 'The road lies this way. ' : '') + o.hint;
-    return o.look + (o.hunch ? ' · you have a hunch about this way' : '');
+    if (scouted) return o.hint;
+    return o.look + (o.hunch ? '. You have a hunch about this way' : '');
   },
   // How far the road is, as far as the player knows.
   knownText() {
