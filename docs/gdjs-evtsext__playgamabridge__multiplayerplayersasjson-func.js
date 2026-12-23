@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerPlayersAsJSON = {};
 gdjs.evtsExt__PlaygamaBridge__MultiplayerPlayersAsJSON.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerPlayersAsJSON.userFunc0x1193508 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__MultiplayerPlayersAsJSON.userFunc0x1456a48 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = JSON.stringify(bridge.multiplayer ? bridge.multiplayer.players : []);
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerPlayersAsJSON.eventsList0 = function(ru
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerPlayersAsJSON.userFunc0x1193508(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__MultiplayerPlayersAsJSON.userFunc0x1456a48(runtimeScene, eventsFunctionContext);
 
 }
 

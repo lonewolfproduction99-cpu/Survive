@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsMultiplayerInviteSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsMultiplayerInviteSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsMultiplayerInviteSupported.userFunc0x19d0998 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsMultiplayerInviteSupported.userFunc0x19d6be0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = !!bridge.multiplayer && bridge.multiplayer.isInviteSupported;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__IsMultiplayerInviteSupported.eventsList0 = functio
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsMultiplayerInviteSupported.userFunc0x19d0998(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsMultiplayerInviteSupported.userFunc0x19d6be0(runtimeScene, eventsFunctionContext);
 
 }
 

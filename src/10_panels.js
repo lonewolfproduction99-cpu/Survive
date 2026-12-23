@@ -111,6 +111,8 @@ SV.Panels = {
   quitNote() {
     const s = SV.Run.difficulty().Save;
     if (s === 'sleep') return 'Keeps your last sleep';
+    const why = SV.Run.unsafe();
+    if (why) return 'Not saved: ' + why;
     return 'Saves now';
   },
   quit() {

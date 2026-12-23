@@ -122,11 +122,12 @@
   "WolfNightTo": 5,
   "WolfCampChance": 0.35,
   "WolfCampBite": 18,
-  "ChargeTurn": 2.2
+  "ChargeTurn": 2.2,
+  "SaveSafe": {"Health": 30, "Warmth": 30, "Water": 15, "Kcal": 300, "HurtHours": 0.5, "_doc": "Normal and Hard only save when the player is in fair shape: health, warmth (%), water (%) and food (kcal) at least these, and not hurt by an animal in the last HurtHours game hours. Otherwise the last good save is kept. Iron Man always saves."}
  },
  "Difficulties": [
-   {"Id": "normal", "Name": "Normal", "Drain": 1.1, "Animals": 1, "ColdOffset": -1, "StartKcal": 2400, "RegrowMul": 1.2, "WeatherBad": 1.2, "CookWindowMul": 1, "SickMul": 1, "NoticeMul": 1, "ExtraAreas": 0, "LostChance": 0.2, "LookoutChance": 0.6, "Save": "camp", "Permadeath": false, "Desc": "Fair but tough: you will go hungry and get lost without care. The game saves whenever you enter camp; dying takes you back to that save.", "Danger": 1, "StrayChance": 0.25, "ScoreMul": 1},
-   {"Id": "hard", "Name": "Hard", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7, "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 3, "LostChance": 0.35, "LookoutChance": 0.4, "Save": "sleep", "Permadeath": false, "Desc": "As hard as it gets: fast hunger and thirst, cold nights, more storms, scarce and wary animals, a longer way out, and you lose your way more easily. Saves only when you sleep.", "Danger": 1.25, "StrayChance": 0.4, "ScoreMul": 1.5},
+   {"Id": "normal", "Name": "Normal", "Drain": 1.1, "Animals": 1, "ColdOffset": -1, "StartKcal": 2400, "RegrowMul": 1.2, "WeatherBad": 1.2, "CookWindowMul": 1, "SickMul": 1, "NoticeMul": 1, "ExtraAreas": 0, "LostChance": 0.2, "LookoutChance": 0.6, "Save": "camp", "Permadeath": false, "Desc": "Fair but tough: you will go hungry and get lost without care. The game saves when you reach camp in fair shape (not freezing, parched, starving or badly hurt); dying takes you back to that save.", "Danger": 1, "StrayChance": 0.25, "ScoreMul": 1},
+   {"Id": "hard", "Name": "Hard", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7, "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 3, "LostChance": 0.35, "LookoutChance": 0.4, "Save": "sleep", "Permadeath": false, "Desc": "As hard as it gets: fast hunger and thirst, cold nights, more storms, scarce and wary animals, a longer way out, and you lose your way more easily. Saves only when you sleep, and only in fair shape.", "Danger": 1.25, "StrayChance": 0.4, "ScoreMul": 1.5},
    {"Id": "ironman", "Name": "Iron Man", "Drain": 1.45, "Animals": 0.6, "ColdOffset": -5, "StartKcal": 1900, "RegrowMul": 1.7, "WeatherBad": 2, "CookWindowMul": 0.7, "SickMul": 1.5, "NoticeMul": 1.2, "ExtraAreas": 3, "LostChance": 0.35, "LookoutChance": 0.4, "Save": "auto", "Permadeath": true, "Desc": "Hard, with one life. The game saves by itself and the run is deleted when you die.", "Danger": 1.4, "StrayChance": 0.4, "ScoreMul": 2}
  ],
  "Maps": [

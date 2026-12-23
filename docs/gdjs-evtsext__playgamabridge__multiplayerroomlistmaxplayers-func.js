@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerRoomListMaxPlayers = {};
 gdjs.evtsExt__PlaygamaBridge__MultiplayerRoomListMaxPlayers.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerRoomListMaxPlayers.userFunc0x15805b0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__MultiplayerRoomListMaxPlayers.userFunc0x10d9078 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const room = gdjs._playgamaBridgeExtension.multiplayerRooms[eventsFunctionContext.getArgument('RoomIndex')];
 eventsFunctionContext.returnValue = room && room.maxPlayers ? room.maxPlayers : 0;
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerRoomListMaxPlayers.eventsList0 = functi
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerRoomListMaxPlayers.userFunc0x15805b0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__MultiplayerRoomListMaxPlayers.userFunc0x10d9078(runtimeScene, eventsFunctionContext);
 
 }
 

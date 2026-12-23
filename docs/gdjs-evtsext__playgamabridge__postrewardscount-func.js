@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PostRewardsCount = {};
 gdjs.evtsExt__PlaygamaBridge__PostRewardsCount.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PostRewardsCount.userFunc0x1407c18 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PostRewardsCount.userFunc0x117bce8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.postRewards.length;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__PostRewardsCount.eventsList0 = function(runtimeSce
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PostRewardsCount.userFunc0x1407c18(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PostRewardsCount.userFunc0x117bce8(runtimeScene, eventsFunctionContext);
 
 }
 

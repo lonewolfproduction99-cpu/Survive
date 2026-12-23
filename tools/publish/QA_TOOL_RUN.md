@@ -58,5 +58,5 @@ Failed: **640x640: black bars.** Bridge said mobile, and the view only widened o
 
 - **Early close:** in the QA Tool's "closed early" rewarded case, Bridge reports opened then closed within about
   130 ms while the tool's dialog stays up. The game follows Bridge's state, so it resumes behind the dialog.
-- **Doomed save:** Normal's "Load last save" can bring back a save that is already lost. Here it was a morning
-  save made while frozen and soaked, and the player died again before reaching camp.
+- **Doomed save (fixed later):** Normal's "Load last save" brought back a morning save made while frozen and
+  soaked, and the player died again before reaching camp. Saves are now made only in fair shape.

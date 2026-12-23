@@ -151,10 +151,36 @@ SV.Run = {
   },
 
   // ----- Saving -----
+  // Why the player is in no shape for a save, or null. A save made while freezing, parched, starving, badly hurt or
+  // just attacked would send "Load last save" back into a run that is already lost (Balance.SaveSafe).
+  // Iron Man always saves: the run is deleted on death anyway, and skipping would let a quit rewind it.
+  unsafe() {
+    const run = SV.run;
+    if (!run || this.difficulty().Permadeath) return null;
+    const S = SV.B().SaveSafe || {};
+    const p = run.player;
+    if (p.hurtAt !== undefined && SV.now() - p.hurtAt < (S.HurtHours || 0.5) && p.hurtBy) return 'just attacked';
+    if (p.health < (S.Health || 30)) return 'badly hurt';
+    if (p.heat < (S.Warmth || 30)) return 'too cold';
+    if (p.water < (S.Water || 15)) return 'too thirsty';
+    if (p.kcal < (S.Kcal || 300)) return 'starving';
+    return null;
+  },
+  // Returns true when saved. In poor shape the last good save is kept and the player is told why (once per reason).
   save() {
-    if (!SV.run || SV.run.over || SV.run.tutorial) return; // the intro is never saved
+    if (!SV.run || SV.run.over || SV.run.tutorial) return false; // the intro is never saved
+    const why = this.unsafe();
+    if (why) {
+      if (this.skipped !== why && SV.game && SV.game.ui && SV.game.ui.toast) {
+        SV.game.ui.toast('Not saved: you are ' + why + '. Your last save is kept.', SV.C.bad);
+      }
+      this.skipped = why;
+      return false;
+    }
+    this.skipped = null;
     SV.Store.set(SV.SAVE_KEY, JSON.stringify(SV.run));
     SV.run.savedAt = SV.run.day * 24 + SV.run.hour;
+    return true;
   },
   load() {
     try {

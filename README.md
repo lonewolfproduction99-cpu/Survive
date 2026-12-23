@@ -159,7 +159,8 @@ interface are drawn by code.
   device the first real touch switches to touch controls.
 - **Any window:** the height is fixed and the width follows the window, so tall phones, tablets, square embeds
   and wide desktop windows are filled with no bars.
-- **Saving:** Normal saves on entering camp; Hard only when you sleep; Iron Man saves by itself and
+- **Saving:** Normal saves on entering camp; Hard only when you sleep (both only in fair shape: not freezing,
+  parched, starving, badly hurt or just bitten, otherwise the last save is kept); Iron Man saves by itself and
   deletes the run when you die.
 
 ## Editing
@@ -185,7 +186,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).
