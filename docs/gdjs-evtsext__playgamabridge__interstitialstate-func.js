@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__InterstitialState = {};
 gdjs.evtsExt__PlaygamaBridge__InterstitialState.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__InterstitialState.userFunc0x1831090 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__InterstitialState.userFunc0x1a913b0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.interstitialState;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__InterstitialState.eventsList0 = function(runtimeSc
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__InterstitialState.userFunc0x1831090(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__InterstitialState.userFunc0x1a913b0(runtimeScene, eventsFunctionContext);
 
 }
 

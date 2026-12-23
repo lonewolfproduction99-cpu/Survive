@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnAchievementsGetListCompleted = {};
 gdjs.evtsExt__PlaygamaBridge__OnAchievementsGetListCompleted.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnAchievementsGetListCompleted.userFunc0x13a3928 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnAchievementsGetListCompleted.userFunc0x13bb800 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isAchievementsGetListCompleted;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__OnAchievementsGetListCompleted.eventsList0 = funct
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnAchievementsGetListCompleted.userFunc0x13a3928(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnAchievementsGetListCompleted.userFunc0x13bb800(runtimeScene, eventsFunctionContext);
 
 }
 

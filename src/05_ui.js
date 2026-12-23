@@ -142,9 +142,10 @@ SV.UI = class {
     return true;
   }
   // Short messages at the top of the screen.
-  toast(msg, color) {
+  // secs: how long it stays (default 3.2 s). A long message wraps onto several lines.
+  toast(msg, color, secs) {
     if (!msg) return;
-    this.toasts.push({ msg, color: color || SV.C.text, t: 3.2 });
+    this.toasts.push({ msg, color: color || SV.C.text, t: secs || 3.2 });
     if (this.toasts.length > 3) this.toasts.shift();
     this.drawToasts();
   }
@@ -152,11 +153,20 @@ SV.UI = class {
     this.clear('toast');
     let y = this.toastTop || 158; // below the intro's hint box while it shows
     for (const t of this.toasts) {
-      const o = this.text(t.msg, 40, y + 6, 24, t.color, 'toast', 201, { w: this.W() - 80, align: 'center' });
       const a = Math.min(1, t.t);
+      if (t.msg.length > 60) {
+        // Several lines in a box across the screen.
+        const o = this.text(t.msg, 60, y + 7, 24, t.color, 'toast', 201, { w: this.W() - 120, wrap: true, align: 'center' });
+        o.setOpacity(Math.round(255 * a));
+        const h = Math.max(40, o.getHeight() + 14);
+        this.rect(40, y, this.W() - 80, h, '0;0;0', 0.6 * a, 'toast', 200, 12);
+        y += h + 6;
+        continue;
+      }
+      const o = this.text(t.msg, 40, y + 6, 24, t.color, 'toast', 201, { w: this.W() - 80, align: 'center' });
       o.setOpacity(Math.round(255 * a));
       const w = o.getWidth() + 36;
-      const bg = this.rect((this.W() - w) / 2, y, w, 40, '0;0;0', 0.6 * a, 'toast', 200, 12);
+      this.rect((this.W() - w) / 2, y, w, 40, '0;0;0', 0.6 * a, 'toast', 200, 12);
       y += 46;
     }
   }

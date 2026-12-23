@@ -162,6 +162,8 @@ interface are drawn by code.
 - **Saving:** Normal saves on entering camp; Hard only when you sleep (both only in fair shape: not freezing,
   parched, starving, badly hurt or just bitten, otherwise the last save is kept); Iron Man saves by itself and
   deletes the run when you die.
+- **Fire before dark:** from 3 h before dusk the game says what the camp fire still needs (pit, lighting, fuel)
+  and tells you to head back when far away; the top bar shows "dark in 1.5 h · fire not lit".
 
 ## Editing
 
@@ -186,7 +188,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

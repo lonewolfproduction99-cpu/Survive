@@ -191,12 +191,13 @@ SV.Hud = class {
     const a = this.g.area;
     const byFire = a.fire.lit && SV.util.dist(p.x, p.y, a.cx, a.cy) < (SV.B().FireRadius || 230);
     const wet = Math.round(p.wet || 0);
-    const note = wet >= 15 ? ' · wet ' + wet + '%' : felt > air ? (byFire ? ' · fire' : ' · shelter') : '';
+    const dusk = SV.Dusk.reminder(a);
+    const note = dusk ? ' · ' + dusk : wet >= 15 ? ' · wet ' + wet + '%' : felt > air ? (byFire ? ' · fire' : ' · shelter') : '';
     const kind = SV.Weather.kind();
     const sky = kind === 'clear' ? (SV.Run.isNight() ? 'Night ' : '') : SV.Weather.name() + ' ';
     const wt = this.weather;
     wt.setText(sky + air + '°C' + note);
-    wt.setColor(wet >= 60 ? SV.C.water : SV.Weather.raining() ? '200;220;240' : SV.C.text);
+    wt.setColor(dusk ? SV.C.accent : wet >= 60 ? SV.C.water : SV.Weather.raining() ? '200;220;240' : SV.C.text);
     // Shrink to fit between the clock and the weight.
     const room = this.W() - 2 * Math.max(this.clock.getWidth(), this.weight.getWidth()) - 70;
     let size = 28;

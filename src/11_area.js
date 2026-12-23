@@ -707,6 +707,7 @@ SV.Area = class {
         for (const o of SV.World.regrow(a, SV.now())) this.view.addObj(o);
       }
       this.updateCare(dt);
+      SV.Dusk.update(this);
       if (this.panel === 'fireplow') this.updatePlow(dt);
       if (this.panel === 'fish') this.updateFish(dt);
       // Iron Man saves by itself every in-game hour.

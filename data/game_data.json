@@ -123,7 +123,8 @@
   "WolfCampChance": 0.35,
   "WolfCampBite": 18,
   "ChargeTurn": 2.2,
-  "SaveSafe": {"Health": 30, "Warmth": 30, "Water": 15, "Kcal": 300, "HurtHours": 0.5, "_doc": "Normal and Hard only save when the player is in fair shape: health, warmth (%), water (%) and food (kcal) at least these, and not hurt by an animal in the last HurtHours game hours. Otherwise the last good save is kept. Iron Man always saves."}
+  "SaveSafe": {"Health": 30, "Warmth": 30, "Water": 15, "Kcal": 300, "HurtHours": 0.5, "_doc": "Normal and Hard only save when the player is in fair shape: health, warmth (%), water (%) and food (kcal) at least these, and not hurt by an animal in the last HurtHours game hours. Otherwise the last good save is kept. Iron Man always saves."},
+  "DuskWarn": {"Before": [3, 1.5], "After": 0.5, "FuelPastDusk": 2, "FarFromCamp": 700, "_doc": "Fire-before-dark warnings: a toast at each of Before hours before DuskHour and once at dusk (until After hours past it) while the camp fire is not built, not lit, or has fuel for less than FuelPastDusk hours past dusk. 'Head back to camp' is added when less than 2 h are left and the player is over FarFromCamp px from camp. The HUD keeps a short reminder meanwhile.", "ToastSeconds": 7}
  },
  "Difficulties": [
    {"Id": "normal", "Name": "Normal", "Drain": 1.1, "Animals": 1, "ColdOffset": -1, "StartKcal": 2400, "RegrowMul": 1.2, "WeatherBad": 1.2, "CookWindowMul": 1, "SickMul": 1, "NoticeMul": 1, "ExtraAreas": 0, "LostChance": 0.2, "LookoutChance": 0.6, "Save": "camp", "Permadeath": false, "Desc": "Fair but tough: you will go hungry and get lost without care. The game saves when you reach camp in fair shape (not freezing, parched, starving or badly hurt); dying takes you back to that save.", "Danger": 1, "StrayChance": 0.25, "ScoreMul": 1},
