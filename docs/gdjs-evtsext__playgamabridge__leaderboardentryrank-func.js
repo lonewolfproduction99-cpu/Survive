@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardEntryRank = {};
 gdjs.evtsExt__PlaygamaBridge__LeaderboardEntryRank.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardEntryRank.userFunc0x12168e0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__LeaderboardEntryRank.userFunc0x14f8388 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const entryIndex = eventsFunctionContext.getArgument('EntryIndex');
 
@@ -26,7 +26,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardEntryRank.eventsList0 = function(runtim
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardEntryRank.userFunc0x12168e0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__LeaderboardEntryRank.userFunc0x14f8388(runtimeScene, eventsFunctionContext);
 
 }
 

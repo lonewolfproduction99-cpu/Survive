@@ -25,7 +25,7 @@ gdjs.MenuCode.GDForest_9595sandObjects1= [];
 gdjs.MenuCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.MenuCode.userFunc0x1a22740 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1a67f08 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -184,9 +184,9 @@ SV.Viewport = {
   fit(game) {
     if (typeof window === 'undefined' || !window.innerHeight) return false;
     if (game.getAdaptGameResolutionAtRuntime()) game.setAdaptGameResolutionAtRuntime(false);
-    // Phones: 560-860 wide. Desktop windows are often landscape or square: there the view widens to fill them.
-    const max = SV.Device && SV.Device.desktop() ? 2560 : 860;
-    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, max));
+    // Height is fixed; the width follows the window (560 on a tall phone, up to 2560 in a wide window), so a
+    // square or landscape window (a computer, a tablet, a square embed) is filled with no bars (Playgama 1.6).
+    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, 2560));
     if (W === game.getGameResolutionWidth() && game.getGameResolutionHeight() === this.H) return false;
     game.setGameResolutionSize(W, this.H);
     return true;
@@ -212,7 +212,10 @@ SV.Input = {
     const ids = im.getAllTouchIdentifiers().slice();
     const now = Date.now();
     const fingers = ids.some((id) => id !== 1);
-    if (fingers) this.lastTouchAt = now;
+    if (fingers) {
+      this.lastTouchAt = now;
+      if (SV.Device) SV.Device.touched = true; // a real finger: touch controls from now on
+    }
     const ui = scene.getLayer('UI');
     const seen = {};
     const started = [];
@@ -288,7 +291,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.MenuCode.userFunc0x16a89e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1a67da0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -463,7 +466,7 @@ SV.Run = {
 };
 
 };
-gdjs.MenuCode.userFunc0x1add440 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1a67610 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -696,7 +699,7 @@ SV.World = {
 };
 
 };
-gdjs.MenuCode.userFunc0x1598d48 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x14160f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -958,7 +961,7 @@ SV.Animals = {
 };
 
 };
-gdjs.MenuCode.userFunc0x16a8f50 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1a67fe8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1312,7 +1315,7 @@ SV.Beasts = {
 };
 
 };
-gdjs.MenuCode.userFunc0x12a50b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1525470 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1620,7 +1623,7 @@ SV.Deer = {
 };
 
 };
-gdjs.MenuCode.userFunc0x16a8b40 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1a67ad0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1767,7 +1770,7 @@ SV.Body = {
 };
 
 };
-gdjs.MenuCode.userFunc0x16a90b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1525d48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1925,7 +1928,7 @@ SV.Weather = {
 };
 
 };
-gdjs.MenuCode.userFunc0x129b030 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x15261d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: sound (effects, ambient loops, music) and the sound settings =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2100,7 +2103,7 @@ SV.Audio = {
 };
 
 };
-gdjs.MenuCode.userFunc0x1adcc30 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1594ac8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2287,7 +2290,7 @@ SV.UI = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x1224d28 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x14169b0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2632,7 +2635,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x16a8c80 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1416a88 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2783,7 +2786,7 @@ SV.Travel = {
 };
 
 };
-gdjs.MenuCode.userFunc0x12eaa38 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1416408 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3462,7 +3465,7 @@ SV.View = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x1449830 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x162b9c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3485,6 +3488,7 @@ SV.Hud = class {
     ui.clear('weapon');
     this.secondKey = '';
     this.weaponKey = '';
+    this.keyHelp = null;
     const W = this.W();
     const H = this.H();
     ui.rect(0, 0, W, 150, '10;14;10', 0.62, 'hud', 50);
@@ -3689,7 +3693,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.MenuCode.userFunc0x11649e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1b7eac8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the care package (watch a rewarded ad: a mystery crate drops in by parachute) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3817,7 +3821,7 @@ SV.Care = {
 };
 
 };
-gdjs.MenuCode.userFunc0x1224880 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x187c068 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4082,7 +4086,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.MenuCode.userFunc0x1b18960 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1416748 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4293,7 +4297,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.MenuCode.userFunc0x125d7d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1181000 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4554,7 +4558,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.MenuCode.userFunc0x1224f40 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x11812a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -5124,7 +5128,12 @@ SV.Panels = {
       return { wolf: 'The wolves dragged you down.', bear: 'The bear mauled you.', boar: 'The boar gored you.' }[p.hurtBy] || 'A wild animal killed you.';
     }
     if (p.water <= 0) return 'You died of thirst.';
-    if (p.heat <= 15) return 'The cold took you in the night.';
+    if (p.heat <= 15) {
+      const h = SV.run.hour;
+      const night = h >= 20 || h < 6;
+      if (p.wet > 60) return night ? 'Soaked through, the cold took you in the night.' : 'Soaked through, you froze to death.';
+      return night ? 'The cold took you in the night.' : 'You froze to death.';
+    }
     if (p.kcal <= 0) return 'You starved.';
     if (p.sick > 0) return 'Sickness wore you down.';
     return 'Your body gave out.';
@@ -5132,7 +5141,7 @@ SV.Panels = {
 };
 
 };
-gdjs.MenuCode.userFunc0x134a1f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1b7e828 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -5182,6 +5191,10 @@ SV.Area = class {
     if (SV.run.over === 'rescued') this.openEnd('rescued');
     else if (SV.run.over === 'dead' || SV.Body.dead()) this.die();
     else if (this.wasInCamp) this.openCamp();
+    // A new run or a new area starts in camp: Normal (and Iron Man) save straight away, so a reload or a closed
+    // tab in the first minutes does not lose the run. Hard keeps to its rule (only when you sleep).
+    const rule = SV.Run.difficulty().Save;
+    if (!SV.run.over && !SV.run.tutorial && this.wasInCamp && (rule === 'camp' || rule === 'auto')) SV.Run.save();
     this.updateCamera();
     if (SV.run.tutorial && !SV.run.over) SV.Intro.begin(this);
   }
@@ -5784,7 +5797,7 @@ SV.Area = class {
     if (this.leaving) return;
     const g = this.scene.getGame();
     SV.Viewport.fit(g);
-    if (this.ui.W() !== this.lastW) {
+    if (this.ui.W() !== this.lastW || this.hud.desk !== SV.Device.desktop()) {
       this.lastW = this.ui.W();
       this.hud.build();
       if (this.panel === 'camp') this.openCamp();
@@ -5917,7 +5930,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing, SV.Care);
 
 };
-gdjs.MenuCode.userFunc0x12eb4b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1ae19a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the intro (a guided first run that ends with a bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6199,7 +6212,7 @@ SV.Intro = {
   drawHint(g, s) {
     const ui = g.ui;
     const text = typeof s.text === 'function' ? s.text(g) : s.text;
-    const key = SV.run.tutorial.step + '|' + text + '|' + ui.W() + '|' + !!SV.run.over;
+    const key = SV.run.tutorial.step + '|' + text + '|' + ui.W() + '|' + !!SV.run.over + '|' + SV.Device.desktop();
     if (key === this.lastText) return;
     this.lastText = key;
     ui.clear('intro');
@@ -6443,7 +6456,7 @@ SV.Intro = {
 };
 
 };
-gdjs.MenuCode.userFunc0x10a9200 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1ae1210 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: web platforms (Playgama Bridge): rewarded ads, the leaderboard =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6622,6 +6635,12 @@ SV.Platform = SV.Platform || {
     } catch (e) {
       // ignore
     }
+    // Halted: the scene's clock stops too, so sprite animations (a rabbit's run cycle) freeze with the game.
+    try {
+      if (this.scene) this.scene.getTimeManager().setTimeScale(this.halted() ? 0 : 1);
+    } catch (e) {
+      // ignore
+    }
   },
 
   // ---- interstitial ads: asked for at natural pauses (a new area, the end of a run, back to the menu).
@@ -6728,11 +6747,13 @@ SV.Platform = SV.Platform || {
 // touch screens never see key hints (1.4.7).
 SV.Device = {
   desktop() {
+    // Any real touch switches to touch controls for good: a touch laptop, or a tablet Bridge took for a computer.
+    if (this.touched) return false;
     if (this.known !== undefined) return this.known;
     let d = false;
     const b = SV.Platform.real();
     if (typeof window !== 'undefined' && window.SV_TEST_DESKTOP !== undefined) d = !!window.SV_TEST_DESKTOP;
-    else if (b && b.device && b.device.type) d = b.device.type === 'desktop';
+    else if (b && b.device && b.device.type) d = b.device.type === 'desktop' && !this.ipad();
     else if (typeof window !== 'undefined') {
       const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       const touch = (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) || 'ontouchstart' in window;
@@ -6751,6 +6772,14 @@ SV.Device = {
     ['Hold to aim, release to throw.', 'Hold Space or the mouse button to aim, release to throw.'],
     ['tap to switch', 'Q or click to switch'],
   ],
+  // iPadOS Safari shows a Mac user agent, so Bridge (user agent only) says "desktop": a Mac has no touch points.
+  ipad() {
+    try {
+      return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    } catch (e) {
+      return false;
+    }
+  },
   say(s) {
     if (!s || !this.desktop()) return s;
     for (const [a, b] of this.PHRASES) if (s.includes(a)) s = s.split(a).join(b);
@@ -6786,7 +6815,7 @@ SV.Lang = {
 };
 
 };
-gdjs.MenuCode.userFunc0x10a99b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x1ae0e40 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: run scores and the "Best runs" board =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6848,7 +6877,7 @@ SV.Board = {
 };
 
 };
-gdjs.MenuCode.userFunc0x1598ea8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MenuCode.userFunc0x11e3de0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -6860,7 +6889,7 @@ gdjs.MenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MenuCode.userFunc0x1a22740(runtimeScene);
+gdjs.MenuCode.userFunc0x1a67f08(runtimeScene);
 
 }
 
@@ -6868,7 +6897,7 @@ gdjs.MenuCode.userFunc0x1a22740(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x16a89e0(runtimeScene);
+gdjs.MenuCode.userFunc0x1a67da0(runtimeScene);
 
 }
 
@@ -6876,7 +6905,7 @@ gdjs.MenuCode.userFunc0x16a89e0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1add440(runtimeScene);
+gdjs.MenuCode.userFunc0x1a67610(runtimeScene);
 
 }
 
@@ -6884,7 +6913,7 @@ gdjs.MenuCode.userFunc0x1add440(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1598d48(runtimeScene);
+gdjs.MenuCode.userFunc0x14160f8(runtimeScene);
 
 }
 
@@ -6892,7 +6921,7 @@ gdjs.MenuCode.userFunc0x1598d48(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x16a8f50(runtimeScene);
+gdjs.MenuCode.userFunc0x1a67fe8(runtimeScene);
 
 }
 
@@ -6900,7 +6929,7 @@ gdjs.MenuCode.userFunc0x16a8f50(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x12a50b8(runtimeScene);
+gdjs.MenuCode.userFunc0x1525470(runtimeScene);
 
 }
 
@@ -6908,7 +6937,7 @@ gdjs.MenuCode.userFunc0x12a50b8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x16a8b40(runtimeScene);
+gdjs.MenuCode.userFunc0x1a67ad0(runtimeScene);
 
 }
 
@@ -6916,7 +6945,7 @@ gdjs.MenuCode.userFunc0x16a8b40(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x16a90b0(runtimeScene);
+gdjs.MenuCode.userFunc0x1525d48(runtimeScene);
 
 }
 
@@ -6924,7 +6953,7 @@ gdjs.MenuCode.userFunc0x16a90b0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x129b030(runtimeScene);
+gdjs.MenuCode.userFunc0x15261d8(runtimeScene);
 
 }
 
@@ -6932,7 +6961,7 @@ gdjs.MenuCode.userFunc0x129b030(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1adcc30(runtimeScene);
+gdjs.MenuCode.userFunc0x1594ac8(runtimeScene);
 
 }
 
@@ -6940,7 +6969,7 @@ gdjs.MenuCode.userFunc0x1adcc30(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1224d28(runtimeScene);
+gdjs.MenuCode.userFunc0x14169b0(runtimeScene);
 
 }
 
@@ -6948,7 +6977,7 @@ gdjs.MenuCode.userFunc0x1224d28(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x16a8c80(runtimeScene);
+gdjs.MenuCode.userFunc0x1416a88(runtimeScene);
 
 }
 
@@ -6956,7 +6985,7 @@ gdjs.MenuCode.userFunc0x16a8c80(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x12eaa38(runtimeScene);
+gdjs.MenuCode.userFunc0x1416408(runtimeScene);
 
 }
 
@@ -6964,7 +6993,7 @@ gdjs.MenuCode.userFunc0x12eaa38(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1449830(runtimeScene);
+gdjs.MenuCode.userFunc0x162b9c8(runtimeScene);
 
 }
 
@@ -6972,7 +7001,7 @@ gdjs.MenuCode.userFunc0x1449830(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x11649e0(runtimeScene);
+gdjs.MenuCode.userFunc0x1b7eac8(runtimeScene);
 
 }
 
@@ -6980,7 +7009,7 @@ gdjs.MenuCode.userFunc0x11649e0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1224880(runtimeScene);
+gdjs.MenuCode.userFunc0x187c068(runtimeScene);
 
 }
 
@@ -6988,7 +7017,7 @@ gdjs.MenuCode.userFunc0x1224880(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1b18960(runtimeScene);
+gdjs.MenuCode.userFunc0x1416748(runtimeScene);
 
 }
 
@@ -6996,7 +7025,7 @@ gdjs.MenuCode.userFunc0x1b18960(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x125d7d0(runtimeScene);
+gdjs.MenuCode.userFunc0x1181000(runtimeScene);
 
 }
 
@@ -7004,7 +7033,7 @@ gdjs.MenuCode.userFunc0x125d7d0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1224f40(runtimeScene);
+gdjs.MenuCode.userFunc0x11812a8(runtimeScene);
 
 }
 
@@ -7012,7 +7041,7 @@ gdjs.MenuCode.userFunc0x1224f40(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x134a1f8(runtimeScene);
+gdjs.MenuCode.userFunc0x1b7e828(runtimeScene);
 
 }
 
@@ -7020,7 +7049,7 @@ gdjs.MenuCode.userFunc0x134a1f8(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x12eb4b0(runtimeScene);
+gdjs.MenuCode.userFunc0x1ae19a8(runtimeScene);
 
 }
 
@@ -7028,7 +7057,7 @@ gdjs.MenuCode.userFunc0x12eb4b0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x10a9200(runtimeScene);
+gdjs.MenuCode.userFunc0x1ae1210(runtimeScene);
 
 }
 
@@ -7036,7 +7065,7 @@ gdjs.MenuCode.userFunc0x10a9200(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x10a99b0(runtimeScene);
+gdjs.MenuCode.userFunc0x1ae0e40(runtimeScene);
 
 }
 
@@ -7044,12 +7073,12 @@ gdjs.MenuCode.userFunc0x10a99b0(runtimeScene);
 {
 
 
-gdjs.MenuCode.userFunc0x1598ea8(runtimeScene);
+gdjs.MenuCode.userFunc0x11e3de0(runtimeScene);
 
 }
 
 
-};gdjs.MenuCode.userFunc0x12a5290 = function GDJSInlineCode(runtimeScene) {
+};gdjs.MenuCode.userFunc0x1805500 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -7075,7 +7104,7 @@ gdjs.MenuCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.MenuCode.userFunc0x12a5290(runtimeScene);
+gdjs.MenuCode.userFunc0x1805500(runtimeScene);
 
 }
 

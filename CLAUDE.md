@@ -115,7 +115,16 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   touch wording (PHRASES, Tap->Click) in every `ui.text`. Hud `desk`: a "Space · label" hint bar with hit tag
   `action`, key list, `Bag (B)` bottom left, no stick; `actionRight` places the second/weapon buttons. Keys in
   `SV.Input.keys` (Shift/Alt come as 1016/2016...). A mouse press on the field = the action button; `cursorWorld()`
-  aims. `Viewport.fit` lets W reach 2560 on desktop. play.js `DESKTOP=1` (or scenario `desktop`): 1280x720, no touch.
+  aims. play.js `DESKTOP=1` (or scenario `desktop`): 1280x720, no touch.
+  - iPadOS Safari has a Mac user agent and Bridge's device type reads only the user agent, so it says "desktop":
+    `SV.Device.ipad()` (MacIntel + touch points) keeps touch controls. Any real finger sets `SV.Device.touched`:
+    touch controls from then on (Area.update rebuilds the HUD when `hud.desk` changes). Scenario `ipad`.
+- `Viewport.fit`: height 1280, width follows the window 560-2560 on every device (Playgama's 640x640 check failed
+  with bars when only desktop widened).
+- While `SV.Platform.halted()` the scene time scale is 0, so sprite animations freeze too (QA Tool pause check).
+- Normal and Iron Man also save when an area scene starts in camp (a new run otherwise had no save until the
+  player walked into camp). Hard still saves only on sleep.
+- QA Tool (Dec 2026): two local agent runs, notes in `tools/publish/QA_TOOL_RUN.md`.
 - Language: `SV.Lang.pick()` once in `SV.Boot` (Bridge `platform.language`, also the mock's; `current` is it if in
   `Platform.Languages`, else 'en'; sets `<html lang>`). No text is translated yet: a translation would key texts
   by `SV.Lang.current`. Never read `navigator.language`. Tested in `bridge` (fake platform says 'de').
@@ -132,7 +141,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

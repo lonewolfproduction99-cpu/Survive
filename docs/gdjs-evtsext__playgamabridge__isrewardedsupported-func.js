@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsRewardedSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsRewardedSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsRewardedSupported.userFunc0x1806658 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsRewardedSupported.userFunc0x1abb318 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.advertisement.isRewardedSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsRewardedSupported.eventsList0 = function(runtime
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsRewardedSupported.userFunc0x1806658(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsRewardedSupported.userFunc0x1abb318(runtimeScene, eventsFunctionContext);
 
 }
 

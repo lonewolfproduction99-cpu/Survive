@@ -175,6 +175,12 @@ SV.Platform = SV.Platform || {
     } catch (e) {
       // ignore
     }
+    // Halted: the scene's clock stops too, so sprite animations (a rabbit's run cycle) freeze with the game.
+    try {
+      if (this.scene) this.scene.getTimeManager().setTimeScale(this.halted() ? 0 : 1);
+    } catch (e) {
+      // ignore
+    }
   },
 
   // ---- interstitial ads: asked for at natural pauses (a new area, the end of a run, back to the menu).
@@ -281,11 +287,13 @@ SV.Platform = SV.Platform || {
 // touch screens never see key hints (1.4.7).
 SV.Device = {
   desktop() {
+    // Any real touch switches to touch controls for good: a touch laptop, or a tablet Bridge took for a computer.
+    if (this.touched) return false;
     if (this.known !== undefined) return this.known;
     let d = false;
     const b = SV.Platform.real();
     if (typeof window !== 'undefined' && window.SV_TEST_DESKTOP !== undefined) d = !!window.SV_TEST_DESKTOP;
-    else if (b && b.device && b.device.type) d = b.device.type === 'desktop';
+    else if (b && b.device && b.device.type) d = b.device.type === 'desktop' && !this.ipad();
     else if (typeof window !== 'undefined') {
       const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       const touch = (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) || 'ontouchstart' in window;
@@ -304,6 +312,14 @@ SV.Device = {
     ['Hold to aim, release to throw.', 'Hold Space or the mouse button to aim, release to throw.'],
     ['tap to switch', 'Q or click to switch'],
   ],
+  // iPadOS Safari shows a Mac user agent, so Bridge (user agent only) says "desktop": a Mac has no touch points.
+  ipad() {
+    try {
+      return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    } catch (e) {
+      return false;
+    }
+  },
   say(s) {
     if (!s || !this.desktop()) return s;
     for (const [a, b] of this.PHRASES) if (s.includes(a)) s = s.split(a).join(b);

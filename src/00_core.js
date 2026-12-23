@@ -155,9 +155,9 @@ SV.Viewport = {
   fit(game) {
     if (typeof window === 'undefined' || !window.innerHeight) return false;
     if (game.getAdaptGameResolutionAtRuntime()) game.setAdaptGameResolutionAtRuntime(false);
-    // Phones: 560-860 wide. Desktop windows are often landscape or square: there the view widens to fill them.
-    const max = SV.Device && SV.Device.desktop() ? 2560 : 860;
-    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, max));
+    // Height is fixed; the width follows the window (560 on a tall phone, up to 2560 in a wide window), so a
+    // square or landscape window (a computer, a tablet, a square embed) is filled with no bars (Playgama 1.6).
+    const W = Math.round(SV.util.clamp((this.H * window.innerWidth) / window.innerHeight, 560, 2560));
     if (W === game.getGameResolutionWidth() && game.getGameResolutionHeight() === this.H) return false;
     game.setGameResolutionSize(W, this.H);
     return true;
@@ -183,7 +183,10 @@ SV.Input = {
     const ids = im.getAllTouchIdentifiers().slice();
     const now = Date.now();
     const fingers = ids.some((id) => id !== 1);
-    if (fingers) this.lastTouchAt = now;
+    if (fingers) {
+      this.lastTouchAt = now;
+      if (SV.Device) SV.Device.touched = true; // a real finger: touch controls from now on
+    }
     const ui = scene.getLayer('UI');
     const seen = {};
     const started = [];

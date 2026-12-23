@@ -278,7 +278,7 @@ SV.Intro = {
   drawHint(g, s) {
     const ui = g.ui;
     const text = typeof s.text === 'function' ? s.text(g) : s.text;
-    const key = SV.run.tutorial.step + '|' + text + '|' + ui.W() + '|' + !!SV.run.over;
+    const key = SV.run.tutorial.step + '|' + text + '|' + ui.W() + '|' + !!SV.run.over + '|' + SV.Device.desktop();
     if (key === this.lastText) return;
     this.lastText = key;
     ui.clear('intro');

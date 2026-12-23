@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__CrossPromoHide = {};
 gdjs.evtsExt__PlaygamaBridge__CrossPromoHide.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__CrossPromoHide.userFunc0x1adc680 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__CrossPromoHide.userFunc0x1b3b4e0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 bridge.crossPromo.hide();
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__CrossPromoHide.eventsList0 = function(runtimeScene
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__CrossPromoHide.userFunc0x1adc680(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__CrossPromoHide.userFunc0x1b3b4e0(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -19,6 +19,7 @@ SV.Hud = class {
     ui.clear('weapon');
     this.secondKey = '';
     this.weaponKey = '';
+    this.keyHelp = null;
     const W = this.W();
     const H = this.H();
     ui.rect(0, 0, W, 150, '10;14;10', 0.62, 'hud', 50);

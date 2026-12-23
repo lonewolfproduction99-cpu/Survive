@@ -46,6 +46,10 @@ SV.Area = class {
     if (SV.run.over === 'rescued') this.openEnd('rescued');
     else if (SV.run.over === 'dead' || SV.Body.dead()) this.die();
     else if (this.wasInCamp) this.openCamp();
+    // A new run or a new area starts in camp: Normal (and Iron Man) save straight away, so a reload or a closed
+    // tab in the first minutes does not lose the run. Hard keeps to its rule (only when you sleep).
+    const rule = SV.Run.difficulty().Save;
+    if (!SV.run.over && !SV.run.tutorial && this.wasInCamp && (rule === 'camp' || rule === 'auto')) SV.Run.save();
     this.updateCamera();
     if (SV.run.tutorial && !SV.run.over) SV.Intro.begin(this);
   }
@@ -648,7 +652,7 @@ SV.Area = class {
     if (this.leaving) return;
     const g = this.scene.getGame();
     SV.Viewport.fit(g);
-    if (this.ui.W() !== this.lastW) {
+    if (this.ui.W() !== this.lastW || this.hud.desk !== SV.Device.desktop()) {
       this.lastW = this.ui.W();
       this.hud.build();
       if (this.panel === 'camp') this.openCamp();

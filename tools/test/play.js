@@ -30,7 +30,10 @@ server.listen(0, async () => {
   // DESKTOP=1 (and the desktop scenario): a mouse and keyboard, no touch screen, a landscape window.
   const desk = !!process.env.DESKTOP || scenario === 'desktop';
   const vw = Number(process.env.VW || (desk ? 1280 : 405)), vh = Number(process.env.VH || 720);
-  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: Number(process.env.DSF || (desk ? 1 : 1.5)), hasTouch: !desk, isMobile: !desk });
+  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: Number(process.env.DSF || (desk ? 1 : 1.5)), hasTouch: !desk, isMobile: !desk,
+    // ipad: iPadOS Safari's default "desktop" user agent, which Bridge reads as a computer.
+    ...(scenario === 'ipad' ? { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15' } : {}) });
+  if (scenario === 'ipad') await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }); });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });

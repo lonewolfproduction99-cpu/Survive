@@ -566,7 +566,12 @@ SV.Panels = {
       return { wolf: 'The wolves dragged you down.', bear: 'The bear mauled you.', boar: 'The boar gored you.' }[p.hurtBy] || 'A wild animal killed you.';
     }
     if (p.water <= 0) return 'You died of thirst.';
-    if (p.heat <= 15) return 'The cold took you in the night.';
+    if (p.heat <= 15) {
+      const h = SV.run.hour;
+      const night = h >= 20 || h < 6;
+      if (p.wet > 60) return night ? 'Soaked through, the cold took you in the night.' : 'Soaked through, you froze to death.';
+      return night ? 'The cold took you in the night.' : 'You froze to death.';
+    }
     if (p.kcal <= 0) return 'You starved.';
     if (p.sick > 0) return 'Sickness wore you down.';
     return 'Your body gave out.';

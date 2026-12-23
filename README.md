@@ -155,7 +155,10 @@ interface are drawn by code.
   is no joystick or round action button. WASD or the arrows walk, Shift runs, C sneaks, Space / E / a click on the
   field acts (hold it to aim; the bow and spear point at the mouse cursor), Q switches weapon, B opens the bag,
   F presses the small button above the "Space" hint. Menus work with the mouse; texts say "click" and name keys
-  instead of taps and the stick. The view widens to fill landscape and square windows. Phones never see key hints.
+  instead of taps and the stick. Phones never see key hints. An iPad (which Bridge takes for a computer) gets touch controls, and on any
+  device the first real touch switches to touch controls.
+- **Any window:** the height is fixed and the width follows the window, so tall phones, tablets, square embeds
+  and wide desktop windows are filled with no bars.
 - **Saving:** Normal saves on entering camp; Hard only when you sleep; Iron Man saves by itself and
   deletes the run when you die.
 
@@ -182,7 +185,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

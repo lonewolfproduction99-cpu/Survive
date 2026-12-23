@@ -26,6 +26,11 @@ module.exports = async (t) => {
   await tapLabel('back');
   // Settings came from the platform (intro marked seen): New run goes straight to the setup.
   await start(t, 'hunter');
+  // The new run is saved on arrival (the camp menu opens by itself, the player has not walked into camp).
+  await sleep(2500);
+  const early = (await calls()).filter((x) => x[0] === 'set' && x[1].includes('survive.run'));
+  console.log('saved on arrival', early.length);
+  if (!early.length) fail('a new run is not saved until the player walks into camp');
   await evalG(() => { gdjs.Survive.run.hour = 10; gdjs.Survive.game.openCamp(); gdjs.Survive.Run.save(); });
   await sleep(2500);
   c = await calls();
