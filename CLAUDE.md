@@ -140,6 +140,8 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   Close goes back to camp there). Pages fit the room under the tabs.
 - Berries: bushes have `bk` (red/orange/white, weights Maps[].BerryKinds) -> Balance.BerryKinds item
   (raspberries, cloudberries, snowberries: mildly poisonous); `SV.World.berryOf(o)`. Art `bush_<kind>_<n>`.
+- Recipes[].MapNeeds[map] replaces Needs on maps where an ingredient does not grow (`SV.Run.needs(r)`; the
+  Island's berry bar: raspberries and a coconut). The `camp` scenario checks no recipe needs a missing berry.
 - `Energy` on an item restores energy when eaten (berry bar: recipe Perk KnowsBars, the Cook; energy bar).
 - Cook profession (PerfectCook): `perfectSpot(info)` is a yellow spot in the green cooking window (also from
   Balance.PerfectSpot.Level of Cooking). Taken off there, the food becomes `<id>+` (SV.item builds it: Perfect

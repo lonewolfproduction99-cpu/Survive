@@ -47,6 +47,10 @@ SV.Run = {
   map() {
     return SV.byId(SV.data.maps, SV.run.map) || SV.data.maps[0];
   },
+  // What a recipe takes on this map: Recipes[].MapNeeds[map] where some of Needs does not grow there.
+  needs(r) {
+    return ((r.MapNeeds || {})[SV.run && SV.run.map]) || r.Needs;
+  },
   profession() {
     return SV.byId(SV.data.professions, SV.run.profession) || {};
   },

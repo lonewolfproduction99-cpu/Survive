@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PlayerExtraPropertyValue = {};
 gdjs.evtsExt__PlaygamaBridge__PlayerExtraPropertyValue.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PlayerExtraPropertyValue.userFunc0x173ccc0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PlayerExtraPropertyValue.userFunc0x1653d28 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const property = eventsFunctionContext.getArgument("Property");
 eventsFunctionContext.returnValue = bridge.player.extra[property];
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__PlayerExtraPropertyValue.eventsList0 = function(ru
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PlayerExtraPropertyValue.userFunc0x173ccc0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PlayerExtraPropertyValue.userFunc0x1653d28(runtimeScene, eventsFunctionContext);
 
 }
 

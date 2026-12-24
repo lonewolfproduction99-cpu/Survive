@@ -264,7 +264,7 @@
    {"Id": "fur_cloak", "Makes": "fur_cloak", "Qty": 1, "Needs": {"wolf_pelt": 2, "cordage": 2}, "Tool": "Knife", "Hours": 1.5, "Skill": "building", "Xp": 40, "Level": 3},
    {"Id": "fur_cloak_bear", "Makes": "fur_cloak", "Qty": 1, "Needs": {"bear_hide": 1, "cordage": 2}, "Tool": "Knife", "Hours": 1.5, "Skill": "building", "Xp": 40, "Level": 3},
    {"Id": "hide_pack_boar", "Makes": "hide_pack", "Qty": 1, "Needs": {"boar_hide": 1, "cordage": 2}, "Tool": "Knife", "Hours": 1, "Skill": "building", "Xp": 30, "Level": 2},
-   {"Id": "berry_bar", "Makes": "berry_bar", "Qty": 1, "Needs": {"berries": 2, "cloudberries": 2, "mushroom": 1}, "Hours": 0.5, "Skill": "cooking", "Xp": 20, "Level": 6, "Perk": "KnowsBars"}
+   {"Id": "berry_bar", "Makes": "berry_bar", "Qty": 1, "Needs": {"berries": 2, "cloudberries": 2, "mushroom": 1}, "Hours": 0.5, "Skill": "cooking", "Xp": 20, "Level": 6, "Perk": "KnowsBars", "MapNeeds": {"island": {"berries": 3, "coconut": 1}}, "_doc": "MapNeeds: other ingredients on maps where some of Needs does not grow (the Island has no cloudberries)."}
  ],
  "Camp": {
   "Fire": {"Needs": {"stick": 3, "dry_grass": 1}, "Skill": "firecraft", "Xp": 20},

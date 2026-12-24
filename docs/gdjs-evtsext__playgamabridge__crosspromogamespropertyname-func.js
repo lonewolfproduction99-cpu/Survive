@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__CrossPromoGamesPropertyName = {};
 gdjs.evtsExt__PlaygamaBridge__CrossPromoGamesPropertyName.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__CrossPromoGamesPropertyName.userFunc0x1243be0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__CrossPromoGamesPropertyName.userFunc0x1876da8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const propertyIndex = eventsFunctionContext.getArgument("PropertyIndex");
 
@@ -24,7 +24,7 @@ gdjs.evtsExt__PlaygamaBridge__CrossPromoGamesPropertyName.eventsList0 = function
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__CrossPromoGamesPropertyName.userFunc0x1243be0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__CrossPromoGamesPropertyName.userFunc0x1876da8(runtimeScene, eventsFunctionContext);
 
 }
 

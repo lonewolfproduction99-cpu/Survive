@@ -91,6 +91,21 @@ module.exports = async (t) => {
   const kc = await evalG(() => [gdjs.Survive.item('cooked_rabbit').Kcal, gdjs.Survive.item('cooked_rabbit+').Kcal, gdjs.Survive.item('cooked_rabbit+').Name]);
   console.log('perfect', JSON.stringify(s.inv['cooked_rabbit+']), JSON.stringify(kc));
   if (!s.inv['cooked_rabbit+'] || kc[1] <= kc[0]) fail('no perfect rabbit');
+  // On every map, each berry a recipe needs grows there (Recipes[].MapNeeds swaps them where not).
+  const missing = await evalG(() => {
+    const SV = gdjs.Survive; const keep = SV.run.map; const out = [];
+    const berryOf = {}; for (const [k, id] of Object.entries(SV.B().BerryKinds)) if (!k.startsWith('_')) berryOf[id] = k;
+    for (const m of SV.data.maps) {
+      SV.run.map = m.Id;
+      const grows = m.BerryKinds || { red: 3, orange: 1, white: 1 };
+      for (const r of SV.data.recipes) for (const id of Object.keys(SV.Run.needs(r))) if (berryOf[id] && !(grows[berryOf[id]] > 0)) out.push(m.Id + ':' + r.Id + ':' + id);
+    }
+    const isl = (SV.run.map = 'island', JSON.stringify(SV.Run.needs(SV.data.recipes.find((r) => r.Id === 'berry_bar'))));
+    SV.run.map = keep;
+    return { out, isl };
+  });
+  console.log('island berry bar', missing.isl, 'missing', JSON.stringify(missing.out));
+  if (missing.out.length) fail('needs a berry the map does not grow: ' + missing.out);
   // A hunter (no perk, low Cooking) sees no spot.
   const hunter = await evalG(() => { const SV = gdjs.Survive; const keep = SV.run.profession; const sk = SV.run.skills.cooking;
     SV.run.profession = 'hunter'; SV.run.skills.cooking = 0; const g = SV.game; const r = g.perfectSpot(g.cookInfo({ id: 'raw_rabbit', t: 0 }));

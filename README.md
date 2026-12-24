@@ -37,7 +37,8 @@ interface are drawn by code.
   - *Fisher*: fishing rod, longer bites and more double catches. Anyone can make a rod.
   - *Medic*: 3 bandages, picks 2 herbs at a time, sickness is milder and shorter, heals faster.
     Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
-  - *Cook*: knows berry bars (raspberries, cloudberries and a mushroom: food plus energy without resting),
+  - *Cook*: knows berry bars (raspberries, cloudberries and a mushroom, or raspberries and a coconut on the
+    Island, which has no cloudberries: food plus energy without resting),
     cooks more at once, and sees a yellow "perfect" spot in the green of the cooking bar: food taken off
     then is worth more calories. Anyone else sees the spot once Cooking reaches level 40.
   - *Scout*: climbs a tall tree for the lookout where there is no lookout rock, walks between areas faster, and the

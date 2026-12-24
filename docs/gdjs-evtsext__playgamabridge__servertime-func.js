@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__ServerTime = {};
 gdjs.evtsExt__PlaygamaBridge__ServerTime.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__ServerTime.userFunc0x18df388 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__ServerTime.userFunc0x19055b0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.serverTime;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__ServerTime.eventsList0 = function(runtimeScene, ev
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__ServerTime.userFunc0x18df388(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__ServerTime.userFunc0x19055b0(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PlatformOnAudioStateChanged = {};
 gdjs.evtsExt__PlaygamaBridge__PlatformOnAudioStateChanged.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PlatformOnAudioStateChanged.userFunc0x10e7be8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PlatformOnAudioStateChanged.userFunc0x1482178 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isPlatformAudioStateChanged;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__PlatformOnAudioStateChanged.eventsList0 = function
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PlatformOnAudioStateChanged.userFunc0x10e7be8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PlatformOnAudioStateChanged.userFunc0x1482178(runtimeScene, eventsFunctionContext);
 
 }
 

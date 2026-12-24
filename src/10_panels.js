@@ -325,7 +325,7 @@ SV.Panels = {
   recipeState(r) {
     const known = SV.Run.level(r.Skill) >= (r.Level || 1) || (r.Perk && SV.Run.perk(r.Perk, false));
     const tool = !r.Tool || SV.Run.hasFlag(r.Tool);
-    return { known, tool, can: known && tool && SV.Run.has(r.Needs) };
+    return { known, tool, can: known && tool && SV.Run.has(SV.Run.needs(r)) };
   },
   openCraft(page) {
     this.craftPage = page === undefined ? this.craftPage || 0 : page;
@@ -339,7 +339,7 @@ SV.Panels = {
     for (const r of list.slice(this.craftPage * per, this.craftPage * per + per)) {
       const st = this.recipeState(r);
       const skill = (SV.byId(SV.data.skills, r.Skill) || {}).Name || r.Skill;
-      let sub = !st.known ? 'Needs ' + skill + ' level ' + r.Level : this.needsText(r.Needs);
+      let sub = !st.known ? 'Needs ' + skill + ' level ' + r.Level : this.needsText(SV.Run.needs(r));
       if (st.known && r.Tool) sub += st.tool ? '' : ' · needs a ' + r.Tool.toLowerCase();
       if (st.known && r.Hours) sub += ' · ' + (r.Hours >= 1 ? r.Hours + ' h' : Math.round(r.Hours * 60) + ' min');
       this.ui.button('craft:' + r.Id, SV.item(r.Makes).Name + (r.Qty > 1 ? ' ×' + r.Qty : ''), box.x, y, box.w, 104, () => this.craft(r), 'panel', 110,
@@ -355,7 +355,7 @@ SV.Panels = {
   },
   craft(r) {
     if (!this.recipeState(r).can) return;
-    SV.Run.spend(r.Needs);
+    SV.Run.spend(SV.Run.needs(r));
     if (r.Tool) SV.Run.useFlag(r.Tool, (SV.B().Wear || {}).KnifeCraft || 1);
     SV.Audio.play('craft');
     SV.Run.add(r.Makes, r.Qty || 1);
