@@ -124,9 +124,20 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - While `SV.Platform.halted()` the scene time scale is 0, so sprite animations freeze too (QA Tool pause check).
 - Normal and Iron Man also save when an area scene starts in camp (a new run otherwise had no save until the
   player walked into camp). Hard still saves only on sleep.
-- Saves only in fair shape: `SV.Run.unsafe()` (Balance.SaveSafe: health, warmth, water, kcal, not bitten in the
-  last HurtHours) makes `SV.Run.save()` keep the last good save and toast why; the camp's Save & quit says
-  "Not saved: too cold". Iron Man (Permadeath) always saves so a quit cannot rewind it. Scenario `saves`.
+- Two saves: the checkpoint `survive.run` (`SV.Run.save()`: the difficulty's rule, only in fair shape:
+  `SV.Run.unsafe()`, Balance.SaveSafe) is where a death goes back to (`load(true)`); the resume save
+  `survive.resume` (`saveResume()`, written by Save & quit whatever your shape) is what Continue loads, so the
+  fire and lean-to are as you left them. A death drops the resume save; Iron Man always saves. Scenario `saves`.
+- Tool wear: `Items[].Uses`; `SV.Run.use(id, n, keep)` / `useFlag(flag, n)` (sturdiest tool with the flag first,
+  `run.wear[id]`), a warning at Balance.Wear.WarnAt, "broke!" and the item leaves the bag. Axe/pick per blow,
+  knife per craft (Tool) and carcass, rod per cast, flint and steel per strike, bow per shot, spear per throw
+  (a snapped spear is not left on the ground), bow drill per fire. Bag shows "% left". Scenario `wear`.
+- Fire by friction needs a crafted bow drill (item `bow_drill`, flag FireDrill); the `fireplow` panel is the bow
+  drill. A glowing ember still fails with Balance.DrillFail (skill, rain); `SV.testDrill` forces it in tests.
+- Player texts never mention areas: distances are miles (`milesFor`), walks miles and hours.
+- Lands: `Travel.Lands` (forest, thick, meadow, rocky, silent, empty) with Mul per object/animal kind, Looks
+  and Seen per map Theme; `SV.Travel.pickLand/landForHint/lookFor/themed`; `area.land`, `area.lm`. Barren lands
+  weighted by Maps[].BarrenMul (Pine Lake 0) x Difficulties[].BarrenMul. Scenario `lands`.
 - Fire before dark: `SV.Dusk` (`src/10_dusk.js`, Balance.DuskWarn). Toasts at 3 h, 1.5 h and at dusk (once
   each per day, `run.duskWarned`) say what the fire lacks (pit and missing materials, lighting, fuel past dusk)
   and "Head back to camp" when far away; the HUD's weather line shows "dark in 1.5 h · fire not lit". Not in the
@@ -158,7 +169,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

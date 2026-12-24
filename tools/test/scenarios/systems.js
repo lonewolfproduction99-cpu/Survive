@@ -3,6 +3,7 @@
 const start = require('./_start');
 module.exports = async (t) => {
   const { shot, sleep, tapLabel, tapGame, rawTap, stick, state, evalG, waitFor } = t;
+  const fail = (m) => { throw new Error(m); };
   await start(t, 'lumberjack');
   await tapLabel('camp:forage');
   // Chop the nearest tree (the Lumberjack's hatchet: 3 chops).
@@ -27,8 +28,28 @@ module.exports = async (t) => {
   await tapLabel('camp:buildfire');
   s = await state();
   console.log('shelter', s.shelter, 'fire', JSON.stringify(s.fire), 'inv', JSON.stringify(s.inv));
-  // No matches: the fire plow. Rub fast.
-  await evalG(() => { gdjs.Survive.Run.remove('matches', 99); gdjs.Survive.game.openCamp(); });
+  // No matches: Light fire needs a bow drill first. Craft one (2 sticks, 1 cordage).
+  await evalG(() => { gdjs.Survive.Run.remove('matches', 99); gdjs.Survive.Run.add('dry_grass', 3); gdjs.Survive.Run.add('stick', 2); gdjs.Survive.game.openCamp(); });
+  await sleep(300);
+  const lightOff = await evalG(() => gdjs.Survive.game.ui.findHit('camp:light'));
+  if (!lightOff || !lightOff.disabled) fail('Light fire should wait for a bow drill');
+  await tapLabel('camp:craft');
+  await tapLabel('craft:cordage');
+  await evalG(() => gdjs.Survive.game.openCraft(1));
+  await sleep(300);
+  if (!(await evalG(() => gdjs.Survive.game.ui.findHit('craft:bow_drill')))) await evalG(() => gdjs.Survive.game.openCraft(0));
+  await tapLabel('craft:bow_drill');
+  if (!(await state()).inv.bow_drill) fail('no bow drill crafted');
+  await tapLabel('craft:back');
+  // A glowing ember that does not catch (forced): no fire, the drill wears.
+  await evalG(() => { gdjs.Survive.testDrill = 1; const g = gdjs.Survive.game; g.openFirePlow(); for (let i = 0; i < 20; i++) g.rub(); });
+  await sleep(600);
+  s = await state();
+  const t1 = await evalG(() => gdjs.Survive.game.ui.toasts.map((x) => x.msg));
+  console.log('failed ember', JSON.stringify(s.fire), JSON.stringify(t1), 'drill wear', await evalG(() => gdjs.Survive.run.wear.bow_drill));
+  if (s.fire.lit || !t1.some((m) => m.includes('died in the tinder'))) fail('the ember should have failed');
+  await evalG(() => { gdjs.Survive.testDrill = 0; gdjs.Survive.game.openCamp(); });
+  await sleep(300);
   await tapLabel('camp:light');
   await shot('31_fireplow');
   const h = await evalG(() => gdjs.Survive.game.ui.findHit('plow:rub'));
@@ -40,7 +61,7 @@ module.exports = async (t) => {
   // Software rendering here is too slow for real rapid taps: rub through the game's own handler.
   if ((await state()).panel === 'fireplow') console.log('  (slow taps did not light it; rubbing quickly in code)');
   console.log('  state now', JSON.stringify(await evalG(() => { const g = gdjs.Survive.game; return [Object.getOwnPropertyNames(Object.getPrototypeOf(g)).join(','), g.panel, gdjs.Survive.run && gdjs.Survive.run.areaNo, g.debugState().scene]; })));
-  if ((await state()).panel !== 'fireplow') { await evalG(() => gdjs.Survive.game.openFirePlow()); }
+  if ((await state()).panel !== 'fireplow' && !(await state()).fire.lit) { await evalG(() => gdjs.Survive.game.openFirePlow()); }
   for (let i = 0; i < 16; i++) { await evalG(() => gdjs.Survive.game.rub()); await sleep(120); }
   await sleep(400);
   s = await state();

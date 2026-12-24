@@ -21,9 +21,11 @@ SV.Beasts = {
     area.beasts = [];
     area.beastRespawns = [];
     if (SV.run.tutorial) return; // the intro has only its own bear
-    for (let i = 0; i < Math.round((map.Boars || 0) * mul); i++) area.beasts.push(this.make(area, 'boar', rnd));
-    for (let i = 0; i < Math.round((map.Foxes || 0) * mul); i++) area.beasts.push(this.make(area, 'fox', rnd));
-    if (rnd() < (map.BearChance || 0)) area.beasts.push(this.make(area, 'bear', rnd));
+    const lm = area.lm || {};
+    const L = (k) => (lm[k] === undefined ? 1 : lm[k]);
+    for (let i = 0; i < Math.round((map.Boars || 0) * mul * L('boars')); i++) area.beasts.push(this.make(area, 'boar', rnd));
+    for (let i = 0; i < Math.round((map.Foxes || 0) * mul * L('foxes')); i++) area.beasts.push(this.make(area, 'fox', rnd));
+    if (rnd() < (map.BearChance || 0) * L('bears')) area.beasts.push(this.make(area, 'bear', rnd));
   },
   make(area, type, rnd) {
     const [x, y] = SV.Deer.openSpot(area, rnd);
@@ -205,7 +207,8 @@ SV.Beasts = {
     const key = run.day + (run.hour < 12 ? -1 : 0); // one roll per night (evening and the small hours)
     if (night && area.wolfNight !== key) {
       area.wolfNight = key;
-      if (Math.random() < Math.min(0.95, map.Wolves * this.danger())) {
+      const lw = (area.lm || {}).wolves;
+      if (Math.random() < Math.min(0.95, map.Wolves * this.danger() * (lw === undefined ? 1 : lw))) {
         const [lo, hi] = SV.B().WolfPack || [2, 3];
         const n = lo + Math.floor(Math.random() * (hi - lo + 1));
         const a = Math.random() * 6.28;

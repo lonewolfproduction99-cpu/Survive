@@ -147,7 +147,7 @@ SV.Weather = {
   stormPutsOut(area, hours) {
     return this.rain() >= 2 && !(area && area.shelter) && Math.random() < (this.W().StormOutPerHour || 0.6) * hours;
   },
-  // Matches and the fire plow struggle in the rain without the lean-to.
+  // Matches and the bow drill struggle in the rain without the lean-to.
   wetFire(area) {
     return this.raining() && !(area && area.shelter);
   },

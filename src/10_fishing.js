@@ -63,6 +63,10 @@ SV.Fishing = {
     const f = this.fish;
     if (!f || f.state !== 'idle') return;
     this.work(0.5);
+    if (SV.Run.useFlag('Rod') && !SV.Run.hasFlag('Rod')) {
+      this.stopFish();
+      return;
+    }
     for (const m of this.passTime(B.FishCastHours || 0.2)) this.ui.toast(m, SV.C.bad);
     if (SV.Body.dead()) {
       this.stopFish();
@@ -134,7 +138,7 @@ SV.Fishing = {
           f.t = this.biteWindow();
         } else {
           f.state = 'idle';
-          this.fishSay('Nothing is biting. Try again later, or in another area.', SV.C.bad);
+          this.fishSay('Nothing is biting. Try again later, or somewhere new.', SV.C.bad);
         }
       }
     } else if (f.state === 'bite') {

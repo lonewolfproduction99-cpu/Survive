@@ -70,8 +70,9 @@ SV.Panels = {
       items.push({ tag: 'camp:buildfire', label: 'Build fire pit', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildFire() });
     } else if (!fire.lit) {
       const m = SV.Run.count('matches');
-      const how = SV.Run.hasFlag('FireSteel') ? 'Strike flint and steel' : m ? 'Use a match (' + m + ' left)' : 'Fire plow (rub sticks)';
-      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34' });
+      const drill = SV.Run.hasFlag('FireDrill');
+      const how = SV.Run.hasFlag('FireSteel') ? 'Flint and steel' : m ? 'Use a match (' + m + ' left)' : drill ? 'Use the bow drill' : 'Craft a bow drill';
+      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34', disabled: !SV.Run.hasFlag('FireSteel') && !m && !drill });
     } else {
       items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h · have ' + SV.Run.count('stick'),
         disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
@@ -109,11 +110,7 @@ SV.Panels = {
       { size: 36, color: '90;110;50', sub: 'Leave camp to gather and hunt' });
   },
   quitNote() {
-    const s = SV.Run.difficulty().Save;
-    if (s === 'sleep') return 'Keeps your last sleep';
-    const why = SV.Run.unsafe();
-    if (why) return 'Not saved: ' + why;
-    return 'Saves now';
+    return 'Continue from here';
   },
   quit() {
     if (SV.run.tutorial) {
@@ -121,7 +118,8 @@ SV.Panels = {
       return;
     }
     const s = SV.Run.difficulty().Save;
-    if (s !== 'sleep') SV.Run.save();
+    if (s !== 'sleep') SV.Run.save(); // a checkpoint too, when in fair shape
+    SV.Run.saveResume();
     this.leaving = true;
     SV.Platform.interstitial('menu');
     this.scene.requestChange(gdjs.SceneChangeRequest.REPLACE_SCENE, 'Menu');
@@ -140,6 +138,7 @@ SV.Panels = {
     // Flint and steel: sparks every time, but they struggle in the rain like a match.
     if (SV.Run.hasFlag('FireSteel')) {
       this.work(0.5);
+      SV.Run.useFlag('FireSteel');
       if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
         this.ui.toast('Sparks hiss out on the wet tinder. Try again, or build a lean-to.', SV.C.bad);
         if (this.panel === 'cook') this.openCook();
@@ -158,6 +157,10 @@ SV.Panels = {
         return;
       }
       this.fireLit(true);
+      return;
+    }
+    if (!SV.Run.hasFlag('FireDrill')) {
+      this.ui.toast('No matches: craft a bow drill (2 sticks, 1 cordage) to make fire by friction.', SV.C.bad);
       return;
     }
     this.openFirePlow();
@@ -193,12 +196,12 @@ SV.Panels = {
     this.ui.toast('Your lean-to keeps off the wind and rain (+' + (SV.B().ShelterWarmth || 7) + '°C in camp).', SV.C.good);
     this.openCamp();
   },
-  // ---------- fire plow: rub fast enough to make an ember ----------
+  // ---------- bow drill: saw fast enough to make an ember (the panel keeps its old name, fireplow) ----------
   openFirePlow() {
     const B = SV.B();
-    const box = this.openPanel('fireplow', 'Fire plow', 700);
+    const box = this.openPanel('fireplow', 'Bow drill', 700);
     this.plow = { heat: 0, time: B.FirePlowSeconds || 12, box };
-    this.ui.text('Tap Rub! as fast as you can. Keep the heat up until the ember glows.' + (SV.Weather.wetFire(this.area) ? ' The rain makes it harder.' : ''), box.x, box.y, 26, SV.C.text, 'panel', 110,
+    this.ui.text('Tap Saw! as fast as you can. Keep the heat up until the ember glows, then hope it catches.' + (SV.Weather.wetFire(this.area) ? ' The rain makes it harder.' : ''), box.x, box.y, 26, SV.C.text, 'panel', 110,
       { w: box.w, wrap: true });
     this.ui.rect(box.x, box.y + 110, box.w, 50, '0;0;0', 0.6, 'panel', 105, 10);
     this.plowFill = SV.paint(this.scene, 'UI', box.x + 4, box.y + 114, 106, (o) => {
@@ -207,7 +210,7 @@ SV.Panels = {
     });
     this.ui.add(this.plowFill, 'panel');
     this.plowText = this.ui.text('', box.x, box.y + 180, 26, SV.C.quiet, 'panel', 110);
-    this.ui.button('plow:rub', 'Rub!', box.x + box.w / 2 - 150, box.y + 240, 300, 200, () => this.rub(), 'panel', 110,
+    this.ui.button('plow:rub', 'Saw!', box.x + box.w / 2 - 150, box.y + 240, 300, 200, () => this.rub(), 'panel', 110,
       { size: 48, color: '130;80;36' });
     this.ui.button('plow:stop', 'Give up', box.x + box.w / 2 - 110, box.y + 470, 220, 80, () => this.openCamp(), 'panel', 110, { size: 26 });
     this.updatePlow(0);
@@ -227,9 +230,21 @@ SV.Panels = {
     pl.heat = Math.max(0, pl.heat - (B.FirePlowCoolPerSec || 22) * dt * (SV.run.player.energy < 20 ? 1.4 : 1));
     this.plowFill.setScaleX(Math.max(0.001, (Math.min(100, pl.heat) / 100) * ((pl.box.w - 8) / 100)));
     this.plowText.setText('Heat ' + Math.round(Math.min(100, pl.heat)) + '%   ·   ' + Math.max(0, Math.ceil(pl.time)) + ' s');
-    if (pl.heat >= 100 || pl.time <= 0) SV.Input.hold(700); // fingers still tapping Rub!
+    if (pl.heat >= 100 || pl.time <= 0) SV.Input.hold(700); // fingers still tapping Saw!
     if (pl.heat >= 100) {
       this.plow = null;
+      // The ember glows; it may still not catch the tinder (less often with skill, more in the rain).
+      const F = B.DrillFail || {};
+      let fail = Math.max(F.Min || 0.1, (F.Base || 0.4) - SV.Run.level('firecraft') * (F.PerLevel || 0.015));
+      if (SV.Weather.wetFire(this.area)) fail += F.Rain || 0.15;
+      if (SV.testDrill !== undefined) fail = SV.testDrill; // play-tests
+      SV.Run.useFlag('FireDrill');
+      if (Math.random() < fail) {
+        this.xp('firecraft', 6);
+        this.ui.toast('The ember glowed, then died in the tinder. Try again.', SV.C.bad);
+        this.openCamp();
+        return;
+      }
       this.fireLit(false);
     } else if (pl.time <= 0) {
       this.plow = null;
@@ -273,6 +288,7 @@ SV.Panels = {
   craft(r) {
     if (!this.recipeState(r).can) return;
     SV.Run.spend(r.Needs);
+    if (r.Tool) SV.Run.useFlag(r.Tool, (SV.B().Wear || {}).KnifeCraft || 1);
     SV.Audio.play('craft');
     SV.Run.add(r.Makes, r.Qty || 1);
     SV.run.stats.crafted++;
@@ -348,6 +364,8 @@ SV.Panels = {
       const info = [SV.util.kg((it.Kg || 0) * n) + ' kg'];
       if (it.Kcal) info.push(it.Kcal + ' kcal');
       if (knows && it.Poison) info.splice(1, 1, 'poisonous'); // its kcal do not matter then
+      const left = SV.Run.wearLeft(id);
+      if (left !== null && left < 1) info.push(Math.round(left * 100) + '% left');
       this.ui.text(info.join(' · '), box.x + 58, two ? y + 4 + nt.getHeight() + 2 : y + 50, 20, knows && it.Poison ? SV.C.bad : SV.C.quiet, 'panel', 110, { w: nameW });
       let bx = box.x + box.w;
       for (const [label, fn] of acts.reverse()) {
@@ -469,11 +487,13 @@ SV.Panels = {
     const n = run.remaining;
     // On the harder difficulties distances are harder to judge.
     const fuzzy = SV.Run.dif('LostChance', 0) >= 0.3; // Hard and Iron Man
-    const mi = (k) => ' (roughly ' + SV.Travel.milesFor(k) + ' miles)';
-    const text = n <= 1 ? 'The road is just beyond the next ridge!' : fuzzy ? 'The road looks ' + n + ' to ' + (n + 1) + ' areas away' + mi(n + 0.5) : 'The road looks about ' + n + ' areas away' + mi(n);
+    // Only miles: how far the road looks (a range on the harder difficulties).
+    const lo = SV.Travel.milesFor(n);
+    const hi = SV.Travel.milesFor(n + 1);
+    const text = n <= 1 ? 'The road is just beyond the next ridge!' : fuzzy ? 'The road looks ' + lo + ' to ' + hi + ' miles away' : 'The road looks about ' + lo + ' miles away';
     // short: for the camp menu's Travel button.
-    const short = n <= 1 ? 'The road is close!' : 'Road: ' + (fuzzy ? n + '-' + (n + 1) : 'about ' + n) + ' areas';
-    run.known = { areaNo: run.areaNo, remaining: n, text, short };
+    const short = n <= 1 ? 'The road is close!' : 'Road: ' + (fuzzy ? lo + '-' + hi : 'about ' + lo) + ' miles';
+    run.known = { areaNo: run.areaNo, remaining: n, text, short, miles: run.miles || 0 };
     if (first) this.xp('navigation', 30);
     this.openLookout();
   },
@@ -546,7 +566,7 @@ SV.Panels = {
     const cause = this.deathCause();
     const lines = kind === 'rescued'
       ? ['You made it out of the wilderness after ' + plural(run.day, 'day') + ', walking ' + (run.miles || 0) + ' miles in ' + (run.hoursWalked || 0) + ' hours.']
-      : [cause, 'You survived ' + plural(run.day, 'day') + ' and walked ' + (run.miles || 0) + ' miles (' + plural(run.areaNo, 'area') + ').'];
+      : [cause, 'You survived ' + plural(run.day, 'day') + ' and walked ' + (run.miles || 0) + ' miles in ' + plural(run.hoursWalked || 0, 'hour') + '.'];
     lines.push('Food eaten: ' + run.stats.eaten + ' kcal · Rabbits: ' + run.stats.caught + ' · Items made: ' + run.stats.crafted);
     const sc = SV.Board.record(run, kind);
     if (sc) {
@@ -564,7 +584,7 @@ SV.Panels = {
       this.ui.text('Iron Man: this run is gone.', box.x, y + 10, 26, SV.C.bad, 'panel', 110);
       y += 60;
     }
-    const save = kind === 'dead' && !perma ? SV.Run.load() : null;
+    const save = kind === 'dead' && !perma ? SV.Run.load(true) : null;
     if (save) {
       this.ui.button('end:load', 'Load last save', box.x, box.bottom - 200, box.w, 90, () => {
         SV.run = save;

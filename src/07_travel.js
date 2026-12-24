@@ -25,11 +25,28 @@ SV.Travel = {
     const mph = T.MilesPerHour || 2;
     const opts = dirs.map((dir, i) => {
       const hours = Math.round((lo + Math.random() * (hi - lo)) * nav * 2) / 2;
+      // The land it leads to. The road's way: any land. A detour: half the time the map's own hint (and the
+      // land it describes), half the time a land seen for what it is.
+      let land;
+      let hint;
+      if (i === toward) {
+        land = this.pickLand();
+        hint = tw.pop() || '';
+      } else if (Math.random() < 0.5 && sd.length) {
+        hint = sd.pop();
+        land = this.landForHint(hint);
+      } else {
+        land = this.pickLand();
+        const seen = this.themed(land.Seen);
+        hint = SV.util.pick(seen) || sd.pop() || '';
+        if (!seen.length) land = this.landForHint(hint);
+      }
       return {
         dir,
         kind: i === toward ? 'toward' : 'side',
-        hint: (i === toward ? tw.pop() : sd.pop()) || '', // what a lookout shows
-        look: vague.pop() || 'Forest', // all you can tell from the ground
+        land: land.Id,
+        hint, // what a lookout shows
+        look: this.lookFor(land, vague), // all you can tell from the ground
         hours,
         miles: Math.round(hours * mph * (0.85 + Math.random() * 0.3) * 2) / 2, // rough ground: not quite steady
       };
@@ -42,6 +59,36 @@ SV.Travel = {
       opts[right || !others.length ? toward : others[Math.floor(Math.random() * others.length)]].hunch = true;
     }
     return opts;
+  },
+  // ----- Lands (Travel.Lands): meadows, rocky ground, silent woods, empty plains... -----
+  lands() {
+    return (SV.data.travel || {}).Lands || [{ Id: 'forest', Weight: 1, Mul: {} }];
+  },
+  land(id) {
+    return this.lands().find((l) => l.Id === id) || this.lands()[0];
+  },
+  // A random land; barren ones only where the map and difficulty allow (BarrenMul).
+  pickLand() {
+    const barren = (SV.Run.map().BarrenMul === undefined ? 1 : SV.Run.map().BarrenMul) * SV.Run.dif('BarrenMul', 1);
+    const ws = this.lands().map((l) => (l.Weight || 1) * (l.Barren ? barren : 1));
+    let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < ws.length; i++) if ((r -= ws[i]) <= 0) return this.lands()[i];
+    return this.lands()[0];
+  },
+  landForHint(hint) {
+    const h = (hint || '').toLowerCase();
+    return this.lands().find((l) => (l.Signs || []).some((s) => h.includes(s))) || this.lands()[0];
+  },
+  // The walking description: the land's own look for the map's theme; plain forest uses the map's looks.
+  // A land's texts for the map's theme ({default, snow, sand, swamp}).
+  themed(t) {
+    if (!t || Array.isArray(t)) return t || [];
+    return t[SV.Run.theme()] || t.default || [];
+  },
+  lookFor(land, vague) {
+    const list = this.themed(land.Looks);
+    if (list.length) return SV.util.pick(list);
+    return vague.pop() || 'Through the forest';
   },
   // The ways out of an area, fixed once looked at (saved with the area).
   paths(area) {
@@ -59,8 +106,9 @@ SV.Travel = {
     const k = SV.run.known;
     if (!k) return 'Way unknown';
     if (k.areaNo !== SV.run.areaNo) {
-      const n = SV.run.areaNo - k.areaNo;
-      return 'Looked ' + n + (n === 1 ? ' area' : ' areas') + ' back';
+      // Miles walked since that look (older saves: no miles kept, so just "a while back").
+      const mi = k.miles === undefined ? null : Math.round((SV.run.miles || 0) - k.miles);
+      return mi === null ? 'Last look: a while back' : 'Last look: ' + mi + ' mi back';
     }
     return k.short || k.text;
   },
@@ -133,7 +181,7 @@ SV.Travel = {
       else run.remaining = Math.max(0, run.remaining - 1);
     } else if (Math.random() < SV.Run.dif('LostChance', 0) * lostMul * nav * (scouted ? 0.5 : 1)) run.remaining += 1;
     run.areaNo += 1;
-    run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint);
+    run.area = SV.World.generate(run.areaNo, opt.kind, opt.hint, opt.land);
     run.player.x = run.area.cx;
     run.player.y = run.area.cy + 40;
     if (run.player.wet > 50) msgs.push('You arrive soaked. Dry off by a fire.');

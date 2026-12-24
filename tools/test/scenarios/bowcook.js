@@ -17,12 +17,17 @@ module.exports = async (t) => {
   await tapLabel('camp:light');
   // Crafting: bow stave, bow, arrows.
   await tapLabel('camp:craft');
-  await tapLabel('craft:bow_stave');
-  await tapLabel('craft:next');
+  // Turn to the page that has each recipe.
+  const craftTap = async (tag) => {
+    let n = 0;
+    while (!(await evalG((g) => gdjs.Survive.game.ui.findHit(g), tag)) && n++ < 6) await tapLabel('craft:next');
+    await tapLabel(tag);
+  };
+  await craftTap('craft:bow_stave');
   await shot('20_craft_bow');
-  await tapLabel('craft:bow');
-  await tapLabel('craft:arrow');
-  await tapLabel('craft:arrow');
+  await craftTap('craft:bow');
+  await craftTap('craft:arrow');
+  await craftTap('craft:arrow');
   s = await state();
   console.log('after craft', JSON.stringify(s.inv), 'hour', s.hour.toFixed(2));
   await tapLabel('craft:back');

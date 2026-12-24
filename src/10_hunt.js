@@ -74,17 +74,19 @@ SV.Hunt = {
     if (a.w === 'bow') {
       if (!SV.Run.count('arrow')) return;
       SV.Run.remove('arrow');
+      SV.Run.use('bow');
       this.work(0.5);
       SV.Intro.note('throw');
       SV.Audio.play('bow');
       this.shot = { kind: 'arrow', x: p.x, y: p.y, angle, left: range, speed: (B.ArrowSpeed || 1500) * (0.6 + 0.4 * draw), dmg: draw >= 1 ? 2 : 1 };
     } else {
       if (!SV.Run.count('spear')) return;
+      const snapped = SV.Run.use('spear', 1, true); // it flies, then lies broken
       SV.Run.remove('spear');
       this.work(1);
       SV.Intro.note('throw');
       SV.Audio.play('throw');
-      this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1 };
+      this.shot = { kind: 'spear', x: p.x, y: p.y, angle, left: range, speed: B.SpearSpeed || 1000, dmg: 1, snapped };
     }
     this.view.drawShot(this.shot);
   },
@@ -124,7 +126,7 @@ SV.Hunt = {
       this.dropItem(D.Drop || 'raw_rabbit', hitR.x, hitR.y);
       SV.run.stats.caught++;
       this.xp('hunting', D.HuntXp || 30);
-      this.ui.toast('Hit! Pick up the rabbit' + (s.kind === 'spear' ? ' and your spear.' : '.'), SV.C.good);
+      this.ui.toast('Hit! Pick up the rabbit' + (s.kind === 'spear' && !s.snapped ? ' and your spear.' : '.'), SV.C.good);
       land = true;
     } else if (hitD) {
       const D = SV.Deer.def();
@@ -166,8 +168,12 @@ SV.Hunt = {
         kept = false;
         this.ui.toast('The arrow broke.');
       }
+      if (s.snapped) {
+        kept = false;
+        this.ui.toast('Your spear snapped. Make a new one at camp (Craft).', SV.C.bad);
+      }
       if (kept) this.dropItem(s.kind === 'arrow' ? 'arrow' : 'spear', s.x, s.y);
-      if (!hitR && !hitD && !hitB) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : 'Missed. Go and get your spear.');
+      if (!hitR && !hitD && !hitB) this.ui.toast(s.kind === 'arrow' ? (kept ? 'Missed. Fetch your arrow.' : 'Missed.') : s.snapped ? 'Missed.' : 'Missed. Go and get your spear.');
     }
   },
   butcher(o) {
@@ -175,6 +181,7 @@ SV.Hunt = {
       this.ui.toast('You need a knife to butcher it. (Craft a stone knife from 2 stones.)', SV.C.bad);
       return;
     }
+    SV.Run.useFlag('Knife', (SV.B().Wear || {}).KnifeButcher || 2);
     const D = o.beast ? SV.Beasts.def(o.beast) : SV.Deer.def();
     const got = [];
     const meat = o.beast ? o.meat || 0 : o.meat || D.DropQty || 3;

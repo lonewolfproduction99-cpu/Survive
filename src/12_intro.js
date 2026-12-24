@@ -98,7 +98,7 @@ SV.Intro = {
     },
     {
       id: 'lookout',
-      text: 'There is the road! Once you walk on, it is easy to get turned around: find a big rock to climb in each new area and check your way.',
+      text: 'There is the road! Once you walk on, it is easy to get turned around: find a big rock to climb wherever you camp and check your way.',
       tag: (g) => (g.panel === 'lookout' ? 'lookout:down' : null),
       done: (g) => g.panel !== 'lookout',
     },

@@ -31,6 +31,9 @@ SV.item = (id) => SV.data.items[id] || { Name: id, Kg: 0, Color: '255;0;255' };
 SV.byId = (list, id) => (list || []).find((x) => x.Id === id);
 
 SV.util = {
+  pick(list) {
+    return list && list.length ? list[Math.floor(Math.random() * list.length)] : undefined;
+  },
   clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
   lerp: (a, b, t) => a + (b - a) * t,
   dist: (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by),

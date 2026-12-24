@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PlatformIsAudioEnabled = {};
 gdjs.evtsExt__PlaygamaBridge__PlatformIsAudioEnabled.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PlatformIsAudioEnabled.userFunc0x17cc1f8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PlatformIsAudioEnabled.userFunc0x17fd378 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.platformAudioState !== null
     ? gdjs._playgamaBridgeExtension.platformAudioState
@@ -20,7 +20,7 @@ gdjs.evtsExt__PlaygamaBridge__PlatformIsAudioEnabled.eventsList0 = function(runt
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PlatformIsAudioEnabled.userFunc0x17cc1f8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PlatformIsAudioEnabled.userFunc0x17fd378(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -153,6 +153,7 @@ SV.Area = class {
   die() {
     SV.run.over = 'dead';
     if (SV.Run.difficulty().Permadeath) SV.Run.clear();
+    else SV.Run.dropResume(); // Continue now goes back to the last checkpoint
     this.stick = null;
     this.aim = null;
     this.openEnd('dead');
@@ -338,6 +339,7 @@ SV.Area = class {
             break;
           }
           o.chops = (o.chops || 0) + 1;
+          SV.Run.useFlag('Axe');
           const need = Math.max(2, (B.ChopsPerTree || 5) - SV.Run.perk('ChopBonus', 0) - Math.floor(SV.Run.level('woodcutting') / 10));
           this.xp('woodcutting', 3);
           this.shake = 0.15;
@@ -405,6 +407,7 @@ SV.Area = class {
         return;
       }
       this.work(1);
+      SV.Run.useFlag('Knife');
       this.view.addObj(SV.Deer.carcass(a, tr.x + 10, tr.y + 6, 0));
       tr.state = 'sprung';
       tr.escaped = false;
@@ -435,6 +438,7 @@ SV.Area = class {
   mine(o) {
     const B = SV.B();
     o.hits = (o.hits || 0) + 1;
+    SV.Run.useFlag('Pick');
     const need = Math.max(2, (B.RockHits || 6) - SV.Run.perk('MineBonus', 0) - Math.floor(SV.Run.level('mining') / 10));
     this.xp('mining', 3);
     this.shake = 0.15;

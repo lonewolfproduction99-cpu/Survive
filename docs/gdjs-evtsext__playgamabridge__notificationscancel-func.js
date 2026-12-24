@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__NotificationsCancel = {};
 gdjs.evtsExt__PlaygamaBridge__NotificationsCancel.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__NotificationsCancel.userFunc0x198e810 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__NotificationsCancel.userFunc0x14360c8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 gdjs._playgamaBridgeExtension.isLastActionCompletedSuccessfully = false;
 
@@ -31,7 +31,7 @@ gdjs.evtsExt__PlaygamaBridge__NotificationsCancel.eventsList0 = function(runtime
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__NotificationsCancel.userFunc0x198e810(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__NotificationsCancel.userFunc0x14360c8(runtimeScene, eventsFunctionContext);
 
 }
 

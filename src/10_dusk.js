@@ -45,7 +45,7 @@ SV.Dusk = {
     const far = left < 2 && this.far(area);
     let what;
     if (pr.kind === 'pit') what = pr.miss.length ? 'Build a fire pit at camp: you still need ' + pr.miss.join(' and ') + '.' : 'Build a fire pit at camp: you have what it takes.';
-    else if (pr.kind === 'light') what = (far ? 'Head back to camp and light your fire' : 'Light your fire at camp') + (pr.tools ? '.' : ': with no matches the fire plow takes a while.');
+    else if (pr.kind === 'light') what = (far ? 'Head back to camp and light your fire' : 'Light your fire at camp') + (pr.tools ? '.' : SV.Run.hasFlag('FireDrill') ? ': with no matches the bow drill takes a while.' : ': with no matches, craft a bow drill.');
     else what = 'Your fire burns out at about ' + SV.util.fmtHour((Math.round(pr.outAt * 4) / 4) % 24) + ': gather sticks to keep it going into the night.';
     const back = far && pr.kind !== 'light' ? ' Head back to camp.' : '';
     return when + ' ' + what + back;

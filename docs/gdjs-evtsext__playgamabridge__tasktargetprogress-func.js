@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__TaskTargetProgress = {};
 gdjs.evtsExt__PlaygamaBridge__TaskTargetProgress.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__TaskTargetProgress.userFunc0x174ef48 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__TaskTargetProgress.userFunc0x139b430 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const t = gdjs._playgamaBridgeExtension.tasksList[eventsFunctionContext.getArgument("TaskIndex")];
 const tg = t && t.targets && t.targets[eventsFunctionContext.getArgument("TargetIndex")];
@@ -21,7 +21,7 @@ gdjs.evtsExt__PlaygamaBridge__TaskTargetProgress.eventsList0 = function(runtimeS
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__TaskTargetProgress.userFunc0x174ef48(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__TaskTargetProgress.userFunc0x139b430(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__ShowInterstitial = {};
 gdjs.evtsExt__PlaygamaBridge__ShowInterstitial.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__ShowInterstitial.userFunc0x16d53f8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__ShowInterstitial.userFunc0x1a874e0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const placement = eventsFunctionContext.getArgument("Placement");
 bridge.advertisement.showInterstitial(placement);
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__ShowInterstitial.eventsList0 = function(runtimeSce
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__ShowInterstitial.userFunc0x16d53f8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__ShowInterstitial.userFunc0x1a874e0(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsShareSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsShareSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsShareSupported.userFunc0x113a928 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsShareSupported.userFunc0x1754868 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.social.isShareSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsShareSupported.eventsList0 = function(runtimeSce
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsShareSupported.userFunc0x113a928(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsShareSupported.userFunc0x1754868(runtimeScene, eventsFunctionContext);
 
 }
 

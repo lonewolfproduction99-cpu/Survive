@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertiesCount = {};
 gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertiesCount.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertiesCount.userFunc0x1391a18 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertiesCount.userFunc0x13e8698 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.paymentsPurchases.length > 0
     ? Object.keys(gdjs._playgamaBridgeExtension.paymentsPurchases[0] || {}).length
@@ -21,7 +21,7 @@ gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertiesCount.eventsList0 = func
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertiesCount.userFunc0x1391a18(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__PaymentsPurchasePropertiesCount.userFunc0x13e8698(runtimeScene, eventsFunctionContext);
 
 }
 

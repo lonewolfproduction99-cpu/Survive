@@ -92,7 +92,7 @@ SV.Platform = SV.Platform || {
   },
   // Every key the game keeps, read in one call.
   keys() {
-    return [SV.SAVE_KEY, SV.Audio.KEY, SV.Board.KEY];
+    return [SV.SAVE_KEY, SV.RESUME_KEY, SV.Audio.KEY, SV.Board.KEY];
   },
   loadStored() {
     const keys = this.keys();

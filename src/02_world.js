@@ -6,7 +6,7 @@ SV.now = () => SV.run.day * 24 + SV.run.hour; // absolute in-game hour
 
 SV.World = {
   // kind: 'toward' (closer to rescue) or 'side' (a detour); hint biases what grows there
-  generate(no, kind, hint) {
+  generate(no, kind, hint, landId) {
     const B = SV.B();
     const map = SV.Run.map();
     const seed = (SV.run.seed + no * 7919) >>> 0;
@@ -26,6 +26,13 @@ SV.World = {
     if (h.includes('pine') || h.includes('firewood') || h.includes('coconut') || h.includes('woods')) mul.trees = 1.5;
     if (h.includes('mushroom')) mul.mushrooms = 1.8;
     if (h.includes('fish')) mul.fish = 1.8;
+    // The land (Travel.Lands): meadows have hardly a tree, silent woods no animals, an empty plain almost nothing.
+    const land = SV.Travel.land(landId || 'forest');
+    const lm = Object.assign({}, land.Mul || {});
+    area.land = land.Id;
+    area.lm = lm;
+    const L = (k) => (lm[k] === undefined ? 1 : lm[k]);
+    for (const k of Object.keys(mul)) mul[k] *= L(k);
 
     // The creek: a wandering line across the area, kept away from the camp. On the island it is the
     // sea: a wide band along one edge of the area (salt: no drinking, but good fishing).
@@ -92,14 +99,14 @@ SV.World = {
     place('rock', Math.round((map.Rocks || 20) * mul.rocks * 0.45), 26, (r) => ({ solid: true, size: r.range(0.8, 1.3) }));
     const maxB = 4;
     place('bush', Math.round((map.Bushes || 24) * mul.bushes), 24, () => ({ berries: maxB, max: maxB, regrowAt: 0 }));
-    place('stick', map.Sticks || 30, 10, (r) => ({ a: r.range(0, Math.PI) }), trees);
-    place('stone', Math.round((map.Rocks || 20) * mul.rocks * 0.7), 9);
-    place('grass', map.Grass || 24, 14);
+    place('stick', Math.round((map.Sticks || 30) * L('sticks')), 10, (r) => ({ a: r.range(0, Math.PI) }), trees);
+    place('stone', Math.round((map.Rocks || 20) * (mul.rocks / L('rocks')) * L('stones') * 0.7), 9);
+    place('grass', Math.round((map.Grass || 24) * L('grass')), 14);
     place('mushroom', Math.round((map.Mushrooms || 10) * mul.mushrooms), 9, (r) => ({ red: r.next() < 0.35 }), trees);
-    place('herb', map.Herbs || 0, 10);
+    place('herb', Math.round((map.Herbs || 0) * L('herbs')), 10);
     // Fresh water where the creek is salt (or none): small springs.
     place('spring', map.Springs || 0, 40);
-    place('burrow', map.Burrows || 3, 16);
+    place('burrow', Math.round((map.Burrows || 3) * L('burrows')), 16);
     // Some areas have a hill: climb it to see where you are and which way the road lies.
     if (R.next() < Math.min(0.95, SV.Run.dif('LookoutChance', 0.5) * (map.LookoutMul || 1))) place('hill', 1, 105, (r) => ({ solid: true, size: 1 }));
     // A few sticks and stones right outside camp, so the first fire is in reach.
@@ -111,7 +118,7 @@ SV.World = {
     }
     // Rabbits live around the burrows.
     const burrows = area.objs.filter((o) => o.t === 'burrow');
-    const nRabbits = Math.max(1, Math.round((map.Rabbits || 5) * mul.rabbits * (SV.Run.difficulty().Animals || 1)));
+    const nRabbits = mul.rabbits <= 0 ? 0 : Math.max(1, Math.round((map.Rabbits || 5) * mul.rabbits * (SV.Run.difficulty().Animals || 1)));
     for (let i = 0; i < nRabbits && burrows.length; i++) {
       const b = burrows[i % burrows.length];
       area.rabbits.push(SV.Animals.newRabbit(area, b, R));

@@ -17,7 +17,8 @@ SV.Deer = {
     area.blood = area.blood || [];
     const map = SV.Run.map();
     const h = (area.hint || '').toLowerCase();
-    let n = (map.Deer || 0) * (SV.Run.difficulty().Animals || 1) * (h.includes('meadow') ? 1.5 : 1);
+    const lm = area.lm || {};
+    let n = (map.Deer || 0) * (SV.Run.difficulty().Animals || 1) * (h.includes('meadow') ? 1.5 : 1) * (lm.deer === undefined ? 1 : lm.deer);
     n = Math.round(n);
     for (let i = 0; i < n; i++) area.deer.push(this.newDeer(area, R));
   },

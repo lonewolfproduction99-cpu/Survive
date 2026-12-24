@@ -3,6 +3,10 @@ const SV = (gdjs.Survive = gdjs.Survive || {});
 // SV.run is the single source of truth. Everything the Area scene shows is rebuilt from it, so a
 // saved run (localStorage key survive.run) restores the whole game.
 SV.SAVE_KEY = 'survive.run';
+// Two saves: the checkpoint (SAVE_KEY, made by the difficulty's rule and only in fair shape) is where a death
+// takes you back; the resume save (RESUME_KEY, written by Save & quit whatever your shape) is where Continue
+// picks up, so the fire, the lean-to and everything else are as you left them. A death drops the resume save.
+SV.RESUME_KEY = 'survive.resume';
 SV.SAVE_VERSION = 1;
 
 SV.Run = {
@@ -113,6 +117,46 @@ SV.Run = {
     return Object.keys(SV.run.inv).some((id) => SV.item(id)[flag]);
   },
 
+  // ----- Tool wear: an item with Uses breaks after that many (run.wear[id]: spent on the one in use) -----
+  // The tool used for a job: the sturdiest one you carry with that flag.
+  toolFor(flag) {
+    const ids = Object.keys(SV.run.inv).filter((id) => SV.run.inv[id] > 0 && SV.item(id)[flag]);
+    ids.sort((a, b) => (SV.item(b).Uses || 1e9) - (SV.item(a).Uses || 1e9));
+    return ids[0] || null;
+  },
+  // Share of the worn one's uses left (null for things that never wear out).
+  wearLeft(id) {
+    const u = SV.item(id).Uses;
+    if (!u) return null;
+    return Math.max(0, 1 - ((SV.run.wear || {})[id] || 0) / u);
+  },
+  // Spend n uses of an item. Returns true when it broke: it leaves the bag (unless keep) and you are told.
+  use(id, n, keep) {
+    const it = SV.item(id);
+    if (!it.Uses || !id) return false;
+    const w = (SV.run.wear = SV.run.wear || {});
+    const W = SV.B().Wear || {};
+    const before = (w[id] || 0) / it.Uses;
+    w[id] = (w[id] || 0) + (n || 1);
+    const ui = SV.game && SV.game.ui;
+    if (w[id] >= it.Uses) {
+      w[id] = 0;
+      if (!keep) {
+        this.remove(id, 1);
+        if (ui) ui.toast('Your ' + it.Name.toLowerCase() + ' broke!' + (this.count(id) ? ' You have another.' : ''), SV.C.bad);
+        if (SV.Audio) SV.Audio.play('mine', 0.8);
+      }
+      return true;
+    }
+    const at = W.WarnAt || 0.8;
+    if (before < at && w[id] / it.Uses >= at && ui) ui.toast('Your ' + it.Name.toLowerCase() + ' is wearing out.', SV.C.accent);
+    return false;
+  },
+  useFlag(flag, n) {
+    const id = this.toolFor(flag);
+    return id ? this.use(id, n) : false;
+  },
+
   // ----- Time -----
   // Real seconds -> in-game hours (a whole day lasts Balance.DayMinutes real minutes).
   hoursFor(seconds) {
@@ -172,26 +216,41 @@ SV.Run = {
     const why = this.unsafe();
     if (why) {
       if (this.skipped !== why && SV.game && SV.game.ui && SV.game.ui.toast) {
-        SV.game.ui.toast('Not saved: you are ' + why + '. Your last save is kept.', SV.C.bad);
+        SV.game.ui.toast('No safe save while you are ' + why + ': if you die, you go back to your last one.', SV.C.bad);
       }
       this.skipped = why;
       return false;
     }
     this.skipped = null;
-    SV.Store.set(SV.SAVE_KEY, JSON.stringify(SV.run));
     SV.run.savedAt = SV.run.day * 24 + SV.run.hour;
+    const json = JSON.stringify(SV.run);
+    SV.Store.set(SV.SAVE_KEY, json);
+    SV.Store.set(SV.RESUME_KEY, json);
     return true;
   },
-  load() {
-    try {
-      const r = JSON.parse(SV.Store.get(SV.SAVE_KEY) || 'null');
-      if (r && r.v === SV.SAVE_VERSION && !r.over) return r;
-    } catch (e) {
-      // a broken save is ignored
-    }
-    return null;
+  // Save & quit: where you are now, always (Continue loads it).
+  saveResume() {
+    if (!SV.run || SV.run.over || SV.run.tutorial) return;
+    SV.Store.set(SV.RESUME_KEY, JSON.stringify(SV.run));
+  },
+  dropResume() {
+    SV.Store.remove(SV.RESUME_KEY);
+  },
+  // Continue: the resume save, else the checkpoint. checkpoint: only the checkpoint (after a death).
+  load(checkpoint) {
+    const read = (key) => {
+      try {
+        const r = JSON.parse(SV.Store.get(key) || 'null');
+        if (r && r.v === SV.SAVE_VERSION && !r.over) return r;
+      } catch (e) {
+        // a broken save is ignored
+      }
+      return null;
+    };
+    return (!checkpoint && read(SV.RESUME_KEY)) || read(SV.SAVE_KEY);
   },
   clear() {
     SV.Store.remove(SV.SAVE_KEY);
+    SV.Store.remove(SV.RESUME_KEY);
   },
 };
