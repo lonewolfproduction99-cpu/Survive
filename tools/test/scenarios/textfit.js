@@ -22,7 +22,11 @@ module.exports = async (t) => {
   };
   const profs = await evalG(() => gdjs.Survive.data.professions.filter((p) => p.Playable !== false).map((p) => p.Id));
   for (const prof of profs) {
-    await tapLabel('new');
+    // The first tap after the title appears is sometimes lost on the big desktop canvas: tap until it opens.
+    for (let i = 0; i < 4 && !(await evalG(() => gdjs.Survive.game.ui.findHit('difficulty:normal'))); i++) {
+      await tapLabel('new');
+      await sleep(400);
+    }
     await tapLabel('difficulty:normal');
     await tapLabel('map:pinelake');
     await check('difficulty+map');
