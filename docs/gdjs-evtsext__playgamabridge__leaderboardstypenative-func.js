@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNative = {};
 gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNative.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNative.userFunc0x1118740 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNative.userFunc0x1290840 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.leaderboards.type === 'native';
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNative.eventsList0 = function(runt
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNative.userFunc0x1118740(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNative.userFunc0x1290840(runtimeScene, eventsFunctionContext);
 
 }
 

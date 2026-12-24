@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__RemoteConfigValue = {};
 gdjs.evtsExt__PlaygamaBridge__RemoteConfigValue.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__RemoteConfigValue.userFunc0x195b9d0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__RemoteConfigValue.userFunc0x1482a08 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const key = eventsFunctionContext.getArgument("Key");
 const { remoteConfig } = gdjs._playgamaBridgeExtension;
@@ -22,7 +22,7 @@ gdjs.evtsExt__PlaygamaBridge__RemoteConfigValue.eventsList0 = function(runtimeSc
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__RemoteConfigValue.userFunc0x195b9d0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__RemoteConfigValue.userFunc0x1482a08(runtimeScene, eventsFunctionContext);
 
 }
 

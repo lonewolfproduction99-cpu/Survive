@@ -27,7 +27,17 @@ SV.loadData = function (scene) {
   return SV.data;
 };
 SV.B = () => SV.data.balance;
-SV.item = (id) => SV.data.items[id] || { Name: id, Kg: 0, Color: '255;0;255' };
+// An id ending in '+' is the perfectly cooked version of a food: more calories (Balance.PerfectSpot).
+SV.item = (id) => {
+  const it = SV.data.items[id];
+  if (it) return it;
+  if (id && id.endsWith('+') && SV.data.items[id.slice(0, -1)]) {
+    const base = SV.data.items[id.slice(0, -1)];
+    const mul = (SV.B().PerfectSpot || {}).KcalMul || 1.35;
+    return (SV.data.items[id] = Object.assign({}, base, { Name: 'Perfect ' + base.Name.toLowerCase(), Kcal: Math.round((base.Kcal || 0) * mul), Perfect: true }));
+  }
+  return { Name: id, Kg: 0, Color: '255;0;255' };
+};
 SV.byId = (list, id) => (list || []).find((x) => x.Id === id);
 
 SV.util = {

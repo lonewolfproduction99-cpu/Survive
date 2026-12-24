@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnMultiplayerMessageReceived = {};
 gdjs.evtsExt__PlaygamaBridge__OnMultiplayerMessageReceived.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnMultiplayerMessageReceived.userFunc0x19773a0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnMultiplayerMessageReceived.userFunc0x1254d88 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isMultiplayerMessageReceived;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__OnMultiplayerMessageReceived.eventsList0 = functio
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnMultiplayerMessageReceived.userFunc0x19773a0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnMultiplayerMessageReceived.userFunc0x1254d88(runtimeScene, eventsFunctionContext);
 
 }
 

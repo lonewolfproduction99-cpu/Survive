@@ -98,7 +98,15 @@ SV.World = {
     const trees = area.objs.filter((o) => o.t === 'tree');
     place('rock', Math.round((map.Rocks || 20) * mul.rocks * 0.45), 26, (r) => ({ solid: true, size: r.range(0.8, 1.3) }));
     const maxB = 4;
-    place('bush', Math.round((map.Bushes || 24) * mul.bushes), 24, () => ({ berries: maxB, max: maxB, regrowAt: 0 }));
+    // Which berries: Maps[].BerryKinds weights (red raspberries, orange cloudberries, white snowberries).
+    const bkw = Object.entries(map.BerryKinds || { red: 3, orange: 1, white: 1 }).filter(([, w]) => w > 0);
+    const berryKind = (r) => {
+      if (SV.run.tutorial) return 'red'; // the intro teaches the red ones
+      let w = r.next() * bkw.reduce((t, k) => t + k[1], 0);
+      for (const [k, n] of bkw) if ((w -= n) <= 0) return k;
+      return bkw[0][0];
+    };
+    place('bush', Math.round((map.Bushes || 24) * mul.bushes), 24, (r) => ({ berries: maxB, max: maxB, regrowAt: 0, bk: berryKind(r) }));
     place('stick', Math.round((map.Sticks || 30) * L('sticks')), 10, (r) => ({ a: r.range(0, Math.PI) }), trees);
     place('stone', Math.round((map.Rocks || 20) * (mul.rocks / L('rocks')) * L('stones') * 0.7), 9);
     place('grass', Math.round((map.Grass || 24) * L('grass')), 14);
@@ -132,6 +140,10 @@ SV.World = {
     return area;
   },
 
+  // The berry a bush gives (older saves: raspberries).
+  berryOf(o) {
+    return ((SV.B().BerryKinds || {})[o.bk || 'red']) || 'berries';
+  },
   // Distance from (x, y) to the creek's middle line.
   creekDist(area, x, y) {
     const p = area.creek && area.creek.pts;

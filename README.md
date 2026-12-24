@@ -37,6 +37,9 @@ interface are drawn by code.
   - *Fisher*: fishing rod, longer bites and more double catches. Anyone can make a rod.
   - *Medic*: 3 bandages, picks 2 herbs at a time, sickness is milder and shorter, heals faster.
     Herbal tea (2 herbs and boiled water) cures sickness; bandages can be made from herbs and cordage.
+  - *Cook*: knows berry bars (raspberries, cloudberries and a mushroom: food plus energy without resting),
+    cooks more at once, and sees a yellow "perfect" spot in the green of the cooking bar: food taken off
+    then is worth more calories. Anyone else sees the spot once Cooking reaches level 40.
   - *Scout*: climbs a tall tree for the lookout where there is no lookout rock, walks between areas faster, and the
     compass stops wrong turns on Hard and Iron Man.
 - **Intro:** the first New run offers a guided intro (or Skip): walk, gather sticks, a stone and grass,
@@ -193,7 +196,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands|camp>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

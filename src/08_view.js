@@ -124,6 +124,7 @@ SV.View = class {
   }
   // Which picture an item uses when it lies on the ground (and in lists later).
   static icon(id) {
+    if (id && id.endsWith('+')) id = id.slice(0, -1); // a perfect one looks the same
     const map = {
       stick: 'icon_stick', stone: 'icon_stone', dry_grass: 'icon_dry_grass', log: 'icon_log', cordage: 'icon_cordage',
       berries: 'icon_berries', mushroom: 'mushroom', red_mushroom: 'mushroom_red', roasted_mushroom: 'mushroom',
@@ -136,7 +137,7 @@ SV.View = class {
       pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',
       flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
       smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
-      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', bow_drill: 'icon_stave', deer_snare: 'snare', stakes: 'icon_stave',
+      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', bow_drill: 'icon_stave', cloudberries: 'icon_cloudberries', snowberries: 'icon_snowberries', berry_bar: 'icon_berry_bar', deer_snare: 'snare', stakes: 'icon_stave',
       raw_pork: 'icon_raw_meat', raw_bear: 'icon_raw_meat', cooked_pork: 'icon_cooked_meat', cooked_bear: 'icon_cooked_meat',
       pork_jerky: 'icon_dried_meat', bear_jerky: 'icon_dried_meat', boar_hide: 'icon_hide_boar', fox_pelt: 'icon_pelt_fox',
       wolf_pelt: 'icon_pelt_wolf', bear_hide: 'icon_hide_bear', fur_hat: 'icon_fur_hat', fur_cloak: 'icon_fur_cloak',
@@ -167,7 +168,7 @@ SV.View = class {
         z = SV.View.yz(ob.y + 10);
         break;
       case 'bush':
-        anim = 'bush_' + Math.max(0, Math.min(6, ob.berries | 0));
+        anim = 'bush_' + (ob.bk && ob.bk !== 'red' ? ob.bk + '_' : '') + Math.max(0, Math.min(6, ob.berries | 0));
         z = SV.View.yz(ob.y + 12);
         break;
       case 'rock':

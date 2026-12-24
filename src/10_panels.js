@@ -70,9 +70,9 @@ SV.Panels = {
       items.push({ tag: 'camp:buildfire', label: 'Build fire pit', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildFire() });
     } else if (!fire.lit) {
       const m = SV.Run.count('matches');
-      const drill = SV.Run.hasFlag('FireDrill');
-      const how = SV.Run.hasFlag('FireSteel') ? 'Flint and steel' : m ? 'Use a match (' + m + ' left)' : drill ? 'Use the bow drill' : 'Craft a bow drill';
-      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34', disabled: !SV.Run.hasFlag('FireSteel') && !m && !drill });
+      const ways = this.fireWays();
+      const how = ways.length > 1 ? 'Choose how' : !ways.length ? 'Craft a bow drill' : ways[0].id === 'match' ? 'Use a match (' + m + ' left)' : ways[0].label;
+      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34', disabled: !ways.length });
     } else {
       items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h · have ' + SV.Run.count('stick'),
         disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
@@ -90,8 +90,8 @@ SV.Panels = {
     const rackDone = a.rack && a.rack.items.filter((s) => s.t >= (B.SmokeHours || 4)).length;
     items.push({ tag: 'camp:rack', label: 'Smoking rack', sub: !a.rack ? 'Light food for travel' : rackDone ? rackDone + ' ready' : a.rack.items.length + ' / ' + (B.SmokeSlots || 4) + ' hanging',
       disabled: !fire.built, onTap: () => this.openRack() });
-    items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
-    items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
+    items.push({ tag: 'camp:craft', label: 'Craft / Bag', sub: 'Make things, eat, drink', onTap: () => this.openCraft() });
+    items.push({ tag: 'camp:rest', label: 'Rest', sub: 'Choose how long', onTap: () => this.openRest() });
     const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
     items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'At night or when tired' : fire.cook.length ? 'Your food will burn!' : SV.Weather.raining() && !a.shelter ? 'You will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
@@ -134,36 +134,72 @@ SV.Panels = {
     this.ui.toast('Fire pit ready. Now light it.', SV.C.good);
     this.openCamp();
   },
-  lightFire() {
-    // Flint and steel: sparks every time, but they struggle in the rain like a match.
-    if (SV.Run.hasFlag('FireSteel')) {
+  // The ways you can light a fire now: flint and steel, a match, the bow drill.
+  fireWays() {
+    const ways = [];
+    const pct = (id) => {
+      const l = SV.Run.wearLeft(id);
+      return l !== null && l < 1 ? ' · ' + Math.round(l * 100) + '% left' : '';
+    };
+    const steel = SV.Run.toolFor('FireSteel');
+    if (steel) ways.push({ id: 'steel', label: 'Flint and steel', sub: 'Sparks every time' + pct(steel) });
+    const m = SV.Run.count('matches');
+    if (m) ways.push({ id: 'match', label: 'Match', sub: m + ' left' });
+    const drill = SV.Run.toolFor('FireDrill');
+    if (drill) ways.push({ id: 'drill', label: 'Bow drill', sub: 'Hard work, may fail' + pct(drill) });
+    return ways;
+  },
+  // how: 'steel', 'match' or 'drill'. Without it: the only way there is, or a choice when there are several.
+  lightFire(how) {
+    const ways = this.fireWays();
+    if (!how) {
+      if (ways.length > 1) {
+        this.openLight();
+        return;
+      }
+      how = ways.length ? ways[0].id : null;
+    }
+    const back = () => (this.panel === 'cook' ? this.openCook() : this.openCamp());
+    if (how === 'steel' && SV.Run.hasFlag('FireSteel')) {
+      // Flint and steel: sparks every time, but they struggle in the rain like a match.
       this.work(0.5);
       SV.Run.useFlag('FireSteel');
       if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
         this.ui.toast('Sparks hiss out on the wet tinder. Try again, or build a lean-to.', SV.C.bad);
-        if (this.panel === 'cook') this.openCook();
-        else this.openCamp();
+        back();
         return;
       }
       this.fireLit('steel');
       return;
     }
-    if (SV.Run.count('matches')) {
+    if (how === 'match' && SV.Run.count('matches')) {
       SV.Run.remove('matches');
       if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
         this.ui.toast('The match fizzles out in the rain. A lean-to would keep it dry.', SV.C.bad);
-        if (this.panel === 'cook') this.openCook();
-        else this.openCamp();
+        back();
         return;
       }
       this.fireLit(true);
       return;
     }
-    if (!SV.Run.hasFlag('FireDrill')) {
-      this.ui.toast('No matches: craft a bow drill (2 sticks, 1 cordage) to make fire by friction.', SV.C.bad);
+    if (how === 'drill' && SV.Run.hasFlag('FireDrill')) {
+      this.openFirePlow();
       return;
     }
-    this.openFirePlow();
+    this.ui.toast('No matches: craft a bow drill (2 sticks, 1 cordage) to make fire by friction.', SV.C.bad);
+  },
+  // Pick how to light it.
+  openLight() {
+    const from = this.panel;
+    const box = this.openPanel('light', 'Light the fire', 640);
+    let y = box.y;
+    const t = this.ui.text('How do you want to light it?' + (SV.Weather.wetFire(this.area) ? ' The rain makes every way harder.' : ''), box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 16;
+    for (const w of this.fireWays()) {
+      this.ui.button('light:' + w.id, w.label, box.x, y, box.w, 100, () => this.lightFire(w.id), 'panel', 110, { size: 30, sub: w.sub, color: '110;70;34' });
+      y += 112;
+    }
+    this.ui.button('light:back', 'Back', box.x, box.bottom - 90, box.w, 84, () => (from === 'cook' ? this.openCook() : this.openCamp()), 'panel', 110, { size: 28 });
   },
   fireLit(match) {
     SV.Audio.play('ignite');
@@ -253,6 +289,37 @@ SV.Panels = {
       this.openCamp();
     }
   },
+  // ---------- resting: choose how long (Balance.RestHours) ----------
+  openRest() {
+    const R = SV.B().RestHours || {};
+    const step = R.Step || 0.5;
+    this.restHours = SV.util.clamp(this.restHours || R.Default || 1, R.Min || 0.5, R.Max || 4);
+    const box = this.openPanel('rest', 'Rest', 640);
+    const per = SV.B().RestEnergyPerHour || 8;
+    let y = box.y;
+    const t = this.ui.text('Sit by the fire and get your strength back. Time passes: you still get hungry and thirsty.', box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 24;
+    const h = this.restHours;
+    const fmt = (x) => (x >= 1 ? x + ' h' : Math.round(x * 60) + ' min');
+    this.ui.button('rest:minus', '-', box.x, y, 120, 110, () => { this.restHours = h - step; this.openRest(); }, 'panel', 110, { size: 48, disabled: h <= (R.Min || 0.5) });
+    this.ui.button('rest:plus', '+', box.x + box.w - 120, y, 120, 110, () => { this.restHours = h + step; this.openRest(); }, 'panel', 110, { size: 48, disabled: h >= (R.Max || 4) });
+    this.ui.text(fmt(h), box.x + 130, y + 14, 44, SV.C.text, 'panel', 110, { w: box.w - 260, align: 'center' });
+    const gain = Math.round(per * h);
+    const p = SV.run.player;
+    this.ui.text('Energy +' + gain + ' (now ' + Math.round(p.energy) + '%)', box.x + 130, y + 70, 22, SV.C.quiet, 'panel', 110, { w: box.w - 260, align: 'center' });
+    y += 140;
+    this.ui.button('rest:go', 'Rest ' + fmt(h), box.x, y, box.w, 100, () => this.sleep(h, false), 'panel', 110, { size: 32, color: '90;110;50', disabled: p.energy >= 100 });
+    this.ui.button('rest:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  // Tabs at the top of the craft and bag panels (in camp): switch between them.
+  craftBagTabs(box, on) {
+    const w = (box.w - 12) / 2;
+    const tab = (tag, label, x, active, fn) => this.ui.button(tag, label, x, box.y, w, 64, fn, 'panel', 110,
+      { size: 26, color: active ? '90;110;50' : SV.C.panel2, outline: active ? SV.C.accent : null });
+    tab('tab:craft', 'Craft', box.x, on === 'craft', () => this.openCraft());
+    tab('tab:bag', 'Bag', box.x + w + 12, on === 'bag', () => this.openBag(0));
+    return box.y + 78;
+  },
   // ---------- crafting ----------
   // Some recipes need a tool (a knife) and take time; a profession perk can skip the level.
   recipeState(r) {
@@ -263,11 +330,12 @@ SV.Panels = {
   openCraft(page) {
     this.craftPage = page === undefined ? this.craftPage || 0 : page;
     const box = this.openPanel('craft', 'Craft', 1060);
-    const per = 6;
     const list = SV.data.recipes;
+    let y = this.craftBagTabs(box, 'craft');
+    // As many recipes as fit between the tabs and the page buttons.
+    const per = Math.max(3, Math.min(6, Math.floor((box.bottom - 186 - y) / 114)));
     const pages = Math.ceil(list.length / per);
     this.craftPage = SV.util.clamp(this.craftPage, 0, pages - 1);
-    let y = box.y;
     for (const r of list.slice(this.craftPage * per, this.craftPage * per + per)) {
       const st = this.recipeState(r);
       const skill = (SV.byId(SV.data.skills, r.Skill) || {}).Name || r.Skill;
@@ -329,10 +397,11 @@ SV.Panels = {
     const inCamp = SV.World.inCamp(this.area, SV.run.player.x, SV.run.player.y);
     const box = this.openPanel('bag', 'Bag  ' + SV.util.kg(SV.Run.weight()) + ' / ' + SV.Run.carryLimit() + ' kg', 1060);
     const ids = Object.keys(SV.run.inv).sort((a, b) => SV.item(a).Name.localeCompare(SV.item(b).Name));
-    const per = 6;
+    // In camp the bag shares its panel with Craft (tabs at the top) and goes back to the camp menu.
+    let y = inCamp ? this.craftBagTabs(box, 'bag') : box.y;
+    const per = Math.max(3, Math.min(6, Math.floor((box.bottom - 186 - y) / 98)));
     const pages = Math.max(1, Math.ceil(ids.length / per));
     this.bagPage = Math.min(this.bagPage, pages - 1);
-    let y = box.y;
     if (!ids.length) this.ui.text('Your bag is empty.', box.x, y, 28, SV.C.quiet, 'panel', 110);
     const knows = SV.Run.perk('KnowsPlants', false) || SV.Run.level('foraging') >= 15;
     for (const id of ids.slice(this.bagPage * per, this.bagPage * per + per)) {
@@ -380,7 +449,8 @@ SV.Panels = {
       this.ui.text((this.bagPage + 1) + ' / ' + pages, box.x + box.w / 2 - 30, box.bottom - 160, 26, SV.C.quiet, 'panel', 110);
       this.ui.button('bag:next', '>', box.x + box.w - 120, box.bottom - 180, 120, 76, () => this.openBag(this.bagPage + 1), 'panel', 110, { disabled: this.bagPage >= pages - 1 });
     }
-    this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
+    if (inCamp) this.ui.button('bag:close', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+    else this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
   },
   eat(id) {
     SV.Audio.play('eat');

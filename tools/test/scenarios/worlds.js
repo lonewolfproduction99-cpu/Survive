@@ -62,6 +62,8 @@ module.exports = async (t) => {
   await sleep(400);
   if ((await state()).fire.built === false) await tapLabel('camp:buildfire');
   await tapLabel('camp:light');
+  // Flint and steel and matches: the game asks which.
+  if ((await state()).panel === 'light') await tapLabel('light:steel');
   s = await state();
   if (!s.fire.lit) fail('flint and steel did not light the fire');
   console.log('fire lit with flint and steel');

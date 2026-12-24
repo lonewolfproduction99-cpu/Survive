@@ -70,7 +70,7 @@ SV.Cooking = {
         { size: 22, sub: 'have ' + SV.Run.count('stick'), disabled: !SV.Run.count('stick') || f.fuel >= (SV.B().FireMaxHours || 10) });
     } else {
       this.ui.button('cook:light', 'Light fire', box.x + box.w - 196, y - 6, 196, 70, () => this.lightFire(), 'panel', 110,
-        { size: 22, color: '110;70;34', sub: SV.Run.hasFlag('FireSteel') ? 'flint and steel' : SV.Run.count('matches') ? 'with a match' : SV.Run.hasFlag('FireDrill') ? 'bow drill' : 'need a bow drill' });
+        { size: 22, color: '110;70;34', sub: ((w) => (w.length > 1 ? 'choose how' : !w.length ? 'need a bow drill' : w[0].id === 'match' ? 'with a match' : w[0].label.toLowerCase()))(this.fireWays()) });
     }
     y += Math.max(76, head.getHeight() + 14);
     this.ui.text('On the fire (' + f.cook.length + ' / ' + slots + ')', box.x, y, 26, SV.C.accent, 'panel', 110);
@@ -89,6 +89,9 @@ SV.Cooking = {
       this.ui.rect(bx, by, barW, 24, '120;80;60', 1, 'panel', 105, 6);
       this.ui.rect(bx + barW * (info.need / info.end), by, barW * wDone, 24, '110;170;80', 1, 'panel', 106, 0);
       if (info.burnAt) this.ui.rect(bx + barW * (info.burnAt / info.end), by, barW * (1 - info.burnAt / info.end), 24, '40;30;26', 1, 'panel', 106, 0);
+      // The perfect moment (the Cook, or a high Cooking level): a yellow spot inside the green.
+      const spot = this.perfectSpot(info);
+      if (spot) this.ui.rect(bx + barW * (spot[0] / info.end), by + 3, barW * ((spot[1] - spot[0]) / info.end), 18, '250;220;70', 1, 'panel', 107, 4);
       const marker = SV.paint(this.scene, 'UI', bx, by - 6, 108, (o) => {
         SV.fill(o, '255;250;230', 1);
         o.drawRectangle(-3, 0, 3, 36);
@@ -132,12 +135,23 @@ SV.Cooking = {
         return;
       }
       r.marker.setX(r.bx + r.barW * info.frac);
-      const txt = info.state === 'raw' ? (!this.area.fire.lit ? 'Fire out' : SV.item(r.s.id).Boils ? 'Heating' : 'Cooking') : info.state === 'done' ? (SV.item(r.s.id).Boils ? 'Boiled' : 'Ready!') : 'Burnt';
+      const spot = info.state === 'done' && this.perfectSpot(info);
+      const now = spot && r.s.t >= spot[0] && r.s.t <= spot[1];
+      const txt = info.state === 'raw' ? (!this.area.fire.lit ? 'Fire out' : SV.item(r.s.id).Boils ? 'Heating' : 'Cooking') : now ? 'Perfect!' : info.state === 'done' ? (SV.item(r.s.id).Boils ? 'Boiled' : 'Ready!') : 'Burnt';
       if (r.status.getText() !== txt) {
         r.status.setText(txt);
-        r.status.setColor(info.state === 'done' ? SV.C.good : info.state === 'burnt' ? SV.C.bad : SV.C.text);
+        r.status.setColor(now ? '250;220;70' : info.state === 'done' ? SV.C.good : info.state === 'burnt' ? SV.C.bad : SV.C.text);
       }
     }
+  },
+  // [from, to] in cooking hours: the perfect moment, for the Cook and from Balance.PerfectSpot.Level of Cooking.
+  perfectSpot(info) {
+    const P = SV.B().PerfectSpot || {};
+    if (!info.burnAt) return null; // boiling water has no perfect moment
+    if (!SV.Run.perk('PerfectCook', false) && SV.Run.level('cooking') < (P.Level || 40)) return null;
+    const win = info.burnAt - info.need;
+    const a = info.need + win * (P.Start || 0.3);
+    return [a, a + win * (P.Width || 0.25)];
   },
   putOn(id) {
     const f = this.area.fire;
@@ -159,11 +173,14 @@ SV.Cooking = {
       SV.Run.add(s.id);
       if (s.t > 0.01) this.ui.toast('Not done yet. It goes back in your bag raw.');
     } else if (info.state === 'done') {
-      const to = it.Cooks || it.Boils;
+      let to = it.Cooks || it.Boils;
+      const good = info.burnAt && s.t <= info.need + (info.burnAt - info.need) * 0.4; // early in the window: more xp
+      const spot = this.perfectSpot(info);
+      const perfect = spot && s.t >= spot[0] && s.t <= spot[1];
+      if (perfect) to += '+';
       SV.Run.add(to);
-      const perfect = info.burnAt && s.t <= info.need + (info.burnAt - info.need) * 0.4;
-      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) + (perfect ? C.PerfectXp || 8 : 0));
-      this.ui.toast(perfect ? 'Perfectly cooked: ' + SV.item(to).Name.toLowerCase() + '!' : 'Got: ' + SV.item(to).Name.toLowerCase(), SV.C.good);
+      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) + (good || perfect ? C.PerfectXp || 8 : 0));
+      this.ui.toast(perfect ? 'Perfect! ' + SV.item(to).Name.replace(/^Perfect /, '') + ' worth ' + SV.item(to).Kcal + ' kcal.' : good ? 'Nicely cooked: ' + SV.item(to).Name.toLowerCase() + '!' : 'Got: ' + SV.item(to).Name.toLowerCase(), SV.C.good);
     } else {
       if ((it.Kg || 0) >= 0.5) {
         SV.Run.add('charred_meat');

@@ -208,7 +208,7 @@ SV.Area = class {
       else if (o.t === 'stone') label = 'Pick up stone';
       else if (o.t === 'grass') label = 'Pull dry grass';
       else if (o.t === 'mushroom') label = 'Pick mushroom';
-      else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
+      else if (o.t === 'bush' && o.berries > 0) label = 'Pick ' + SV.item(SV.World.berryOf(o)).Name.toLowerCase();
       else if (o.t === 'tree' && o.nuts > 0) label = 'Shake palm';
       else if (o.t === 'tree' && climbTrees && (o.size || 1) >= 0.95 && o.kind !== 'tree_palm') label = 'Climb tree';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
@@ -316,12 +316,13 @@ SV.Area = class {
           break;
         case 'bush': {
           const n = 1 + SV.Run.perk('BerryBonus', 0) + Math.floor(SV.Run.level('foraging') / 15);
-          SV.Run.add('berries', n);
+          const bid = SV.World.berryOf(o);
+          SV.Run.add(bid, n);
           if (o.berries === o.max) o.regrowAt = SV.now() + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
           o.berries--;
           this.view.drawObj(o);
           this.xp('foraging', 5);
-          this.ui.toast('+' + n + ' berries', SV.C.good);
+          this.ui.toast('+' + n + ' ' + SV.item(bid).Name.toLowerCase(), SV.C.good);
           break;
         }
         case 'tree': {

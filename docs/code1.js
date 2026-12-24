@@ -25,7 +25,7 @@ gdjs.AreaCode.GDForest_9595sandObjects1= [];
 gdjs.AreaCode.GDForest_9595sandObjects2= [];
 
 
-gdjs.AreaCode.userFunc0x1b345b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1693f98 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: core (namespace, data, utilities, storage, viewport, touch input) =====
 // Every file in src/ becomes one JavaScript event of the "Systems" external events sheet
@@ -56,7 +56,17 @@ SV.loadData = function (scene) {
   return SV.data;
 };
 SV.B = () => SV.data.balance;
-SV.item = (id) => SV.data.items[id] || { Name: id, Kg: 0, Color: '255;0;255' };
+// An id ending in '+' is the perfectly cooked version of a food: more calories (Balance.PerfectSpot).
+SV.item = (id) => {
+  const it = SV.data.items[id];
+  if (it) return it;
+  if (id && id.endsWith('+') && SV.data.items[id.slice(0, -1)]) {
+    const base = SV.data.items[id.slice(0, -1)];
+    const mul = (SV.B().PerfectSpot || {}).KcalMul || 1.35;
+    return (SV.data.items[id] = Object.assign({}, base, { Name: 'Perfect ' + base.Name.toLowerCase(), Kcal: Math.round((base.Kcal || 0) * mul), Perfect: true }));
+  }
+  return { Name: id, Kg: 0, Color: '255;0;255' };
+};
 SV.byId = (list, id) => (list || []).find((x) => x.Id === id);
 
 SV.util = {
@@ -294,7 +304,7 @@ SV.mix = function (c1, c2, t) {
 };
 
 };
-gdjs.AreaCode.userFunc0x13b5930 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1694020 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the run (one survival attempt): setup, skills, bag, time, saving =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -554,7 +564,7 @@ SV.Run = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1b34790 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x14f7b00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: areas (generation, objects, creek, regrowth) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -656,7 +666,15 @@ SV.World = {
     const trees = area.objs.filter((o) => o.t === 'tree');
     place('rock', Math.round((map.Rocks || 20) * mul.rocks * 0.45), 26, (r) => ({ solid: true, size: r.range(0.8, 1.3) }));
     const maxB = 4;
-    place('bush', Math.round((map.Bushes || 24) * mul.bushes), 24, () => ({ berries: maxB, max: maxB, regrowAt: 0 }));
+    // Which berries: Maps[].BerryKinds weights (red raspberries, orange cloudberries, white snowberries).
+    const bkw = Object.entries(map.BerryKinds || { red: 3, orange: 1, white: 1 }).filter(([, w]) => w > 0);
+    const berryKind = (r) => {
+      if (SV.run.tutorial) return 'red'; // the intro teaches the red ones
+      let w = r.next() * bkw.reduce((t, k) => t + k[1], 0);
+      for (const [k, n] of bkw) if ((w -= n) <= 0) return k;
+      return bkw[0][0];
+    };
+    place('bush', Math.round((map.Bushes || 24) * mul.bushes), 24, (r) => ({ berries: maxB, max: maxB, regrowAt: 0, bk: berryKind(r) }));
     place('stick', Math.round((map.Sticks || 30) * L('sticks')), 10, (r) => ({ a: r.range(0, Math.PI) }), trees);
     place('stone', Math.round((map.Rocks || 20) * (mul.rocks / L('rocks')) * L('stones') * 0.7), 9);
     place('grass', Math.round((map.Grass || 24) * L('grass')), 14);
@@ -690,6 +708,10 @@ SV.World = {
     return area;
   },
 
+  // The berry a bush gives (older saves: raspberries).
+  berryOf(o) {
+    return ((SV.B().BerryKinds || {})[o.bk || 'red']) || 'berries';
+  },
   // Distance from (x, y) to the creek's middle line.
   creekDist(area, x, y) {
     const p = area.creek && area.creek.pts;
@@ -794,7 +816,7 @@ SV.World = {
 };
 
 };
-gdjs.AreaCode.userFunc0x14d5820 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a2aab8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: animals (rabbits), tracks and snares =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1056,7 +1078,7 @@ SV.Animals = {
 };
 
 };
-gdjs.AreaCode.userFunc0x18b4c50 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x125c5f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: wild animals beyond rabbits and deer (boar, fox, wolves, bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1413,7 +1435,7 @@ SV.Beasts = {
 };
 
 };
-gdjs.AreaCode.userFunc0x19bb660 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x19acd48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: deer (stalking, wounding, blood trails, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1722,7 +1744,7 @@ SV.Deer = {
 };
 
 };
-gdjs.AreaCode.userFunc0x15a42f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1552400 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the body (calories, water, body heat, energy, health, sickness) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -1837,10 +1859,14 @@ SV.Body = {
       p.water = Math.min(100, p.water + it.Water);
       msgs.push('+' + it.Water + '% water');
     }
+    if (it.Energy) {
+      p.energy = Math.min(100, p.energy + it.Energy);
+      msgs.push('+' + it.Energy + ' energy');
+    }
     if (it.Poison) {
       p.sick = Math.max(p.sick, it.Poison);
-      p.health = Math.max(1, p.health - 12);
-      msgs.push('Your stomach cramps. That mushroom was poisonous!');
+      p.health = Math.max(1, p.health - (it.Poison >= 5 ? 12 : 6));
+      msgs.push('Your stomach cramps. The ' + it.Name.toLowerCase() + ' ' + (it.Name.endsWith('s') ? 'were' : 'was') + ' poisonous!');
     } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul') * SV.Run.perk('SickMul', 1)) {
       p.sick = Math.max(p.sick, 4);
       msgs.push('The raw meat makes you sick.');
@@ -1869,7 +1895,7 @@ SV.Body = {
 };
 
 };
-gdjs.AreaCode.userFunc0x15e96f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x16e1f20 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: weather (clear, cloudy, rain, storm, fog), wet clothes, rain on the fire =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2027,7 +2053,7 @@ SV.Weather = {
 };
 
 };
-gdjs.AreaCode.userFunc0x13b5330 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1757698 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: sound (effects, ambient loops, music) and the sound settings =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2202,7 +2228,7 @@ SV.Audio = {
 };
 
 };
-gdjs.AreaCode.userFunc0x13b5720 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1943f98 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: interface toolkit (panels, buttons, text, toasts) on the UI layer =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2449,7 +2475,7 @@ SV.UI = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x13ac230 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1756e68 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Menu scene (title, run setup, the crash, the first direction) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2797,7 +2823,7 @@ SV.Menu = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x194abc0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x18f0630 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: travel between areas =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -2997,7 +3023,7 @@ SV.Travel = {
 };
 
 };
-gdjs.AreaCode.userFunc0x140c0f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1943bb8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the world view =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3125,6 +3151,7 @@ SV.View = class {
   }
   // Which picture an item uses when it lies on the ground (and in lists later).
   static icon(id) {
+    if (id && id.endsWith('+')) id = id.slice(0, -1); // a perfect one looks the same
     const map = {
       stick: 'icon_stick', stone: 'icon_stone', dry_grass: 'icon_dry_grass', log: 'icon_log', cordage: 'icon_cordage',
       berries: 'icon_berries', mushroom: 'mushroom', red_mushroom: 'mushroom_red', roasted_mushroom: 'mushroom',
@@ -3137,7 +3164,7 @@ SV.View = class {
       pouch: 'icon_pouch', pickaxe: 'icon_pickaxe', stone_pick: 'icon_pickaxe', fire_steel: 'icon_fire_steel', flint: 'icon_flint',
       flint_knife: 'icon_knife', fishing_rod: 'icon_fishing_rod', raw_fish: 'icon_raw_fish', cooked_fish: 'icon_cooked_fish',
       smoked_fish: 'icon_smoked_fish', herbs: 'icon_herbs', herbal_tea: 'icon_tea', bandage: 'icon_bandage', compass: 'icon_compass',
-      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', bow_drill: 'icon_stave', deer_snare: 'snare', stakes: 'icon_stave',
+      coconut: 'icon_coconut', bottle_snow: 'icon_bottle', bow_drill: 'icon_stave', cloudberries: 'icon_cloudberries', snowberries: 'icon_snowberries', berry_bar: 'icon_berry_bar', deer_snare: 'snare', stakes: 'icon_stave',
       raw_pork: 'icon_raw_meat', raw_bear: 'icon_raw_meat', cooked_pork: 'icon_cooked_meat', cooked_bear: 'icon_cooked_meat',
       pork_jerky: 'icon_dried_meat', bear_jerky: 'icon_dried_meat', boar_hide: 'icon_hide_boar', fox_pelt: 'icon_pelt_fox',
       wolf_pelt: 'icon_pelt_wolf', bear_hide: 'icon_hide_bear', fur_hat: 'icon_fur_hat', fur_cloak: 'icon_fur_cloak',
@@ -3168,7 +3195,7 @@ SV.View = class {
         z = SV.View.yz(ob.y + 10);
         break;
       case 'bush':
-        anim = 'bush_' + Math.max(0, Math.min(6, ob.berries | 0));
+        anim = 'bush_' + (ob.bk && ob.bk !== 'red' ? ob.bk + '_' : '') + Math.max(0, Math.min(6, ob.berries | 0));
         z = SV.View.yz(ob.y + 12);
         break;
       case 'rock':
@@ -3676,7 +3703,7 @@ SV.View = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x16675e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x16e3ec8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the HUD (clock, weather, weight, the five stat bars, joystick, action button) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -3914,7 +3941,7 @@ SV.Hud = class {
 };
 
 };
-gdjs.AreaCode.userFunc0x111e9d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x16e3c28 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the care package (watch a rewarded ad: a mystery crate drops in by parachute) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4042,7 +4069,7 @@ SV.Care = {
 };
 
 };
-gdjs.AreaCode.userFunc0x19297d8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x16e38c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: cooking at the fire and smoking meat on a rack =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4116,7 +4143,7 @@ SV.Cooking = {
         { size: 22, sub: 'have ' + SV.Run.count('stick'), disabled: !SV.Run.count('stick') || f.fuel >= (SV.B().FireMaxHours || 10) });
     } else {
       this.ui.button('cook:light', 'Light fire', box.x + box.w - 196, y - 6, 196, 70, () => this.lightFire(), 'panel', 110,
-        { size: 22, color: '110;70;34', sub: SV.Run.hasFlag('FireSteel') ? 'flint and steel' : SV.Run.count('matches') ? 'with a match' : SV.Run.hasFlag('FireDrill') ? 'bow drill' : 'need a bow drill' });
+        { size: 22, color: '110;70;34', sub: ((w) => (w.length > 1 ? 'choose how' : !w.length ? 'need a bow drill' : w[0].id === 'match' ? 'with a match' : w[0].label.toLowerCase()))(this.fireWays()) });
     }
     y += Math.max(76, head.getHeight() + 14);
     this.ui.text('On the fire (' + f.cook.length + ' / ' + slots + ')', box.x, y, 26, SV.C.accent, 'panel', 110);
@@ -4135,6 +4162,9 @@ SV.Cooking = {
       this.ui.rect(bx, by, barW, 24, '120;80;60', 1, 'panel', 105, 6);
       this.ui.rect(bx + barW * (info.need / info.end), by, barW * wDone, 24, '110;170;80', 1, 'panel', 106, 0);
       if (info.burnAt) this.ui.rect(bx + barW * (info.burnAt / info.end), by, barW * (1 - info.burnAt / info.end), 24, '40;30;26', 1, 'panel', 106, 0);
+      // The perfect moment (the Cook, or a high Cooking level): a yellow spot inside the green.
+      const spot = this.perfectSpot(info);
+      if (spot) this.ui.rect(bx + barW * (spot[0] / info.end), by + 3, barW * ((spot[1] - spot[0]) / info.end), 18, '250;220;70', 1, 'panel', 107, 4);
       const marker = SV.paint(this.scene, 'UI', bx, by - 6, 108, (o) => {
         SV.fill(o, '255;250;230', 1);
         o.drawRectangle(-3, 0, 3, 36);
@@ -4178,12 +4208,23 @@ SV.Cooking = {
         return;
       }
       r.marker.setX(r.bx + r.barW * info.frac);
-      const txt = info.state === 'raw' ? (!this.area.fire.lit ? 'Fire out' : SV.item(r.s.id).Boils ? 'Heating' : 'Cooking') : info.state === 'done' ? (SV.item(r.s.id).Boils ? 'Boiled' : 'Ready!') : 'Burnt';
+      const spot = info.state === 'done' && this.perfectSpot(info);
+      const now = spot && r.s.t >= spot[0] && r.s.t <= spot[1];
+      const txt = info.state === 'raw' ? (!this.area.fire.lit ? 'Fire out' : SV.item(r.s.id).Boils ? 'Heating' : 'Cooking') : now ? 'Perfect!' : info.state === 'done' ? (SV.item(r.s.id).Boils ? 'Boiled' : 'Ready!') : 'Burnt';
       if (r.status.getText() !== txt) {
         r.status.setText(txt);
-        r.status.setColor(info.state === 'done' ? SV.C.good : info.state === 'burnt' ? SV.C.bad : SV.C.text);
+        r.status.setColor(now ? '250;220;70' : info.state === 'done' ? SV.C.good : info.state === 'burnt' ? SV.C.bad : SV.C.text);
       }
     }
+  },
+  // [from, to] in cooking hours: the perfect moment, for the Cook and from Balance.PerfectSpot.Level of Cooking.
+  perfectSpot(info) {
+    const P = SV.B().PerfectSpot || {};
+    if (!info.burnAt) return null; // boiling water has no perfect moment
+    if (!SV.Run.perk('PerfectCook', false) && SV.Run.level('cooking') < (P.Level || 40)) return null;
+    const win = info.burnAt - info.need;
+    const a = info.need + win * (P.Start || 0.3);
+    return [a, a + win * (P.Width || 0.25)];
   },
   putOn(id) {
     const f = this.area.fire;
@@ -4205,11 +4246,14 @@ SV.Cooking = {
       SV.Run.add(s.id);
       if (s.t > 0.01) this.ui.toast('Not done yet. It goes back in your bag raw.');
     } else if (info.state === 'done') {
-      const to = it.Cooks || it.Boils;
+      let to = it.Cooks || it.Boils;
+      const good = info.burnAt && s.t <= info.need + (info.burnAt - info.need) * 0.4; // early in the window: more xp
+      const spot = this.perfectSpot(info);
+      const perfect = spot && s.t >= spot[0] && s.t <= spot[1];
+      if (perfect) to += '+';
       SV.Run.add(to);
-      const perfect = info.burnAt && s.t <= info.need + (info.burnAt - info.need) * 0.4;
-      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) + (perfect ? C.PerfectXp || 8 : 0));
-      this.ui.toast(perfect ? 'Perfectly cooked: ' + SV.item(to).Name.toLowerCase() + '!' : 'Got: ' + SV.item(to).Name.toLowerCase(), SV.C.good);
+      this.xp(it.Cooks ? 'cooking' : 'firecraft', (it.Cooks ? C.CookXp || 10 : C.BoilXp || 4) + (good || perfect ? C.PerfectXp || 8 : 0));
+      this.ui.toast(perfect ? 'Perfect! ' + SV.item(to).Name.replace(/^Perfect /, '') + ' worth ' + SV.item(to).Kcal + ' kcal.' : good ? 'Nicely cooked: ' + SV.item(to).Name.toLowerCase() + '!' : 'Got: ' + SV.item(to).Name.toLowerCase(), SV.C.good);
     } else {
       if ((it.Kg || 0) >= 0.5) {
         SV.Run.add('charred_meat');
@@ -4307,7 +4351,7 @@ SV.Cooking = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1723f00 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1944518 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const SV = (gdjs.Survive = gdjs.Survive || {});
 
@@ -4397,7 +4441,7 @@ SV.Dusk = {
 };
 
 };
-gdjs.AreaCode.userFunc0x19bc440 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x147b2e8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: fishing (cast, strike when the float dips, reel in without snapping the line) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4614,7 +4658,7 @@ SV.Fishing = {
 };
 
 };
-gdjs.AreaCode.userFunc0x13b54b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a2ab58 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: hunting with the spear and the bow (aiming, shots in flight, butchering) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4882,7 +4926,7 @@ SV.Hunt = {
 };
 
 };
-gdjs.AreaCode.userFunc0x18d6430 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x131d620 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: panels of the Area scene (camp, bag, crafting, skills, fire lighting, travel, end) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -4956,9 +5000,9 @@ SV.Panels = {
       items.push({ tag: 'camp:buildfire', label: 'Build fire pit', sub: this.needsText(n), disabled: !SV.Run.has(n), onTap: () => this.buildFire() });
     } else if (!fire.lit) {
       const m = SV.Run.count('matches');
-      const drill = SV.Run.hasFlag('FireDrill');
-      const how = SV.Run.hasFlag('FireSteel') ? 'Flint and steel' : m ? 'Use a match (' + m + ' left)' : drill ? 'Use the bow drill' : 'Craft a bow drill';
-      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34', disabled: !SV.Run.hasFlag('FireSteel') && !m && !drill });
+      const ways = this.fireWays();
+      const how = ways.length > 1 ? 'Choose how' : !ways.length ? 'Craft a bow drill' : ways[0].id === 'match' ? 'Use a match (' + m + ' left)' : ways[0].label;
+      items.push({ tag: 'camp:light', label: 'Light fire', sub: how, onTap: () => this.lightFire(), color: '110;70;34', disabled: !ways.length });
     } else {
       items.push({ tag: 'camp:addstick', label: 'Add a stick', sub: 'Burns ' + (Math.round(fire.fuel * 10) / 10) + ' h · have ' + SV.Run.count('stick'),
         disabled: !SV.Run.count('stick') || fire.fuel >= (B.FireMaxHours || 10), onTap: () => this.addFuel('stick') });
@@ -4976,8 +5020,8 @@ SV.Panels = {
     const rackDone = a.rack && a.rack.items.filter((s) => s.t >= (B.SmokeHours || 4)).length;
     items.push({ tag: 'camp:rack', label: 'Smoking rack', sub: !a.rack ? 'Light food for travel' : rackDone ? rackDone + ' ready' : a.rack.items.length + ' / ' + (B.SmokeSlots || 4) + ' hanging',
       disabled: !fire.built, onTap: () => this.openRack() });
-    items.push({ tag: 'camp:craft', label: 'Craft', sub: 'Tools, traps, cordage', onTap: () => this.openCraft() });
-    items.push({ tag: 'camp:rest', label: 'Rest 1 hour', sub: 'Energy +' + (B.RestEnergyPerHour || 8), onTap: () => this.sleep(1, false) });
+    items.push({ tag: 'camp:craft', label: 'Craft / Bag', sub: 'Make things, eat, drink', onTap: () => this.openCraft() });
+    items.push({ tag: 'camp:rest', label: 'Rest', sub: 'Choose how long', onTap: () => this.openRest() });
     const canSleep = SV.run.hour >= (C.SleepFromHour || 19) || SV.run.hour < (C.SleepUntilHour || 7) || SV.run.player.energy < 40;
     items.push({ tag: 'camp:sleep', label: 'Sleep', sub: !canSleep ? 'At night or when tired' : fire.cook.length ? 'Your food will burn!' : SV.Weather.raining() && !a.shelter ? 'You will get soaked' : 'Until morning', disabled: !canSleep,
       onTap: () => this.sleep(null, true) });
@@ -5020,36 +5064,72 @@ SV.Panels = {
     this.ui.toast('Fire pit ready. Now light it.', SV.C.good);
     this.openCamp();
   },
-  lightFire() {
-    // Flint and steel: sparks every time, but they struggle in the rain like a match.
-    if (SV.Run.hasFlag('FireSteel')) {
+  // The ways you can light a fire now: flint and steel, a match, the bow drill.
+  fireWays() {
+    const ways = [];
+    const pct = (id) => {
+      const l = SV.Run.wearLeft(id);
+      return l !== null && l < 1 ? ' · ' + Math.round(l * 100) + '% left' : '';
+    };
+    const steel = SV.Run.toolFor('FireSteel');
+    if (steel) ways.push({ id: 'steel', label: 'Flint and steel', sub: 'Sparks every time' + pct(steel) });
+    const m = SV.Run.count('matches');
+    if (m) ways.push({ id: 'match', label: 'Match', sub: m + ' left' });
+    const drill = SV.Run.toolFor('FireDrill');
+    if (drill) ways.push({ id: 'drill', label: 'Bow drill', sub: 'Hard work, may fail' + pct(drill) });
+    return ways;
+  },
+  // how: 'steel', 'match' or 'drill'. Without it: the only way there is, or a choice when there are several.
+  lightFire(how) {
+    const ways = this.fireWays();
+    if (!how) {
+      if (ways.length > 1) {
+        this.openLight();
+        return;
+      }
+      how = ways.length ? ways[0].id : null;
+    }
+    const back = () => (this.panel === 'cook' ? this.openCook() : this.openCamp());
+    if (how === 'steel' && SV.Run.hasFlag('FireSteel')) {
+      // Flint and steel: sparks every time, but they struggle in the rain like a match.
       this.work(0.5);
       SV.Run.useFlag('FireSteel');
       if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
         this.ui.toast('Sparks hiss out on the wet tinder. Try again, or build a lean-to.', SV.C.bad);
-        if (this.panel === 'cook') this.openCook();
-        else this.openCamp();
+        back();
         return;
       }
       this.fireLit('steel');
       return;
     }
-    if (SV.Run.count('matches')) {
+    if (how === 'match' && SV.Run.count('matches')) {
       SV.Run.remove('matches');
       if (SV.Weather.wetFire(this.area) && Math.random() < (SV.Weather.W().MatchFailRain || 0.5)) {
         this.ui.toast('The match fizzles out in the rain. A lean-to would keep it dry.', SV.C.bad);
-        if (this.panel === 'cook') this.openCook();
-        else this.openCamp();
+        back();
         return;
       }
       this.fireLit(true);
       return;
     }
-    if (!SV.Run.hasFlag('FireDrill')) {
-      this.ui.toast('No matches: craft a bow drill (2 sticks, 1 cordage) to make fire by friction.', SV.C.bad);
+    if (how === 'drill' && SV.Run.hasFlag('FireDrill')) {
+      this.openFirePlow();
       return;
     }
-    this.openFirePlow();
+    this.ui.toast('No matches: craft a bow drill (2 sticks, 1 cordage) to make fire by friction.', SV.C.bad);
+  },
+  // Pick how to light it.
+  openLight() {
+    const from = this.panel;
+    const box = this.openPanel('light', 'Light the fire', 640);
+    let y = box.y;
+    const t = this.ui.text('How do you want to light it?' + (SV.Weather.wetFire(this.area) ? ' The rain makes every way harder.' : ''), box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 16;
+    for (const w of this.fireWays()) {
+      this.ui.button('light:' + w.id, w.label, box.x, y, box.w, 100, () => this.lightFire(w.id), 'panel', 110, { size: 30, sub: w.sub, color: '110;70;34' });
+      y += 112;
+    }
+    this.ui.button('light:back', 'Back', box.x, box.bottom - 90, box.w, 84, () => (from === 'cook' ? this.openCook() : this.openCamp()), 'panel', 110, { size: 28 });
   },
   fireLit(match) {
     SV.Audio.play('ignite');
@@ -5139,6 +5219,37 @@ SV.Panels = {
       this.openCamp();
     }
   },
+  // ---------- resting: choose how long (Balance.RestHours) ----------
+  openRest() {
+    const R = SV.B().RestHours || {};
+    const step = R.Step || 0.5;
+    this.restHours = SV.util.clamp(this.restHours || R.Default || 1, R.Min || 0.5, R.Max || 4);
+    const box = this.openPanel('rest', 'Rest', 640);
+    const per = SV.B().RestEnergyPerHour || 8;
+    let y = box.y;
+    const t = this.ui.text('Sit by the fire and get your strength back. Time passes: you still get hungry and thirsty.', box.x, y, 24, SV.C.quiet, 'panel', 110, { w: box.w, wrap: true });
+    y += t.getHeight() + 24;
+    const h = this.restHours;
+    const fmt = (x) => (x >= 1 ? x + ' h' : Math.round(x * 60) + ' min');
+    this.ui.button('rest:minus', '-', box.x, y, 120, 110, () => { this.restHours = h - step; this.openRest(); }, 'panel', 110, { size: 48, disabled: h <= (R.Min || 0.5) });
+    this.ui.button('rest:plus', '+', box.x + box.w - 120, y, 120, 110, () => { this.restHours = h + step; this.openRest(); }, 'panel', 110, { size: 48, disabled: h >= (R.Max || 4) });
+    this.ui.text(fmt(h), box.x + 130, y + 14, 44, SV.C.text, 'panel', 110, { w: box.w - 260, align: 'center' });
+    const gain = Math.round(per * h);
+    const p = SV.run.player;
+    this.ui.text('Energy +' + gain + ' (now ' + Math.round(p.energy) + '%)', box.x + 130, y + 70, 22, SV.C.quiet, 'panel', 110, { w: box.w - 260, align: 'center' });
+    y += 140;
+    this.ui.button('rest:go', 'Rest ' + fmt(h), box.x, y, box.w, 100, () => this.sleep(h, false), 'panel', 110, { size: 32, color: '90;110;50', disabled: p.energy >= 100 });
+    this.ui.button('rest:back', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+  },
+  // Tabs at the top of the craft and bag panels (in camp): switch between them.
+  craftBagTabs(box, on) {
+    const w = (box.w - 12) / 2;
+    const tab = (tag, label, x, active, fn) => this.ui.button(tag, label, x, box.y, w, 64, fn, 'panel', 110,
+      { size: 26, color: active ? '90;110;50' : SV.C.panel2, outline: active ? SV.C.accent : null });
+    tab('tab:craft', 'Craft', box.x, on === 'craft', () => this.openCraft());
+    tab('tab:bag', 'Bag', box.x + w + 12, on === 'bag', () => this.openBag(0));
+    return box.y + 78;
+  },
   // ---------- crafting ----------
   // Some recipes need a tool (a knife) and take time; a profession perk can skip the level.
   recipeState(r) {
@@ -5149,11 +5260,12 @@ SV.Panels = {
   openCraft(page) {
     this.craftPage = page === undefined ? this.craftPage || 0 : page;
     const box = this.openPanel('craft', 'Craft', 1060);
-    const per = 6;
     const list = SV.data.recipes;
+    let y = this.craftBagTabs(box, 'craft');
+    // As many recipes as fit between the tabs and the page buttons.
+    const per = Math.max(3, Math.min(6, Math.floor((box.bottom - 186 - y) / 114)));
     const pages = Math.ceil(list.length / per);
     this.craftPage = SV.util.clamp(this.craftPage, 0, pages - 1);
-    let y = box.y;
     for (const r of list.slice(this.craftPage * per, this.craftPage * per + per)) {
       const st = this.recipeState(r);
       const skill = (SV.byId(SV.data.skills, r.Skill) || {}).Name || r.Skill;
@@ -5215,10 +5327,11 @@ SV.Panels = {
     const inCamp = SV.World.inCamp(this.area, SV.run.player.x, SV.run.player.y);
     const box = this.openPanel('bag', 'Bag  ' + SV.util.kg(SV.Run.weight()) + ' / ' + SV.Run.carryLimit() + ' kg', 1060);
     const ids = Object.keys(SV.run.inv).sort((a, b) => SV.item(a).Name.localeCompare(SV.item(b).Name));
-    const per = 6;
+    // In camp the bag shares its panel with Craft (tabs at the top) and goes back to the camp menu.
+    let y = inCamp ? this.craftBagTabs(box, 'bag') : box.y;
+    const per = Math.max(3, Math.min(6, Math.floor((box.bottom - 186 - y) / 98)));
     const pages = Math.max(1, Math.ceil(ids.length / per));
     this.bagPage = Math.min(this.bagPage, pages - 1);
-    let y = box.y;
     if (!ids.length) this.ui.text('Your bag is empty.', box.x, y, 28, SV.C.quiet, 'panel', 110);
     const knows = SV.Run.perk('KnowsPlants', false) || SV.Run.level('foraging') >= 15;
     for (const id of ids.slice(this.bagPage * per, this.bagPage * per + per)) {
@@ -5266,7 +5379,8 @@ SV.Panels = {
       this.ui.text((this.bagPage + 1) + ' / ' + pages, box.x + box.w / 2 - 30, box.bottom - 160, 26, SV.C.quiet, 'panel', 110);
       this.ui.button('bag:next', '>', box.x + box.w - 120, box.bottom - 180, 120, 76, () => this.openBag(this.bagPage + 1), 'panel', 110, { disabled: this.bagPage >= pages - 1 });
     }
-    this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
+    if (inCamp) this.ui.button('bag:close', 'Back to camp', box.x, box.bottom - 90, box.w, 84, () => this.openCamp(), 'panel', 110, { size: 28 });
+    else this.ui.button('bag:close', 'Close', box.x, box.bottom - 90, box.w, 84, () => this.closePanel(), 'panel', 110, { size: 28 });
   },
   eat(id) {
     SV.Audio.play('eat');
@@ -5503,7 +5617,7 @@ SV.Panels = {
 };
 
 };
-gdjs.AreaCode.userFunc0x162c090 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x131c9e8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: Area scene (one wilderness area around a camp square) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -5715,7 +5829,7 @@ SV.Area = class {
       else if (o.t === 'stone') label = 'Pick up stone';
       else if (o.t === 'grass') label = 'Pull dry grass';
       else if (o.t === 'mushroom') label = 'Pick mushroom';
-      else if (o.t === 'bush' && o.berries > 0) label = 'Pick berries';
+      else if (o.t === 'bush' && o.berries > 0) label = 'Pick ' + SV.item(SV.World.berryOf(o)).Name.toLowerCase();
       else if (o.t === 'tree' && o.nuts > 0) label = 'Shake palm';
       else if (o.t === 'tree' && climbTrees && (o.size || 1) >= 0.95 && o.kind !== 'tree_palm') label = 'Climb tree';
       else if (o.t === 'tree' && hasAxe) label = 'Chop';
@@ -5823,12 +5937,13 @@ SV.Area = class {
           break;
         case 'bush': {
           const n = 1 + SV.Run.perk('BerryBonus', 0) + Math.floor(SV.Run.level('foraging') / 15);
-          SV.Run.add('berries', n);
+          const bid = SV.World.berryOf(o);
+          SV.Run.add(bid, n);
           if (o.berries === o.max) o.regrowAt = SV.now() + (B.BerryRegrowHours || 8) * SV.Run.dif('RegrowMul');
           o.berries--;
           this.view.drawObj(o);
           this.xp('foraging', 5);
-          this.ui.toast('+' + n + ' berries', SV.C.good);
+          this.ui.toast('+' + n + ' ' + SV.item(bid).Name.toLowerCase(), SV.C.good);
           break;
         }
         case 'tree': {
@@ -6297,7 +6412,7 @@ SV.Area = class {
 Object.assign(SV.Area.prototype, SV.Panels, SV.Hunt, SV.Cooking, SV.Fishing, SV.Care);
 
 };
-gdjs.AreaCode.userFunc0x13ac930 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1944338 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: the intro (a guided first run that ends with a bear) =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -6823,7 +6938,7 @@ SV.Intro = {
 };
 
 };
-gdjs.AreaCode.userFunc0x1671320 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a49ff0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: web platforms (Playgama Bridge): rewarded ads, the leaderboard =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -7182,7 +7297,7 @@ SV.Lang = {
 };
 
 };
-gdjs.AreaCode.userFunc0x13b4f00 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x17a03a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // ===== Survive: run scores and the "Best runs" board =====
 const SV = (gdjs.Survive = gdjs.Survive || {});
@@ -7244,7 +7359,7 @@ SV.Board = {
 };
 
 };
-gdjs.AreaCode.userFunc0x19bc0f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.AreaCode.userFunc0x1a2a358 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Start the scene once every system above is defined.
 const SV = gdjs.Survive;
@@ -7256,7 +7371,7 @@ gdjs.AreaCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.AreaCode.userFunc0x1b345b0(runtimeScene);
+gdjs.AreaCode.userFunc0x1693f98(runtimeScene);
 
 }
 
@@ -7264,7 +7379,7 @@ gdjs.AreaCode.userFunc0x1b345b0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13b5930(runtimeScene);
+gdjs.AreaCode.userFunc0x1694020(runtimeScene);
 
 }
 
@@ -7272,7 +7387,7 @@ gdjs.AreaCode.userFunc0x13b5930(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1b34790(runtimeScene);
+gdjs.AreaCode.userFunc0x14f7b00(runtimeScene);
 
 }
 
@@ -7280,7 +7395,7 @@ gdjs.AreaCode.userFunc0x1b34790(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x14d5820(runtimeScene);
+gdjs.AreaCode.userFunc0x1a2aab8(runtimeScene);
 
 }
 
@@ -7288,7 +7403,7 @@ gdjs.AreaCode.userFunc0x14d5820(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x18b4c50(runtimeScene);
+gdjs.AreaCode.userFunc0x125c5f8(runtimeScene);
 
 }
 
@@ -7296,7 +7411,7 @@ gdjs.AreaCode.userFunc0x18b4c50(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x19bb660(runtimeScene);
+gdjs.AreaCode.userFunc0x19acd48(runtimeScene);
 
 }
 
@@ -7304,7 +7419,7 @@ gdjs.AreaCode.userFunc0x19bb660(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x15a42f8(runtimeScene);
+gdjs.AreaCode.userFunc0x1552400(runtimeScene);
 
 }
 
@@ -7312,7 +7427,7 @@ gdjs.AreaCode.userFunc0x15a42f8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x15e96f0(runtimeScene);
+gdjs.AreaCode.userFunc0x16e1f20(runtimeScene);
 
 }
 
@@ -7320,7 +7435,7 @@ gdjs.AreaCode.userFunc0x15e96f0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13b5330(runtimeScene);
+gdjs.AreaCode.userFunc0x1757698(runtimeScene);
 
 }
 
@@ -7328,7 +7443,7 @@ gdjs.AreaCode.userFunc0x13b5330(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13b5720(runtimeScene);
+gdjs.AreaCode.userFunc0x1943f98(runtimeScene);
 
 }
 
@@ -7336,7 +7451,7 @@ gdjs.AreaCode.userFunc0x13b5720(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13ac230(runtimeScene);
+gdjs.AreaCode.userFunc0x1756e68(runtimeScene);
 
 }
 
@@ -7344,7 +7459,7 @@ gdjs.AreaCode.userFunc0x13ac230(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x194abc0(runtimeScene);
+gdjs.AreaCode.userFunc0x18f0630(runtimeScene);
 
 }
 
@@ -7352,7 +7467,7 @@ gdjs.AreaCode.userFunc0x194abc0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x140c0f0(runtimeScene);
+gdjs.AreaCode.userFunc0x1943bb8(runtimeScene);
 
 }
 
@@ -7360,7 +7475,7 @@ gdjs.AreaCode.userFunc0x140c0f0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x16675e8(runtimeScene);
+gdjs.AreaCode.userFunc0x16e3ec8(runtimeScene);
 
 }
 
@@ -7368,7 +7483,7 @@ gdjs.AreaCode.userFunc0x16675e8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x111e9d0(runtimeScene);
+gdjs.AreaCode.userFunc0x16e3c28(runtimeScene);
 
 }
 
@@ -7376,7 +7491,7 @@ gdjs.AreaCode.userFunc0x111e9d0(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x19297d8(runtimeScene);
+gdjs.AreaCode.userFunc0x16e38c8(runtimeScene);
 
 }
 
@@ -7384,7 +7499,7 @@ gdjs.AreaCode.userFunc0x19297d8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1723f00(runtimeScene);
+gdjs.AreaCode.userFunc0x1944518(runtimeScene);
 
 }
 
@@ -7392,7 +7507,7 @@ gdjs.AreaCode.userFunc0x1723f00(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x19bc440(runtimeScene);
+gdjs.AreaCode.userFunc0x147b2e8(runtimeScene);
 
 }
 
@@ -7400,7 +7515,7 @@ gdjs.AreaCode.userFunc0x19bc440(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13b54b8(runtimeScene);
+gdjs.AreaCode.userFunc0x1a2ab58(runtimeScene);
 
 }
 
@@ -7408,7 +7523,7 @@ gdjs.AreaCode.userFunc0x13b54b8(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x18d6430(runtimeScene);
+gdjs.AreaCode.userFunc0x131d620(runtimeScene);
 
 }
 
@@ -7416,7 +7531,7 @@ gdjs.AreaCode.userFunc0x18d6430(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x162c090(runtimeScene);
+gdjs.AreaCode.userFunc0x131c9e8(runtimeScene);
 
 }
 
@@ -7424,7 +7539,7 @@ gdjs.AreaCode.userFunc0x162c090(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13ac930(runtimeScene);
+gdjs.AreaCode.userFunc0x1944338(runtimeScene);
 
 }
 
@@ -7432,7 +7547,7 @@ gdjs.AreaCode.userFunc0x13ac930(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x1671320(runtimeScene);
+gdjs.AreaCode.userFunc0x1a49ff0(runtimeScene);
 
 }
 
@@ -7440,7 +7555,7 @@ gdjs.AreaCode.userFunc0x1671320(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x13b4f00(runtimeScene);
+gdjs.AreaCode.userFunc0x17a03a8(runtimeScene);
 
 }
 
@@ -7448,12 +7563,12 @@ gdjs.AreaCode.userFunc0x13b4f00(runtimeScene);
 {
 
 
-gdjs.AreaCode.userFunc0x19bc0f0(runtimeScene);
+gdjs.AreaCode.userFunc0x1a2a358(runtimeScene);
 
 }
 
 
-};gdjs.AreaCode.userFunc0x19bc1e0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.AreaCode.userFunc0x1693db0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const g = runtimeScene.__sv;
 if (g) g.update();
@@ -7479,7 +7594,7 @@ gdjs.AreaCode.eventsList0(runtimeScene);} //End of subevents
 {
 
 
-gdjs.AreaCode.userFunc0x19bc1e0(runtimeScene);
+gdjs.AreaCode.userFunc0x1693db0(runtimeScene);
 
 }
 

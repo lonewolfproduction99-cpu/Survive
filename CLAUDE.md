@@ -134,6 +134,16 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   (a snapped spear is not left on the ground), bow drill per fire. Bag shows "% left". Scenario `wear`.
 - Fire by friction needs a crafted bow drill (item `bow_drill`, flag FireDrill); the `fireplow` panel is the bow
   drill. A glowing ember still fails with Balance.DrillFail (skill, rain); `SV.testDrill` forces it in tests.
+- Lighting a fire: `fireWays()` (steel, match, drill); with more than one, `openLight()` asks (`light:<id>`).
+- Rest: `openRest()`, Balance.RestHours (Min/Max/Step) with `rest:minus/plus/go`.
+- Camp `Craft / Bag`: `craftBagTabs(box, on)` puts `tab:craft`/`tab:bag` on both panels in camp (the bag's
+  Close goes back to camp there). Pages fit the room under the tabs.
+- Berries: bushes have `bk` (red/orange/white, weights Maps[].BerryKinds) -> Balance.BerryKinds item
+  (raspberries, cloudberries, snowberries: mildly poisonous); `SV.World.berryOf(o)`. Art `bush_<kind>_<n>`.
+- `Energy` on an item restores energy when eaten (berry bar: recipe Perk KnowsBars, the Cook; energy bar).
+- Cook profession (PerfectCook): `perfectSpot(info)` is a yellow spot in the green cooking window (also from
+  Balance.PerfectSpot.Level of Cooking). Taken off there, the food becomes `<id>+` (SV.item builds it: Perfect
+  ..., Kcal x KcalMul). Scenario `camp` tests all of these.
 - Player texts never mention areas: distances are miles (`milesFor`), walks miles and hours.
 - Lands: `Travel.Lands` (forest, thick, meadow, rocky, silent, empty) with Mul per object/animal kind, Looks
   and Seen per map Theme; `SV.Travel.pickLand/landForHint/lookFor/themed`; `area.land`, `area.lm`. Barren lands
@@ -169,7 +179,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands|camp>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.

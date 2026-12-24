@@ -158,6 +158,23 @@ def build():
                 b.putpixel((x + dx, y + dy), col + (255,))
             b.putpixel((x, y), (255, 150, 160, 255))
         save("bush_%d" % k, b)
+    # Two more kinds, the dots in the colours of the pack's own berries: orange (Items/Food/Seed1, cloudberries)
+    # and white (Seed2, snowberries). Light, mid and shadow taken from the seed sprite.
+    for kind, seed in (("orange", "Items/Food/Seed1.png"), ("white", "Items/Food/Seed2.png")):
+        cols = {}
+        for c in load(seed).getdata():
+            if c[3] and sum(c[:3]) > 120:
+                cols[c[:3]] = cols.get(c[:3], 0) + 1
+        ranked = sorted(cols, key=lambda c: -cols[c])[:3]
+        ranked.sort(key=lambda c: -sum(c))  # light, mid, dark
+        light, mid, dark = (ranked + ranked[-1:] * 3)[:3]
+        for k in range(7):
+            b = bush.copy()
+            for (x, y) in spots[:k]:
+                for (dx, dy, col) in [(0, 0, mid), (1, 0, mid), (0, 1, dark), (1, 1, dark), (0, -1, (20, 27, 27))]:
+                    b.putpixel((x + dx, y + dy), col + (255,))
+                b.putpixel((x, y), light + (255,))
+            save("bush_%s_%d" % (kind, k), b)
     red = tile("Actor/Monster/Mushroom/mushroom.png", 1, 3)
     save("mushroom_red", red, 2)
     brown = red.copy()
@@ -287,6 +304,9 @@ def build():
     save("icon_fur_hat", load("Items/Equipment/Hat/HoodSnowLeather.png"), 2)
     save("icon_fur_cloak", load("Items/Equipment/Cloth/PonchoDamaged.png"), 2)
     save("icon_charred", ImageEnhance.Brightness(load("Items/Food/Meat.png")).enhance(0.35), 2)
+    save("icon_cloudberries", load("Items/Food/Seed1.png"), 2)
+    save("icon_snowberries", load("Items/Food/Seed2.png"), 2)
+    save("icon_berry_bar", load("Items/Food/FortuneCookie.png"), 2)
     save("icon_cordage", tile(camp, 10, 7, 2, 2).resize((16, 16), Image.NEAREST), 2)
 
     with open(os.path.join(OUT, "manifest.json"), "w") as f:

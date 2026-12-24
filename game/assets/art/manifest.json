@@ -300,6 +300,188 @@
   "speed": 0,
   "w": 48
  },
+ "bush_orange_0": {
+  "frames": [
+   "bush_orange_0.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_orange_1": {
+  "frames": [
+   "bush_orange_1.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_orange_2": {
+  "frames": [
+   "bush_orange_2.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_orange_3": {
+  "frames": [
+   "bush_orange_3.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_orange_4": {
+  "frames": [
+   "bush_orange_4.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_orange_5": {
+  "frames": [
+   "bush_orange_5.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_orange_6": {
+  "frames": [
+   "bush_orange_6.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_white_0": {
+  "frames": [
+   "bush_white_0.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_white_1": {
+  "frames": [
+   "bush_white_1.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_white_2": {
+  "frames": [
+   "bush_white_2.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_white_3": {
+  "frames": [
+   "bush_white_3.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_white_4": {
+  "frames": [
+   "bush_white_4.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_white_5": {
+  "frames": [
+   "bush_white_5.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
+ "bush_white_6": {
+  "frames": [
+   "bush_white_6.png"
+  ],
+  "h": 48,
+  "loop": false,
+  "origin": [
+   24,
+   24
+  ],
+  "speed": 0,
+  "w": 48
+ },
  "camp_ground": {
   "frames": [
    "camp_ground.png"
@@ -810,6 +992,19 @@
   "speed": 0,
   "w": 16
  },
+ "icon_berry_bar": {
+  "frames": [
+   "icon_berry_bar.png"
+  ],
+  "h": 32,
+  "loop": false,
+  "origin": [
+   16,
+   16
+  ],
+  "speed": 0,
+  "w": 32
+ },
  "icon_book": {
   "frames": [
    "icon_book.png"
@@ -848,6 +1043,19 @@
   ],
   "speed": 0,
   "w": 30
+ },
+ "icon_cloudberries": {
+  "frames": [
+   "icon_cloudberries.png"
+  ],
+  "h": 16,
+  "loop": false,
+  "origin": [
+   8,
+   8
+  ],
+  "speed": 0,
+  "w": 16
  },
  "icon_coconut": {
   "frames": [
@@ -1251,6 +1459,19 @@
   ],
   "speed": 0,
   "w": 32
+ },
+ "icon_snowberries": {
+  "frames": [
+   "icon_snowberries.png"
+  ],
+  "h": 16,
+  "loop": false,
+  "origin": [
+   8,
+   8
+  ],
+  "speed": 0,
+  "w": 16
  },
  "icon_stave": {
   "frames": [

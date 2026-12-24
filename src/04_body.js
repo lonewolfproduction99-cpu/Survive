@@ -111,10 +111,14 @@ SV.Body = {
       p.water = Math.min(100, p.water + it.Water);
       msgs.push('+' + it.Water + '% water');
     }
+    if (it.Energy) {
+      p.energy = Math.min(100, p.energy + it.Energy);
+      msgs.push('+' + it.Energy + ' energy');
+    }
     if (it.Poison) {
       p.sick = Math.max(p.sick, it.Poison);
-      p.health = Math.max(1, p.health - 12);
-      msgs.push('Your stomach cramps. That mushroom was poisonous!');
+      p.health = Math.max(1, p.health - (it.Poison >= 5 ? 12 : 6));
+      msgs.push('Your stomach cramps. The ' + it.Name.toLowerCase() + ' ' + (it.Name.endsWith('s') ? 'were' : 'was') + ' poisonous!');
     } else if (it.Raw && Math.random() < it.Raw * SV.Run.dif('SickMul') * SV.Run.perk('SickMul', 1)) {
       p.sick = Math.max(p.sick, 4);
       msgs.push('The raw meat makes you sick.');

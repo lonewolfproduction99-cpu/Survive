@@ -90,7 +90,7 @@
    "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
    "kept_in": "art/third_party/ninja_adventure",
    "made_by": "tools/art/slice_pack.py",
-   "notes": "The animals (rabbit, deer, boar, fox, wolf, bear) and carcass.png come from ScratchIO (entries above). Pelt icons = Items/Object/Bag recoloured; fur hood = Hat/HoodSnowLeather, fur cloak = Cloth/PonchoDamaged. Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened"
+   "notes": "The animals (rabbit, deer, boar, fox, wolf, bear) and carcass.png come from ScratchIO (entries above). Pelt icons = Items/Object/Bag recoloured; fur hood = Hat/HoodSnowLeather, fur cloak = Cloth/PonchoDamaged. Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened; orange and white berry bushes = the red-berry bush with dots in the colours of Items/Food/Seed1 and Seed2, cloudberry and snowberry icons = Seed1 and Seed2, berry bar = Food/FortuneCookie"
   },
   {
    "pattern": "game/assets/audio/sfx_wolf_howl.wav",
