@@ -2325,70 +2325,70 @@
     "userAdded": true
    },
    {
-    "file": "assets/audio/loop_birds.wav",
+    "file": "assets/audio/loop_birds.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "loop_birds.wav",
+    "name": "loop_birds.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/loop_fire.wav",
+    "file": "assets/audio/loop_fire.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "loop_fire.wav",
+    "name": "loop_fire.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/loop_rain.wav",
+    "file": "assets/audio/loop_rain.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "loop_rain.wav",
+    "name": "loop_rain.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/loop_river.wav",
+    "file": "assets/audio/loop_river.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "loop_river.wav",
+    "name": "loop_river.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/loop_storm.wav",
+    "file": "assets/audio/loop_storm.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "loop_storm.wav",
+    "name": "loop_storm.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/loop_waves.wav",
+    "file": "assets/audio/loop_waves.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "loop_waves.wav",
+    "name": "loop_waves.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/loop_wind.wav",
+    "file": "assets/audio/loop_wind.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "loop_wind.wav",
+    "name": "loop_wind.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
@@ -2415,280 +2415,280 @@
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_bear_growl.wav",
+    "file": "assets/audio/sfx_bear_growl.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_bear_growl.wav",
+    "name": "sfx_bear_growl.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_bear_roar.wav",
+    "file": "assets/audio/sfx_bear_roar.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_bear_roar.wav",
+    "name": "sfx_bear_roar.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_boar_grunt.wav",
+    "file": "assets/audio/sfx_boar_grunt.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_boar_grunt.wav",
+    "name": "sfx_boar_grunt.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_boar_squeal.wav",
+    "file": "assets/audio/sfx_boar_squeal.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_boar_squeal.wav",
+    "name": "sfx_boar_squeal.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_bow.wav",
+    "file": "assets/audio/sfx_bow.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_bow.wav",
+    "name": "sfx_bow.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_cast.wav",
+    "file": "assets/audio/sfx_cast.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_cast.wav",
+    "name": "sfx_cast.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_chop.wav",
+    "file": "assets/audio/sfx_chop.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_chop.wav",
+    "name": "sfx_chop.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_craft.wav",
+    "file": "assets/audio/sfx_craft.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_craft.wav",
+    "name": "sfx_craft.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_death.wav",
+    "file": "assets/audio/sfx_death.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_death.wav",
+    "name": "sfx_death.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_eat.wav",
+    "file": "assets/audio/sfx_eat.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_eat.wav",
+    "name": "sfx_eat.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_flap.wav",
+    "file": "assets/audio/sfx_flap.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_flap.wav",
+    "name": "sfx_flap.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_fox_yowl.wav",
+    "file": "assets/audio/sfx_fox_yowl.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_fox_yowl.wav",
+    "name": "sfx_fox_yowl.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_hit.wav",
+    "file": "assets/audio/sfx_hit.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_hit.wav",
+    "name": "sfx_hit.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_hurt.wav",
+    "file": "assets/audio/sfx_hurt.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_hurt.wav",
+    "name": "sfx_hurt.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_ignite.wav",
+    "file": "assets/audio/sfx_ignite.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_ignite.wav",
+    "name": "sfx_ignite.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_levelup.wav",
+    "file": "assets/audio/sfx_levelup.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_levelup.wav",
+    "name": "sfx_levelup.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_mine.wav",
+    "file": "assets/audio/sfx_mine.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_mine.wav",
+    "name": "sfx_mine.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_no.wav",
+    "file": "assets/audio/sfx_no.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_no.wav",
+    "name": "sfx_no.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_pick.wav",
+    "file": "assets/audio/sfx_pick.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_pick.wav",
+    "name": "sfx_pick.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_rescued.wav",
+    "file": "assets/audio/sfx_rescued.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_rescued.wav",
+    "name": "sfx_rescued.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_splash.wav",
+    "file": "assets/audio/sfx_splash.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_splash.wav",
+    "name": "sfx_splash.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_tap.wav",
+    "file": "assets/audio/sfx_tap.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_tap.wav",
+    "name": "sfx_tap.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_throw.wav",
+    "file": "assets/audio/sfx_throw.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_throw.wav",
+    "name": "sfx_throw.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_thunder.wav",
+    "file": "assets/audio/sfx_thunder.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_thunder.wav",
+    "name": "sfx_thunder.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_water.wav",
+    "file": "assets/audio/sfx_water.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_water.wav",
+    "name": "sfx_water.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_wolf_growl.wav",
+    "file": "assets/audio/sfx_wolf_growl.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_wolf_growl.wav",
+    "name": "sfx_wolf_growl.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_wolf_howl.wav",
+    "file": "assets/audio/sfx_wolf_howl.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_wolf_howl.wav",
+    "name": "sfx_wolf_howl.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
     "preloadInCache": false
    },
    {
-    "file": "assets/audio/sfx_wolf_snarl.wav",
+    "file": "assets/audio/sfx_wolf_snarl.mp3",
     "kind": "audio",
     "metadata": "",
-    "name": "sfx_wolf_snarl.wav",
+    "name": "sfx_wolf_snarl.mp3",
     "userAdded": true,
     "preloadAsMusic": false,
     "preloadAsSound": true,
@@ -12146,37 +12146,37 @@
       {
        "name": "birds",
        "type": "string",
-       "value": "loop_birds.wav"
+       "value": "loop_birds.mp3"
       },
       {
        "name": "fire",
        "type": "string",
-       "value": "loop_fire.wav"
+       "value": "loop_fire.mp3"
       },
       {
        "name": "rain",
        "type": "string",
-       "value": "loop_rain.wav"
+       "value": "loop_rain.mp3"
       },
       {
        "name": "river",
        "type": "string",
-       "value": "loop_river.wav"
+       "value": "loop_river.mp3"
       },
       {
        "name": "storm",
        "type": "string",
-       "value": "loop_storm.wav"
+       "value": "loop_storm.mp3"
       },
       {
        "name": "waves",
        "type": "string",
-       "value": "loop_waves.wav"
+       "value": "loop_waves.mp3"
       },
       {
        "name": "wind",
        "type": "string",
-       "value": "loop_wind.wav"
+       "value": "loop_wind.mp3"
       }
      ]
     },
@@ -12203,142 +12203,142 @@
       {
        "name": "bear_growl",
        "type": "string",
-       "value": "sfx_bear_growl.wav"
+       "value": "sfx_bear_growl.mp3"
       },
       {
        "name": "bear_roar",
        "type": "string",
-       "value": "sfx_bear_roar.wav"
+       "value": "sfx_bear_roar.mp3"
       },
       {
        "name": "boar_grunt",
        "type": "string",
-       "value": "sfx_boar_grunt.wav"
+       "value": "sfx_boar_grunt.mp3"
       },
       {
        "name": "boar_squeal",
        "type": "string",
-       "value": "sfx_boar_squeal.wav"
+       "value": "sfx_boar_squeal.mp3"
       },
       {
        "name": "bow",
        "type": "string",
-       "value": "sfx_bow.wav"
+       "value": "sfx_bow.mp3"
       },
       {
        "name": "cast",
        "type": "string",
-       "value": "sfx_cast.wav"
+       "value": "sfx_cast.mp3"
       },
       {
        "name": "chop",
        "type": "string",
-       "value": "sfx_chop.wav"
+       "value": "sfx_chop.mp3"
       },
       {
        "name": "craft",
        "type": "string",
-       "value": "sfx_craft.wav"
+       "value": "sfx_craft.mp3"
       },
       {
        "name": "death",
        "type": "string",
-       "value": "sfx_death.wav"
+       "value": "sfx_death.mp3"
       },
       {
        "name": "eat",
        "type": "string",
-       "value": "sfx_eat.wav"
+       "value": "sfx_eat.mp3"
       },
       {
        "name": "flap",
        "type": "string",
-       "value": "sfx_flap.wav"
+       "value": "sfx_flap.mp3"
       },
       {
        "name": "fox_yowl",
        "type": "string",
-       "value": "sfx_fox_yowl.wav"
+       "value": "sfx_fox_yowl.mp3"
       },
       {
        "name": "hit",
        "type": "string",
-       "value": "sfx_hit.wav"
+       "value": "sfx_hit.mp3"
       },
       {
        "name": "hurt",
        "type": "string",
-       "value": "sfx_hurt.wav"
+       "value": "sfx_hurt.mp3"
       },
       {
        "name": "ignite",
        "type": "string",
-       "value": "sfx_ignite.wav"
+       "value": "sfx_ignite.mp3"
       },
       {
        "name": "levelup",
        "type": "string",
-       "value": "sfx_levelup.wav"
+       "value": "sfx_levelup.mp3"
       },
       {
        "name": "mine",
        "type": "string",
-       "value": "sfx_mine.wav"
+       "value": "sfx_mine.mp3"
       },
       {
        "name": "no",
        "type": "string",
-       "value": "sfx_no.wav"
+       "value": "sfx_no.mp3"
       },
       {
        "name": "pick",
        "type": "string",
-       "value": "sfx_pick.wav"
+       "value": "sfx_pick.mp3"
       },
       {
        "name": "rescued",
        "type": "string",
-       "value": "sfx_rescued.wav"
+       "value": "sfx_rescued.mp3"
       },
       {
        "name": "splash",
        "type": "string",
-       "value": "sfx_splash.wav"
+       "value": "sfx_splash.mp3"
       },
       {
        "name": "tap",
        "type": "string",
-       "value": "sfx_tap.wav"
+       "value": "sfx_tap.mp3"
       },
       {
        "name": "throw",
        "type": "string",
-       "value": "sfx_throw.wav"
+       "value": "sfx_throw.mp3"
       },
       {
        "name": "thunder",
        "type": "string",
-       "value": "sfx_thunder.wav"
+       "value": "sfx_thunder.mp3"
       },
       {
        "name": "water",
        "type": "string",
-       "value": "sfx_water.wav"
+       "value": "sfx_water.mp3"
       },
       {
        "name": "wolf_growl",
        "type": "string",
-       "value": "sfx_wolf_growl.wav"
+       "value": "sfx_wolf_growl.mp3"
       },
       {
        "name": "wolf_howl",
        "type": "string",
-       "value": "sfx_wolf_howl.wav"
+       "value": "sfx_wolf_howl.mp3"
       },
       {
        "name": "wolf_snarl",
        "type": "string",
-       "value": "sfx_wolf_snarl.wav"
+       "value": "sfx_wolf_snarl.mp3"
       }
      ]
     }

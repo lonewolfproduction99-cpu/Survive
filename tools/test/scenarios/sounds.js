@@ -40,14 +40,14 @@ module.exports = async (t) => {
   await sleep(2500);
   a = await au();
   console.log('creek:', JSON.stringify(a.loops), JSON.stringify(a.ch));
-  if (!a.loops[3] || a.loops[3].file !== 'loop_river.wav' || a.loops[3].vol < 0.4) fail('no river by the creek');
-  if (!a.loops[5] || a.loops[5].file !== 'loop_birds.wav') fail('no birds by day');
+  if (!a.loops[3] || a.loops[3].file !== 'loop_river.mp3' || a.loops[3].vol < 0.4) fail('no river by the creek');
+  if (!a.loops[5] || a.loops[5].file !== 'loop_birds.mp3') fail('no birds by day');
   // Rain.
   await evalG(() => { gdjs.Survive.run.weather.kind = 'rain'; });
   await sleep(1500);
   a = await au();
   console.log('rain:', JSON.stringify(a.loops[2]), 'birds', JSON.stringify(a.loops[5]));
-  if (!a.loops[2] || a.loops[2].file !== 'loop_rain.wav') fail('no rain sound');
+  if (!a.loops[2] || a.loops[2].file !== 'loop_rain.mp3') fail('no rain sound');
   // Pick something up: an effect.
   const c0 = a.count;
   await evalG(() => {
@@ -69,7 +69,7 @@ module.exports = async (t) => {
   await sleep(2500);
   a = await au();
   console.log('camp:', JSON.stringify(a.loops[4]), 'music', a.music, JSON.stringify(a.ch));
-  if (!a.loops[4] || a.loops[4].file !== 'loop_fire.wav' || a.loops[4].vol < 0.3) fail('no fire crackle in camp');
+  if (!a.loops[4] || a.loops[4].file !== 'loop_fire.mp3' || a.loops[4].vol < 0.3) fail('no fire crackle in camp');
   if (a.music !== 'music_camp.mp3') fail('no camp music');
   await shot('71_camp_sound');
   // The camp menu's switch: all on -> no music -> all off -> all on.

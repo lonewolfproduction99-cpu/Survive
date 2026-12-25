@@ -3,8 +3,8 @@ Make the game's sounds from the third-party recordings kept in art/third_party (
 art/third_party/README.md and art/asset_sources.json).
 
 Writes game/assets/audio/:
-- sfx_<name>.wav   one-shot effects, mono 22.05 kHz, loudness evened out (ffmpeg loudnorm)
-- loop_<name>.wav  ambient loops (rain, river, fire, birds...), mono 22.05 kHz, the end cross-faded into the
+- sfx_<name>.mp3   one-shot effects, mono 22.05 kHz, loudness evened out (ffmpeg loudnorm)
+- loop_<name>.mp3  ambient loops (rain, river, fire, birds...), mono 22.05 kHz, the end cross-faded into the
                    start so it loops without a click
 - music_<name>.mp3 music, mono 64 kbit/s
 and data/audio.json, the name -> file table build_project.py puts in the global variable "Audio".
@@ -114,9 +114,11 @@ def fade(x, fin, fout):
     return x
 
 
-def write_wav(path, x):
+def write_mp3(path, x):
+    """Compressed (Playgama 3.3.2: ogg or mp3). mp3 plays everywhere, Safari included; LAME writes the encoder
+    delay into its header, so browsers trim the padding and the loops stay seamless."""
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
-                    "-c:a", "pcm_s16le", path], input=x.astype(np.float32).tobytes(), check=True)
+                    "-c:a", "libmp3lame", "-b:a", "64k", path], input=x.astype(np.float32).tobytes(), check=True)
 
 
 def make_loop(x, xf):
@@ -137,14 +139,14 @@ def main():
     for name, (src, start, length, pitch, lufs, fin, fout) in SFX.items():
         x = decode(src, start, length, pitch)
         x = fade(loudnorm(x, lufs), fin, fout)
-        fn = "sfx_%s.wav" % name
-        write_wav(os.path.join(OUT, fn), x)
+        fn = "sfx_%s.mp3" % name
+        write_mp3(os.path.join(OUT, fn), x)
         table["Sfx"][name] = fn
     for name, (src, start, length, xf, lufs) in LOOPS.items():
         x = loudnorm(decode(src, start, length), lufs)
         x = make_loop(x, xf)
-        fn = "loop_%s.wav" % name
-        write_wav(os.path.join(OUT, fn), x)
+        fn = "loop_%s.mp3" % name
+        write_mp3(os.path.join(OUT, fn), x)
         table["Loops"][name] = fn
     for name, src in MUSIC.items():
         fn = "music_%s.mp3" % name

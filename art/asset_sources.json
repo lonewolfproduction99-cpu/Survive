@@ -93,7 +93,7 @@
    "notes": "The animals (rabbit, deer, boar, fox, wolf, bear) and carcass.png come from ScratchIO (entries above). Pelt icons = Items/Object/Bag recoloured; fur hood = Hat/HoodSnowLeather, fur cloak = Cloth/PonchoDamaged. Map looks: TilesetFloor grounds (grass, snow, dark grass darkened for the swamp, sand), TilesetNature trees (snowy pine, dead tree), TilesetDesert palms and spring; tool, fish, herb and medicine icons from Items; coconut = Nut recoloured, flint = Rock darkened; orange and white berry bushes = the red-berry bush with dots in the colours of Items/Food/Seed1 and Seed2, cloudberry and snowberry icons = Seed1 and Seed2, berry bar = Food/FortuneCookie"
   },
   {
-   "pattern": "game/assets/audio/sfx_wolf_howl.wav",
+   "pattern": "game/assets/audio/sfx_wolf_howl.mp3",
    "source": "third-party",
    "pack": "Yellowstone Sound Library: Wolves",
    "author": "U.S. National Park Service (NPS & MSU Acoustic Atlas / Jennifer Jerrett)",
@@ -104,7 +104,7 @@
    "notes": "field recording, 2013"
   },
   {
-   "pattern": "game/assets/audio/sfx_fox_yowl.wav",
+   "pattern": "game/assets/audio/sfx_fox_yowl.mp3",
    "source": "third-party",
    "pack": "Yellowstone Sound Library: Red Fox",
    "author": "U.S. National Park Service (Shan Burson)",
@@ -115,7 +115,7 @@
    "notes": "field recording, 2008"
   },
   {
-   "pattern": "game/assets/audio/sfx_thunder.wav",
+   "pattern": "game/assets/audio/sfx_thunder.mp3",
    "source": "third-party",
    "pack": "Yellowstone Sound Library: Thunder",
    "author": "U.S. National Park Service (Jennifer Jerrett)",
@@ -126,7 +126,7 @@
    "notes": "field recording, 2014"
   },
   {
-   "pattern": "game/assets/audio/loop_fire.wav",
+   "pattern": "game/assets/audio/loop_fire.mp3",
    "source": "third-party",
    "pack": "Yellowstone Sound Library: Fire",
    "author": "U.S. National Park Service (Jennifer Jerrett)",
@@ -137,7 +137,7 @@
    "notes": "field recording, 2016"
   },
   {
-   "pattern": "game/assets/audio/loop_birds.wav",
+   "pattern": "game/assets/audio/loop_birds.mp3",
    "source": "third-party",
    "pack": "Yellowstone Sound Library: Bird Chorus",
    "author": "U.S. National Park Service (NPS & MSU Acoustic Atlas / Jennifer Jerrett)",
@@ -169,7 +169,7 @@
    "notes": "own voice, 2018"
   },
   {
-   "pattern": "game/assets/audio/sfx_eat.wav",
+   "pattern": "game/assets/audio/sfx_eat.mp3",
    "source": "third-party",
    "pack": "80 CC0 creature SFX",
    "author": "rubberduck",
@@ -191,7 +191,7 @@
    "notes": "a real dog, 2018"
   },
   {
-   "pattern": "game/assets/audio/sfx_wolf_growl.wav",
+   "pattern": "game/assets/audio/sfx_wolf_growl.mp3",
    "source": "third-party",
    "pack": "Dog Snarl Grunt Grumble",
    "author": "qubodup",

@@ -140,6 +140,8 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   Close goes back to camp there). Pages fit the room under the tabs.
 - Berries: bushes have `bk` (red/orange/white, weights Maps[].BerryKinds) -> Balance.BerryKinds item
   (raspberries, cloudberries, snowberries: mildly poisonous); `SV.World.berryOf(o)`. Art `bush_<kind>_<n>`.
+- Sounds ship as mp3 (Playgama 3.3.2: compressed audio only). `tools/audio/build_sounds.py` writes them; loops
+  are gapless in Chromium (LAME's delay header). Not checked in Safari.
 - Map releases: Maps[].Released (now Pine Lake and Mountain Pass). Others show "Coming soon" and cannot be
   picked (`SV.Run.mapOpen`). Play-tests set window.SV_TEST_ALL_MAPS so every scenario can still use any map,
   except `release`, which checks the locked cards. To release a map, set Released true, rebuild, re-test.
