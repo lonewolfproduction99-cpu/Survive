@@ -1,7 +1,7 @@
 """Store covers from the game's own screenshots.
 
     DSF=2.6667 node tools/test/play.js docs <out> store
-    cp <out>/0*.png art/store/screenshots/ && cp <out>/clean_*.png art/store/screenshots/clean/
+    cp <out>/[01]*.png art/store/screenshots/ && cp <out>/clean_*.png art/store/screenshots/clean/
     python3 tools/publish/make_covers.py [out_dir]
 
 Writes cover_square.png (800x800), cover_portrait.png (1080x1920) and cover_landscape.png (1920x1080) in art/store

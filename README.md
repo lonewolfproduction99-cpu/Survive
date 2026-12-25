@@ -188,7 +188,7 @@ interface are drawn by code.
 ## Store art
 
 - Screenshots (1080x1920, the game itself): `DSF=2.6667 node tools/test/play.js docs <out> store`, then
-  `cp <out>/0*.png art/store/screenshots/` and `cp <out>/clean_*.png art/store/screenshots/clean/` (the same
+  `cp <out>/[01]*.png art/store/screenshots/` and `cp <out>/clean_*.png art/store/screenshots/clean/` (the same
   views without the HUD, for the covers).
 - Covers: `python3 tools/publish/make_covers.py` writes `art/store/cover_portrait.png` (1080x1920),
   `cover_square.png` (800x800) and `cover_landscape.png` (1920x1080) with the title in the Ninja Adventure font.

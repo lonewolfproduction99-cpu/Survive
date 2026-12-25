@@ -1,5 +1,5 @@
 // Store screenshots (not a test): run with DSF=2.6667 so 405x720 becomes 1080x1920, then copy the pictures:
-//   DSF=2.6667 node tools/test/play.js docs <out> store && cp <out>/0*.png art/store/screenshots/
+//   DSF=2.6667 node tools/test/play.js docs <out> store && cp <out>/[01]*.png art/store/screenshots/
 // Everything on screen is the game itself (pack art, see CREDITS.md); the script only sets up scenes.
 const start = require('./_start');
 module.exports = async (t) => {
@@ -127,4 +127,75 @@ module.exports = async (t) => {
   await clean();
   await shot('07_snow');
   await bare('snow');
+  // A Cook's run on Pine Lake for the newer features.
+  await evalG(() => { gdjs.Survive.game.openCamp(); });
+  await sleep(300);
+  await tapLabel('camp:menu');
+  await waitFor(() => gdjs.Survive.game.debugState().scene === 'Menu', 20000);
+  await sleep(1500);
+  await start(t, 'cook');
+  const camp = (fn) => evalG(fn);
+  // Perfect cooking: the yellow spot inside the green, a rabbit right in it.
+  await camp(() => {
+    const SV = gdjs.Survive; const g = SV.game; const a = g.area; const run = SV.run; const p = run.player;
+    run.hour = 11; run.day = 3; run.weather.kind = 'clear'; run.weather.until = 1e9;
+    p.x = a.cx; p.y = a.cy; a.shelter = true;
+    a.fire.built = true; a.fire.lit = true; a.fire.fuel = 8;
+    SV.Run.add('raw_fish', 2); SV.Run.add('raw_rabbit', 1); SV.Run.add('mushroom', 3);
+    const sp = (id, k) => { const s = { id, t: 0 }; const i = g.cookInfo(s); const r = g.perfectSpot(i); s.t = r ? r[0] + (r[1] - r[0]) * k : i.need; return s; };
+    a.fire.cook = [sp('raw_rabbit', 0.5), { id: 'raw_fish', t: 0.25 }, sp('mushroom', 0.1)];
+    g.view.drawCamp();
+    g.openCook();
+  });
+  await sleep(700);
+  await clean();
+  await shot('08_perfect_cooking');
+  // Three kinds of berry bush, the action button naming the berry.
+  await camp(() => {
+    const SV = gdjs.Survive; const g = SV.game; const a = g.area; const p = SV.run.player;
+    a.fire.cook = []; g.closePanel();
+    // A clear spot near camp, well away from the creek (no water buttons in the shot).
+    let best = null;
+    for (const [dx, dy] of [[40, 420], [-300, 380], [320, 380], [40, -420], [-380, 0], [380, 0], [-300, -380], [320, -380]]) {
+      const x = a.cx + dx; const y = a.cy + dy;
+      const c = SV.World.creekDist(a, x, y);
+      if (x > 150 && y > 250 && x < a.size - 150 && y < a.size - 250 && (!best || c > best.c)) best = { x, y, c };
+    }
+    p.x = best.x; p.y = best.y; p.facing = -Math.PI / 2;
+    const spots = { orange: [0, -62], red: [-130, -48], white: [130, -48] };
+    const used = [];
+    for (const [k, [dx, dy]] of Object.entries(spots)) {
+      const b = a.objs.find((o) => o.t === 'bush' && o.bk === k && !used.includes(o)) || a.objs.find((o) => o.t === 'bush' && !used.includes(o));
+      used.push(b);
+      b.bk = k; b.berries = b.max = 6; b.x = p.x + dx; b.y = p.y + dy;
+    }
+    // Clear what stands around them (trees, rocks, sticks), then draw the bushes where they are now.
+    for (const o of a.objs.slice()) if (!used.includes(o) && o.t !== 'camp' && used.concat([{ x: p.x, y: p.y }]).some((b) => Math.hypot(o.x - b.x, o.y - b.y) < 95)) g.removeObj(o);
+    for (const b of used) g.view.addObj(b);
+  });
+  await sleep(900);
+  await clean();
+  await shot('09_berries');
+  // The bow drill: sawing, the ember nearly there.
+  await camp(() => {
+    const SV = gdjs.Survive; const g = SV.game; const a = g.area; const p = SV.run.player;
+    p.x = a.cx; p.y = a.cy; a.fire.lit = false; a.fire.fuel = 0; g.view.drawCamp();
+    SV.Run.add('bow_drill', 1); SV.run.wear = SV.run.wear || {}; SV.run.wear.bow_drill = 2;
+    g.openFirePlow(); g.plow.heat = 97; g.plow.time = 7.4;
+  });
+  await sleep(120);
+  await clean();
+  await shot('10_bow_drill');
+  // The camp bag: Craft and Bag tabs, food, berry bars and a perfect rabbit, tool wear.
+  await camp(() => {
+    const SV = gdjs.Survive; const g = SV.game; const a = g.area;
+    a.fire.lit = true; a.fire.fuel = 6; g.view.drawCamp();
+    SV.run.inv = {}; const R = SV.Run;
+    R.add('berry_bar', 3); R.add('cooked_rabbit+', 1); R.add('cloudberries', 4); R.add('berries', 6); R.add('stone_knife', 1); R.add('bow_drill', 1);
+    SV.run.wear = { stone_knife: 11, bow_drill: 2 };
+    g.openCamp(); g.openBag(0);
+  });
+  await sleep(500);
+  await clean();
+  await shot('11_camp_bag');
 };
