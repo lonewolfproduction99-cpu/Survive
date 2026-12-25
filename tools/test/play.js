@@ -39,7 +39,8 @@ server.listen(0, async () => {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + '\n' + (e.stack || '')));
   // Fresh storage; the intro counts as seen except in the intro scenario (New run then goes straight to the setup).
-  await page.addInitScript(({ intro, fake }) => {
+  await page.addInitScript(({ intro, fake, allMaps }) => {
+    window.SV_TEST_ALL_MAPS = allMaps; // every map can be picked, except in the release scenario
     try {
       localStorage.clear();
       if (!intro && !fake) localStorage.setItem('survive.settings', JSON.stringify({ introDone: true }));
@@ -71,7 +72,7 @@ server.listen(0, async () => {
         leaderboards: { type: 'not_available' },
       };
     }
-  }, { intro: scenario === 'intro', fake: scenario === 'bridge' });
+  }, { intro: scenario === 'intro', fake: scenario === 'bridge', allMaps: scenario !== 'release' });
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(() => window.gdjs && gdjs.Survive && gdjs.Survive.game, null, { timeout: 90000 });
   await sleep(1200);

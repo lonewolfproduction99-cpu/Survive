@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__AddToHomeScreen = {};
 gdjs.evtsExt__PlaygamaBridge__AddToHomeScreen.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__AddToHomeScreen.userFunc0x172a468 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__AddToHomeScreen.userFunc0x112f9e8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 gdjs._playgamaBridgeExtension.isLastActionCompletedSuccessfully = false;
 
@@ -30,7 +30,7 @@ gdjs.evtsExt__PlaygamaBridge__AddToHomeScreen.eventsList0 = function(runtimeScen
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__AddToHomeScreen.userFunc0x172a468(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__AddToHomeScreen.userFunc0x112f9e8(runtimeScene, eventsFunctionContext);
 
 }
 

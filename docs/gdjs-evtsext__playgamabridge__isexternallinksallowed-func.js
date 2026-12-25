@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsExternalLinksAllowed = {};
 gdjs.evtsExt__PlaygamaBridge__IsExternalLinksAllowed.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsExternalLinksAllowed.userFunc0x11fb570 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsExternalLinksAllowed.userFunc0x17eb280 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.platform.isExternalLinksAllowed;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsExternalLinksAllowed.eventsList0 = function(runt
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsExternalLinksAllowed.userFunc0x11fb570(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsExternalLinksAllowed.userFunc0x17eb280(runtimeScene, eventsFunctionContext);
 
 }
 

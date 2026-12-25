@@ -47,6 +47,10 @@ SV.Run = {
   map() {
     return SV.byId(SV.data.maps, SV.run.map) || SV.data.maps[0];
   },
+  // Released maps can be picked; the rest show as Coming soon (Maps[].Released). Tests may open them all.
+  mapOpen(m) {
+    return m.Released !== false || (typeof window !== 'undefined' && !!window.SV_TEST_ALL_MAPS);
+  },
   // What a recipe takes on this map: Recipes[].MapNeeds[map] where some of Needs does not grow there.
   needs(r) {
     return ((r.MapNeeds || {})[SV.run && SV.run.map]) || r.Needs;

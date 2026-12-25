@@ -177,16 +177,23 @@ SV.Menu = class {
     }, 'screen', 30, { size: 32, sub: 'I know how to survive' });
     this.backButton('title');
   }
-  cards(list, pick, tagPrefix, subFn) {
+  cards(list, pick, tagPrefix, subFn, lockedFn) {
     const W = this.W();
     const bw = Math.min(600, W - 60);
     const bx = (W - bw) / 2;
     let y = 190;
     const h = list.length > 5 ? 118 : 150;
     for (const it of list) {
-      const locked = it.Playable === false;
+      const locked = lockedFn ? lockedFn(it) : it.Playable === false;
       // The name, and the description wrapped underneath (the card grows to fit it).
-      this.ui.text(it.Name + (locked ? '  (coming later)' : ''), bx + 18, y + 12, 32, locked ? SV.C.dim : SV.C.text, 'screen', 34);
+      const name = this.ui.text(it.Name, bx + 18, y + 12, 32, locked ? SV.C.dim : SV.C.text, 'screen', 34);
+      if (locked) {
+        // A "Coming soon" badge after the name.
+        const bwid = 190;
+        const badgeX = Math.min(bx + bw - bwid - 14, bx + 18 + name.getWidth() + 16);
+        this.ui.rect(badgeX, y + 14, bwid, 38, '120;86;30', 1, 'screen', 35, 8);
+        this.ui.text('Coming soon', badgeX, y + 19, 22, '250;220;150', 'screen', 36, { w: bwid, align: 'center' });
+      }
       const d = this.ui.text(subFn ? subFn(it) : it.Desc, bx + 18, y + 56, 21, locked ? SV.C.dim : SV.C.quiet, 'screen', 34, { w: bw - 36, wrap: true });
       const ch = Math.max(h, 56 + d.getHeight() + 16);
       this.ui.button(tagPrefix + it.Id, '', bx, y, bw, ch, () => pick(it), 'screen', 30, { disabled: locked });
@@ -203,10 +210,13 @@ SV.Menu = class {
   }
   map() {
     this.header('Map', 'Where did you go down?');
-    this.cards(SV.data.maps, (m) => {
+    // Released maps first; the rest are greyed out as Coming soon.
+    const maps = SV.data.maps.filter((m) => SV.Run.mapOpen(m)).concat(SV.data.maps.filter((m) => !SV.Run.mapOpen(m)));
+    this.cards(maps, (m) => {
+      if (!SV.Run.mapOpen(m)) return;
       this.setup.map = m.Id;
       this.go('profession');
-    }, 'map:');
+    }, 'map:', null, (m) => !SV.Run.mapOpen(m));
     this.backButton('difficulty');
   }
   // Professions: a grid of tiles (tap one to see it), its details below, and Choose.

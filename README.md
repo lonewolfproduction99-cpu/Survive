@@ -20,6 +20,8 @@ interface are drawn by code.
 - **Run setup:** difficulty (Normal, Hard, Iron Man), map, profession (a grid of seven with details
   underneath), two extra items.
 - **Maps** (each has its own ground, trees, creek colours, temperatures, wildlife and signs of the road):
+  At launch only Pine Lake and Mountain Pass can be picked; the Swamp and the Island show as "Coming soon"
+  until `Released` is set to true for them in `data/game_data.json` (Maps).
   - *Pine Lake*: the mild training map.
   - *Mountain Pass*: snow ground and snowy pines, freezing nights, snow instead of rain (it soaks you
     less, and a bottle fills with snow you must melt at the fire), lots of rock and flint, clean meltwater,
@@ -197,7 +199,7 @@ interface are drawn by code.
 ```
 python3 tools/build_project.py
 tools/export.sh <extracted GDevelop-5-5.6.285-linux.zip> docs     # needs xvfb-run
-node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands|camp>
+node tools/test/play.js docs <out dir> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands|camp|release>
 ```
 
 `docs/` is the HTML5 build (GitHub Pages can serve it).

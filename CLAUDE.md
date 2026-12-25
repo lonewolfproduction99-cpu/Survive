@@ -140,6 +140,9 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   Close goes back to camp there). Pages fit the room under the tabs.
 - Berries: bushes have `bk` (red/orange/white, weights Maps[].BerryKinds) -> Balance.BerryKinds item
   (raspberries, cloudberries, snowberries: mildly poisonous); `SV.World.berryOf(o)`. Art `bush_<kind>_<n>`.
+- Map releases: Maps[].Released (now Pine Lake and Mountain Pass). Others show "Coming soon" and cannot be
+  picked (`SV.Run.mapOpen`). Play-tests set window.SV_TEST_ALL_MAPS so every scenario can still use any map,
+  except `release`, which checks the locked cards. To release a map, set Released true, rebuild, re-test.
 - Recipes[].MapNeeds[map] replaces Needs on maps where an ingredient does not grow (`SV.Run.needs(r)`; the
   Island's berry bar: raspberries and a coconut). The `camp` scenario checks no recipe needs a missing berry.
 - `Energy` on an item restores energy when eaten (berry bar: recipe Perk KnowsBars, the Cook; energy bar).
@@ -181,7 +184,7 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 ## Testing
 
 - GDevelop CLI: download `GDevelop-5-5.6.285-linux.zip` from GitHub releases, unzip, `tools/export.sh <dir> docs`.
-- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands|camp>`. Taps and the joystick use CDP
+- `node tools/test/play.js docs <out> <smoke|loop|systems|bowcook|weather|nav|ironman|fps|art|worlds|traps|beasts|sounds|intro|lost|care|bridge|desktop|ipad|saves|dusk|scoutui|textfit|wear|lands|camp|release>`. Taps and the joystick use CDP
   touch events. The test browser renders in software at about 15-25 fps, so rapid tapping (fire plow) is
   driven through `game.rub()`; the chase in `systems` can miss on a slow run.
 - Harmless warnings: `Unable to find texture for resource ""`, `GPU stall due to ReadPixels`.
