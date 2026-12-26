@@ -178,6 +178,10 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
 - Care package: `SV.Care` mixin (`src/10_care.js`): camp item `camp:care`, `dropCare()` makes an object
   `t: 'crate'` (`got`, `rare`, `note`, `fall` seconds; the parachute is drawn by `View.drawCrates`), action
   'Open the crate' -> panel `care`. `run.careDay/careCount`. Art `crate_closed` = Ninja Adventure's chest. Test: `care`. Fake platform: scenario `bridge` (play.js sets `window.SV_TEST_BRIDGE`, calls in `window.__fb`).
+- TikTok video: `tools/publish/tiktok.js` (shots, captions as `R.mark`) on `rec_lib.js` (Playwright `page.clock`
+  paused after load: one `runFor(1000/30)` per frame, seeded `Math.random`, engine sound calls logged per frame), then
+  `make_video.py` (caption band on top, game at 80%, sounds mixed with numpy, loudnorm -14 LUFS) ->
+  `art/store/video/`. Bridge is not loaded offline, so rec_lib sets `rewardedMode` to 'platform' (no TEST label).
 - Store art: scenario `store` (not a test; run with `DSF=2.6667`) -> `art/store/screenshots` (+ `clean/` without the UI
   layer); `tools/publish/make_covers.py` -> `art/store/cover_*.png` (TITLE/TAGLINE constants). `play.js` reads `DSF`.
 - `data/game_data.json` keeps one row per line: after changing it from a script, run `python3 tools/fmt_data.py`.

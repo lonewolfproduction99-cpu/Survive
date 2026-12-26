@@ -2,6 +2,16 @@
  "_doc": "Where every shipped picture comes from. First matching pattern wins. source: owner, third-party or placeholder. No generative AI in shipped content.",
  "entries": [
   {
+   "pattern": "art/store/video/*",
+   "source": "third-party",
+   "pack": "Game footage (the packs in CREDITS.md) with the game's own sounds; captions in Inter",
+   "author": "Pixel-Boy and AAA, ScratchIO, U.S. National Park Service, US Fish & Wildlife, rubberduck, qubodup; Inter by Rasmus Andersson",
+   "licence": "CC0 1.0 / public domain (art, sounds); SIL Open Font License 1.1 (Inter)",
+   "url": "https://rsms.me/inter/",
+   "kept_in": "art/third_party (packs); Inter from the system fonts",
+   "made_by": "tools/publish/tiktok.js records the game frame by frame (tools/publish/rec_lib.js); tools/publish/make_video.py adds the captions and mixes the logged game sounds"
+  },
+  {
    "pattern": "art/store/*",
    "source": "third-party",
    "pack": "Ninja Adventure Asset Pack (and the other packs in CREDITS.md)",

@@ -190,6 +190,11 @@ interface are drawn by code.
 - Screenshots (1080x1920, the game itself): `DSF=2.6667 node tools/test/play.js docs <out> store`, then
   `cp <out>/[01]*.png art/store/screenshots/` and `cp <out>/clean_*.png art/store/screenshots/clean/` (the same
   views without the HUD, for the covers).
+- TikTok video (1080x1920, 30 fps, about 26 s): `node tools/publish/tiktok.js docs <rec>` records the shots frame by
+  frame on a paused clock with a seeded random (every take is the same), then `python3 tools/publish/make_video.py <rec>
+  art/store/video/into_the_thicket_tiktok.mp4` adds the caption band and mixes the game's own sounds from the logged
+  engine calls. Captions are the `R.mark('line 1|line 2')` calls in tiktok.js; the end card text is `END_TEXT` in
+  make_video.py. Takes about 10 minutes here.
 - Covers: `python3 tools/publish/make_covers.py` writes `art/store/cover_portrait.png` (1080x1920),
   `cover_square.png` (800x800) and `cover_landscape.png` (1920x1080) with the title in the Ninja Adventure font.
   The title and tagline are at the top of that script.
