@@ -50,6 +50,31 @@ def draw_caption(img, text, age, length):
         w = d.textlength(line, font=f)
         d.text(((W - w) / 2, y), line, font=f, fill=col + (int(255 * k),), stroke_width=5, stroke_fill=(0, 0, 0, int(255 * k)))
 
+speeds = tl.get('speeds', [])
+def speed_at(i):
+    v = 1
+    for f, sp in speeds:
+        if f <= i:
+            v = sp
+    return v
+
+font_badge = ImageFont.truetype(FONT, 44)
+def draw_badge(img, sp, gx, gw):
+    # A fast-forward badge on the game's top right corner while the footage is sped up.
+    if sp <= 1:
+        return
+    d = ImageDraw.Draw(img)
+    text = '%gx' % sp
+    tw = d.textlength(text, font=font_badge)
+    w, h = int(tw) + 110, 74
+    x1, y1 = gx + gw - w - 18, TOP + 200
+    d.rounded_rectangle([x1, y1, x1 + w, y1 + h], radius=18, fill=(0, 0, 0, 170))
+    cx, cy = x1 + 22, y1 + h // 2
+    for k in range(2):
+        ox = cx + k * 26
+        d.polygon([(ox, cy - 17), (ox, cy + 17), (ox + 26, cy)], fill=WHITE + (255,))
+    d.text((x1 + 84, y1 + 10), text, font=font_badge, fill=WHITE + (255,))
+
 def frames():
     gw, gh = int(W * SCALE), int(H * SCALE)
     gx = (W - gw) // 2
@@ -60,6 +85,7 @@ def frames():
         ImageDraw.Draw(img).rectangle([gx - 6, TOP - 6, gx + gw + 5, TOP + gh + 5], fill=(60, 80, 50, 255))
         img.paste(g, (gx, TOP))
         draw_caption(img, *caption_for(i))
+        draw_badge(img, speed_at(i), gx, gw)
         yield img.convert('RGB')
 
 # ---- audio

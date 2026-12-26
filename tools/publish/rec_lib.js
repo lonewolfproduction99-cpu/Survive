@@ -50,18 +50,21 @@ exports.open = async ({ buildDir, outDir, fps = 30, vw = 405, vh = 720, dsf = 2.
   // From here on time moves only when a frame is stepped.
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   const cdp = await ctx.newCDPSession(page);
-  const R = { page, cdp, n: 0, fps, outDir, dt: 1000 / fps, recording: false };
+  const R = { page, cdp, n: 0, fps, outDir, dt: 1000 / fps, recording: false, speed: 1, speeds: [] };
+  // Fast-forward: each saved frame advances the game by speed frames (the video shows it sped up).
+  R.setSpeed = (s) => { R.speed = s; R.speeds.push([R.n, s]); };
   R.G = (fn, arg) => page.evaluate(fn, arg);
   // Advance one frame; save it when recording.
   R.frame = async () => {
     // Calls made while this frame is stepped are tagged with its number (effects only while recording).
     await page.evaluate(([n, rec]) => { window.__frame = n; window.__rec = rec; }, [R.n, R.recording]);
-    await page.clock.runFor(R.dt);
+    await page.clock.runFor(R.dt * R.speed);
     if (R.recording) {
       await page.screenshot({ path: path.join(outDir, 'frames', String(R.n).padStart(5, '0') + '.png') });
       R.n++;
     }
   };
+  // wait(sec) is video time; at speed 2 the game moves on 2 * sec.
   R.wait = async (sec) => { const k = Math.round(sec * fps); for (let i = 0; i < k; i++) await R.frame(); };
   R.skip = async (sec) => { const was = R.recording; R.recording = false; await R.wait(sec); R.recording = was; };
   R.toPage = async (gx, gy) => R.G(([gx, gy]) => { const c = document.querySelector('canvas').getBoundingClientRect(); const g = gdjs.Survive.game.scene.getGame(); return [c.left + gx / g.getGameResolutionWidth() * c.width, c.top + gy / g.getGameResolutionHeight() * c.height]; }, [gx, gy]);
@@ -100,7 +103,7 @@ exports.open = async ({ buildDir, outDir, fps = 30, vw = 405, vh = 720, dsf = 2.
   R.mark = (text) => R.marks.push([R.n, text]);
   R.close = async () => {
     const snd = await page.evaluate(() => window.__snd);
-    fs.writeFileSync(path.join(outDir, 'timeline.json'), JSON.stringify({ fps, frames: R.n, marks: R.marks, sound: snd }, null, 1));
+    fs.writeFileSync(path.join(outDir, 'timeline.json'), JSON.stringify({ fps, frames: R.n, marks: R.marks, speeds: R.speeds, sound: snd }, null, 1));
     await browser.close(); server.close();
   };
   return R;
