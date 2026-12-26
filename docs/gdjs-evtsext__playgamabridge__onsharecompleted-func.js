@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnShareCompleted = {};
 gdjs.evtsExt__PlaygamaBridge__OnShareCompleted.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnShareCompleted.userFunc0x1138f90 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnShareCompleted.userFunc0x112fbe0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.isShareCompleted;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__OnShareCompleted.eventsList0 = function(runtimeSce
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnShareCompleted.userFunc0x1138f90(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnShareCompleted.userFunc0x112fbe0(runtimeScene, eventsFunctionContext);
 
 }
 

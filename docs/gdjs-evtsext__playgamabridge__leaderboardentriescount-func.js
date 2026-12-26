@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardEntriesCount = {};
 gdjs.evtsExt__PlaygamaBridge__LeaderboardEntriesCount.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardEntriesCount.userFunc0x19d7430 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__LeaderboardEntriesCount.userFunc0x11665c0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.leaderboardEntries.length;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardEntriesCount.eventsList0 = function(run
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardEntriesCount.userFunc0x19d7430(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__LeaderboardEntriesCount.userFunc0x11665c0(runtimeScene, eventsFunctionContext);
 
 }
 

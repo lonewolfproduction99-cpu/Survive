@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsMobile = {};
 gdjs.evtsExt__PlaygamaBridge__IsMobile.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsMobile.userFunc0x15239b8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsMobile.userFunc0x14a1760 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.device.type === 'mobile';
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsMobile.eventsList0 = function(runtimeScene, even
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsMobile.userFunc0x15239b8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsMobile.userFunc0x14a1760(runtimeScene, eventsFunctionContext);
 
 }
 

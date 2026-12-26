@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__OnMultiplayerHostChanged = {};
 gdjs.evtsExt__PlaygamaBridge__OnMultiplayerHostChanged.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__OnMultiplayerHostChanged.userFunc0x12c4f78 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__OnMultiplayerHostChanged.userFunc0x1987cb0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = gdjs._playgamaBridgeExtension.multiplayerPlayerEventType === 'host_changed';
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__OnMultiplayerHostChanged.eventsList0 = function(ru
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__OnMultiplayerHostChanged.userFunc0x12c4f78(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__OnMultiplayerHostChanged.userFunc0x1987cb0(runtimeScene, eventsFunctionContext);
 
 }
 

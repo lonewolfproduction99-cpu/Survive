@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__DoesPlayerHavePhoto = {};
 gdjs.evtsExt__PlaygamaBridge__DoesPlayerHavePhoto.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__DoesPlayerHavePhoto.userFunc0x17de0c8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__DoesPlayerHavePhoto.userFunc0x15e9540 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const index = eventsFunctionContext.getArgument("Index");
 
@@ -21,7 +21,7 @@ gdjs.evtsExt__PlaygamaBridge__DoesPlayerHavePhoto.eventsList0 = function(runtime
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__DoesPlayerHavePhoto.userFunc0x17de0c8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__DoesPlayerHavePhoto.userFunc0x15e9540(runtimeScene, eventsFunctionContext);
 
 }
 
