@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Cuts a punchier ad from a tiktok.js recording: a hook first, quicker pacing, a slow-motion zoom on the hit.
+
+    python3 tools/publish/make_promo.py <recDir> <out.mp4>
+
+Same layout and audio sources as make_video.py (the game's own frames and sounds, CC0 / public domain, captions
+in Inter, SIL OFL), plus a whoosh on each cut and an impact on the hit from the Ninja Adventure pack (CC0, in
+art/third_party/ninja_adventure). The cut list (CUTS) picks source frames from the recording by its marks, so
+re-recording with tiktok.js keeps it working as long as the shots stay in the same order.
+"""
+import json, os, subprocess, sys, wave
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+REC, OUT = sys.argv[1], sys.argv[2]
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SND = os.path.join(ROOT, 'docs')
+PACK = os.path.join(ROOT, 'art/third_party/ninja_adventure/Audio/Sounds')
+W, H, SCALE, TOP = 1080, 1920, 0.8, 330
+GW, GH = int(W * SCALE), int(H * SCALE)
+GX = (W - GW) // 2
+BG = (24, 36, 22)
+GOLD, WHITE, RED = (240, 180, 76), (255, 255, 255), (235, 80, 60)
+FONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
+SR = 44100
+
+tl = json.load(open(os.path.join(REC, 'timeline.json')))
+fps = tl['fps']
+marks = {t.split('|')[0]: f for f, t in tl['marks']}
+N = tl['frames']
+rec_speed = tl.get('speeds', [])
+
+def mark(name):
+    return marks[name]
+
+def src_speed(f):
+    v = 1
+    for a, s in rec_speed:
+        if a <= f:
+            v = s
+    return v
+
+# The hit: the first 'hit' sound after the hunt starts.
+hunt0 = mark('Hunt')
+hit = next(ev[0] for ev in tl['sound'] if ev[1] == 'playSound' and ev[2] == 'sfx_hit.mp3' and ev[0] >= hunt0)
+night0, end0 = mark('Keep the fire'), mark('END')
+gather0, craft0 = mark('Gather'), mark('Craft tools')
+
+# (source start, source end, speed, caption 'line 1|line 2' or None to keep, zoom (from, to, cx, cy), cut sound)
+CUTS = [
+    (night0, night0 + 78, 1.0, 'Can you survive|the night?', (1.0, 1.18, 0.5, 0.5), False),
+    (0, mark('Your plane went down.'), 2.2, 'Your plane crashed|in the wild', None, True),
+    (mark('Your plane went down.'), gather0, 1.8, 'Help is|days away', None, True),
+    (gather0, craft0, 1.0, 'Gather|everything', None, True),
+    (craft0, hunt0, 1.5, 'Craft tools|light a fire', None, True),
+    (hunt0, hit - 4, 1.0, 'Hunt|to eat', None, True),
+    (hit - 4, hit + 10, 0.35, None, (1.0, 1.4, 0.52, 0.36), False),
+    (hit + 10, min(night0, hit + 85), 1.4, None, (1.4, 1.0, 0.52, 0.36), False),
+    (night0 + 78, end0, 1.0, 'Keep the fire|burning', None, True),
+    (end0, N, 1.0, 'END', None, True),
+]
+END_LINES = ('Play FREE in your browser', 'Link in bio')
+
+# ---- the frame plan: output frame -> (source frame, cut index, progress in cut)
+plan = []
+cut_start = []
+for ci, (a, b, sp, cap, zoom, wh) in enumerate(CUTS):
+    cut_start.append(len(plan))
+    k = int(round((b - a) / sp))
+    for j in range(k):
+        plan.append((min(b - 1, a + int(j * sp)), ci, j / max(1, k - 1)))
+n = len(plan)
+hit_out = next(i for i in range(cut_start[6], n) if plan[i][0] >= hit)
+
+# ---- captions: words pop in one after another
+fonts = {}
+def font(size):
+    size = max(8, int(size))
+    if size not in fonts:
+        fonts[size] = ImageFont.truetype(FONT, size)
+    return fonts[size]
+
+def caption_at(i):
+    ci = plan[i][1]
+    while ci >= 0 and CUTS[ci][3] is None:
+        ci -= 1
+    if ci < 0:
+        return None, 0
+    return CUTS[ci][3], i - cut_start[ci]
+
+def pop(t):
+    # 0 -> 1.12 -> 1.0 over 7 frames
+    if t < 0:
+        return 0
+    if t < 4:
+        return 0.6 + 0.52 * t / 4
+    if t < 7:
+        return 1.12 - 0.12 * (t - 4) / 3
+    return 1.0
+
+def draw_caption(img, text, age):
+    if not text:
+        return
+    d = ImageDraw.Draw(img)
+    lines = END_LINES if text == 'END' else tuple(text.split('|'))
+    base = [(96, WHITE), (70, GOLD)]
+    wi = 0
+    for j, line in enumerate(lines):
+        size, col = base[min(j, 1)]
+        if text == 'END':
+            size = 74 if j == 0 else 84
+            col = WHITE if j == 0 else GOLD
+        words = line.split(' ')
+        full = font(size)
+        widths = [d.textlength(w + ' ', font=full) for w in words]
+        x = (W - (sum(widths) - d.textlength(' ', font=full))) / 2
+        y = 132 + j * 108
+        for w, ww in zip(words, widths):
+            s = pop(age - wi * 3)
+            wi += 1
+            if s > 0:
+                f = font(size * s)
+                tw = d.textlength(w, font=f)
+                cx = x + d.textlength(w, font=full) / 2
+                d.text((cx - tw / 2, y + (size - size * s) * 0.6), w, font=f, fill=col, stroke_width=6, stroke_fill=(0, 0, 0))
+            x += ww
+
+font_badge = ImageFont.truetype(FONT, 44)
+def draw_badge(img, sp):
+    if sp < 1.5:
+        return
+    d = ImageDraw.Draw(img)
+    text = '%dx' % round(sp)
+    tw = d.textlength(text, font=font_badge)
+    w, h = int(tw) + 110, 74
+    x1, y1 = GX + GW - w - 18, TOP + 200
+    d.rounded_rectangle([x1, y1, x1 + w, y1 + h], radius=18, fill=(0, 0, 0))
+    cx, cy = x1 + 22, y1 + h // 2
+    for k in range(2):
+        ox = cx + k * 26
+        d.polygon([(ox, cy - 17), (ox, cy + 17), (ox + 26, cy)], fill=WHITE)
+    d.text((x1 + 84, y1 + 10), text, font=font_badge, fill=WHITE)
+
+def game_frame(f, zoom, t):
+    g = Image.open(os.path.join(REC, 'frames', '%05d.png' % f)).convert('RGB')
+    if zoom:
+        z0, z1, cx, cy = zoom
+        e = t * t * (3 - 2 * t)
+        z = z0 + (z1 - z0) * e
+        if z > 1.001:
+            w, h = g.width / z, g.height / z
+            x = min(max(0, cx * g.width - w / 2), g.width - w)
+            y = min(max(0, cy * g.height - h / 2), g.height - h)
+            g = g.crop((int(x), int(y), int(x + w), int(y + h)))
+    return g.resize((GW, GH), Image.LANCZOS)
+
+def frames():
+    for i, (f, ci, t) in enumerate(plan):
+        a, b, sp, cap, zoom, wh = CUTS[ci]
+        g = game_frame(f, zoom, t)
+        img = Image.new('RGB', (W, H), BG)
+        dx = dy = 0
+        k = i - hit_out
+        if 0 <= k < 8:  # a little shake on the hit
+            dx, dy = [(14, -8), (-12, 10), (9, 6), (-7, -6), (5, 4), (-3, -2), (2, 1), (0, 0)][k]
+        ImageDraw.Draw(img).rectangle([GX - 6, TOP - 6, GX + GW + 5, TOP + GH + 5], fill=(60, 80, 50))
+        img.paste(g, (GX + dx, TOP + dy))
+        if 0 <= k < 5:  # and a flash
+            img = Image.blend(img, Image.new('RGB', (W, H), WHITE), [0.55, 0.4, 0.25, 0.12, 0.05][k])
+        if i - cut_start[ci] < 2 and wh and i > 0:  # a quick white blink on hard cuts
+            img = Image.blend(img, Image.new('RGB', (W, H), WHITE), 0.18 if i - cut_start[ci] == 0 else 0.07)
+        draw_caption(img, *caption_at(i))
+        if src_speed(f) > 1:  # only on fast-forwarded gameplay, not over the menus
+            draw_badge(img, sp * src_speed(f))
+        yield img
+
+# ---- audio
+def load(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 's16le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.int16).reshape(-1, 2).astype(np.float32) / 32768
+
+cache = {}
+def clip(name):
+    if name not in cache:
+        cache[name] = load(name if os.path.isabs(name) else os.path.join(SND, name))
+    return cache[name]
+
+total = int(n / fps * SR) + SR
+mix = np.zeros((total, 2), np.float32)
+at = lambda i: int(i / fps * SR)
+
+def add(c, i, gain):
+    s = at(i)
+    e = min(total, s + len(c))
+    if e > s:
+        mix[s:e] += c[:e - s] * gain
+
+# Effects, re-timed into the cut list.
+for ev in tl['sound']:
+    f, fn, *a = ev
+    if fn != 'playSound':
+        continue
+    for ci, (s0, s1, sp, *_r) in enumerate(CUTS):
+        if s0 <= f < s1:
+            add(clip(a[0]), cut_start[ci] + (f - s0) / sp, a[2] / 100.0 * (1.25 if a[0] in ('sfx_hit.mp3', 'sfx_wolf_howl.mp3', 'sfx_throw.mp3') else 1.0))
+            break
+
+# Loops (ambience channels, music): their state at each cut's start, held through the cut.
+def states():
+    chan, music = {}, None
+    out = {}
+    evs = sorted([e for e in tl['sound'] if e[1] != 'playSound'], key=lambda e: e[0])
+    k = 0
+    for f in range(N + 1):
+        while k < len(evs) and evs[k][0] <= f:
+            ev = evs[k]; fn, a = ev[1], ev[2:]
+            if fn == 'playSoundOnChannel':
+                chan[a[1]] = (a[0], a[3] / 100.0)
+            elif fn == 'setSoundOnChannelVolume' and a[0] in chan:
+                chan[a[0]] = (chan[a[0]][0], a[1] / 100.0)
+            elif fn == 'stopSoundOnChannel':
+                chan.pop(a[0], None)
+            elif fn == 'playMusicOnChannel':
+                music = (a[0], a[3] / 100.0)
+            k += 1
+        out[f] = (dict(chan), music)
+    return out
+st = states()
+for ci, (s0, s1, sp, *_r) in enumerate(CUTS):
+    i0, i1 = cut_start[ci], (cut_start[ci + 1] if ci + 1 < len(CUTS) else n)
+    chan, music = st[s0]
+    s, e = at(i0), at(i1)
+    for name, vol in chan.values():
+        c = clip(name)
+        mix[s:e] += c[np.arange(s, e) % len(c)] * vol
+    if music:
+        c = clip(music[0])
+        mix[s:e] += c[np.arange(s, e) % len(c)] * music[1] * 0.9
+
+# Cut sounds (CC0, Ninja Adventure): a whoosh into each hard cut, an impact on the hit.
+whoosh = clip(os.path.join(PACK, 'Whoosh & Slash/Whoosh.wav'))
+impact = clip(os.path.join(PACK, 'Hit & Impact/Impact.wav'))
+for ci, c in enumerate(CUTS):
+    if c[5] and cut_start[ci] > 0:
+        add(whoosh, max(0, cut_start[ci] - 4), 0.45)
+add(impact, hit_out, 0.9)
+# short crossfades at cut joins so loops don't click
+for ci in range(1, len(CUTS)):
+    s = at(cut_start[ci]); r = 400
+    if s - r > 0 and s + r < total:
+        mix[s - r:s + r] *= np.concatenate([np.linspace(1, 0.6, r), np.linspace(0.6, 1, r)])[:, None]
+fo = SR
+mix[total - fo:] *= np.linspace(1, 0, fo)[:, None]
+peak = np.abs(mix).max()
+if peak > 0.98:
+    mix *= 0.98 / peak
+wav = os.path.join(REC, 'promo_mix.wav')
+with wave.open(wav, 'wb') as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes((mix[:at(n)] * 32767).astype(np.int16).tobytes())
+
+p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(fps), '-i', '-',
+                      '-i', wav, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+                      '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', '-movflags', '+faststart', '-shortest', OUT], stdin=subprocess.PIPE)
+for img in frames():
+    p.stdin.write(img.tobytes())
+p.stdin.close()
+p.wait()
+print('wrote', OUT, '%.1f s' % (n / fps), 'hit at %.2f s' % (hit_out / fps), 'cuts at', ['%.1f' % (c / fps) for c in cut_start])

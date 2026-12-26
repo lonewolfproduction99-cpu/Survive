@@ -195,6 +195,9 @@ interface are drawn by code.
   art/store/video/into_the_thicket_tiktok.mp4` adds the caption band and mixes the game's own sounds from the logged
   engine calls. Captions are the `R.mark('line 1|line 2')` calls in tiktok.js; `R.setSpeed(2)` fast-forwards a part (the video shows a 2x badge); the end card text is `END_TEXT` in
   make_video.py. Takes about 10 minutes here.
+- Promo cut (an ad: hook first, faster, slow-motion zoom on the spear hit, word-pop captions, about 27 s):
+  `python3 tools/publish/make_promo.py <rec> art/store/video/into_the_thicket_tiktok_promo.mp4`, from the same
+  recording. Its cut list (`CUTS`) finds the shots by their caption marks.
 - Covers: `python3 tools/publish/make_covers.py` writes `art/store/cover_portrait.png` (1080x1920),
   `cover_square.png` (800x800) and `cover_landscape.png` (1920x1080) with the title in the Ninja Adventure font.
   The title and tagline are at the top of that script.
