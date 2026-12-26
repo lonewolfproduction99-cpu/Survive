@@ -182,6 +182,11 @@ Top-down wilderness survival for phones held upright, GDevelop 5. Design: the ow
   paused after load: one `runFor(1000/30)` per frame, seeded `Math.random`, engine sound calls logged per frame), then
   `make_video.py` (caption band on top, game at 80%, sounds mixed with numpy, loudnorm -14 LUFS) ->
   `art/store/video/`. Bridge is not loaded offline, so rec_lib sets `rewardedMode` to 'platform' (no TEST label).
+- Bridge comes from Playgama's CDN at run time (bridge.playgama.com/v2/stable), not from docs/. Its loading
+  overlay (#loading-overlay, z 9999999) stays seconds after our title is up and eats clicks (CDP touch in
+  play.js goes through it). `SV.Platform.releaseOverlay()` (called from gameReady) fades it and sets
+  pointer-events none. Check with `node tools/test/first_click.js docs` (a real mouse click on New run).
+  Without it Playgama's content check failed: "Play didn't start it" (Dec 26).
 - Store art: scenario `store` (not a test; run with `DSF=2.6667`) -> `art/store/screenshots` (+ `clean/` without the UI
   layer); `tools/publish/make_covers.py` -> `art/store/cover_*.png` (TITLE/TAGLINE constants). `play.js` reads `DSF`.
 - `data/game_data.json` keeps one row per line: after changing it from a script, run `python3 tools/fmt_data.py`.

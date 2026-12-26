@@ -150,6 +150,7 @@ SV.Platform = SV.Platform || {
   gameReady() {
     if (this.readySent) return;
     this.readySent = true;
+    this.releaseOverlay();
     const w = typeof window !== 'undefined' ? window.bridge : null;
     for (const b of new Set([this.bridge, w && w.isInitialized ? w : null])) {
       if (!b) continue;
@@ -159,6 +160,28 @@ SV.Platform = SV.Platform || {
         // ignore
       }
     }
+  },
+  // Bridge's loading screen (#loading-overlay, from the Bridge script on Playgama's CDN) stays over the
+  // canvas for seconds after the menu is up and swallows every tap, so the first taps on the title
+  // screen did nothing (Playgama's content check: "Play didn't start it"). Once the game is ready it
+  // fades at once and lets taps through; Bridge still removes it itself.
+  releaseOverlay() {
+    if (typeof document === 'undefined') return;
+    const free = () => {
+      const o = document.getElementById('loading-overlay');
+      if (!o) return false;
+      o.style.pointerEvents = 'none';
+      o.style.transition = 'opacity 250ms ease';
+      o.style.opacity = '0';
+      return true;
+    };
+    free();
+    // It can still be added late (Bridge shows it while it loads): keep checking for a while.
+    let n = 0;
+    const t = setInterval(() => {
+      free();
+      if (++n > 60) clearInterval(t);
+    }, 250);
   },
   set(flag, value) {
     if (this[flag] === value) return;
