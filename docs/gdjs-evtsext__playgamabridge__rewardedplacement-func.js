@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__RewardedPlacement = {};
 gdjs.evtsExt__PlaygamaBridge__RewardedPlacement.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__RewardedPlacement.userFunc0x1b2d408 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__RewardedPlacement.userFunc0x19359e8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.advertisement.rewardedPlacement;
 };
@@ -18,7 +18,7 @@ gdjs.evtsExt__PlaygamaBridge__RewardedPlacement.eventsList0 = function(runtimeSc
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__RewardedPlacement.userFunc0x1b2d408(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__RewardedPlacement.userFunc0x19359e8(runtimeScene, eventsFunctionContext);
 
 }
 

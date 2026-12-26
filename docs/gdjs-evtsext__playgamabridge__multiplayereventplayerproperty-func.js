@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerEventPlayerProperty = {};
 gdjs.evtsExt__PlaygamaBridge__MultiplayerEventPlayerProperty.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerEventPlayerProperty.userFunc0x127cd48 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__MultiplayerEventPlayerProperty.userFunc0x12845c8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const key = eventsFunctionContext.getArgument('Key');
 const player = gdjs._playgamaBridgeExtension.multiplayerEventPlayer;
@@ -26,7 +26,7 @@ gdjs.evtsExt__PlaygamaBridge__MultiplayerEventPlayerProperty.eventsList0 = funct
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__MultiplayerEventPlayerProperty.userFunc0x127cd48(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__MultiplayerEventPlayerProperty.userFunc0x12845c8(runtimeScene, eventsFunctionContext);
 
 }
 

@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__TaskType = {};
 gdjs.evtsExt__PlaygamaBridge__TaskType.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__TaskType.userFunc0x114a5a8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__TaskType.userFunc0x19f5578 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const t = gdjs._playgamaBridgeExtension.tasksList[eventsFunctionContext.getArgument("TaskIndex")];
 eventsFunctionContext.returnValue = t ? t.type : "";
@@ -20,7 +20,7 @@ gdjs.evtsExt__PlaygamaBridge__TaskType.eventsList0 = function(runtimeScene, even
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__TaskType.userFunc0x114a5a8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__TaskType.userFunc0x19f5578(runtimeScene, eventsFunctionContext);
 
 }
 

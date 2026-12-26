@@ -332,7 +332,7 @@
   "RewardedAds": true,
   "TestRewardedAds": true,
   "Leaderboard": "best_run",
-  "SaasToken": "",
+  "SaasToken": "cmy3ms6r106oalb0h9wvsu0kx",
   "SaasPlatforms": ["playgama", "qa_tool"],
   "Interstitials": true,
   "BridgeTimeout": 8,

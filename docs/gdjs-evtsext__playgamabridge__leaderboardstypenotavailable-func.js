@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNotAvailable = {};
 gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNotAvailable.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNotAvailable.userFunc0x17f00b8 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNotAvailable.userFunc0x1a831e0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.leaderboards.type === 'not_available';
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNotAvailable.eventsList0 = functio
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNotAvailable.userFunc0x17f00b8(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__LeaderboardsTypeNotAvailable.userFunc0x1a831e0(runtimeScene, eventsFunctionContext);
 
 }
 

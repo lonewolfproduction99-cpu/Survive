@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__CreatePost = {};
 gdjs.evtsExt__PlaygamaBridge__CreatePost.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__CreatePost.userFunc0x17e67a0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__CreatePost.userFunc0x172be00 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 gdjs._playgamaBridgeExtension.isLastActionCompletedSuccessfully = false;
 
@@ -32,7 +32,7 @@ gdjs.evtsExt__PlaygamaBridge__CreatePost.eventsList0 = function(runtimeScene, ev
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__CreatePost.userFunc0x17e67a0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__CreatePost.userFunc0x172be00(runtimeScene, eventsFunctionContext);
 
 }
 

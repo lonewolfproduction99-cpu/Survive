@@ -11698,7 +11698,7 @@
     {
      "name": "SaasToken",
      "type": "string",
-     "value": ""
+     "value": "cmy3ms6r106oalb0h9wvsu0kx"
     },
     {
      "name": "SaasPlatforms",
@@ -26223,6 +26223,7 @@
         "    },",
         "    \"payments\": [],",
         "    \"leaderboards\": [{\"id\": \"best_run\", \"isMain\": true}],",
+        "    \"saas\": {\"publicToken\": \"cmy3ms6r106oalb0h9wvsu0kx\", \"leaderboards\": {\"platforms\": [\"playgama\", \"qa_tool\"]}},",
         "    \"sendAnalyticsEvents\": true",
         "}",
         "",

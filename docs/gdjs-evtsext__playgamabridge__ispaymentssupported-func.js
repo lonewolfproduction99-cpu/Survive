@@ -9,7 +9,7 @@ gdjs.evtsExt__PlaygamaBridge__IsPaymentsSupported = {};
 gdjs.evtsExt__PlaygamaBridge__IsPaymentsSupported.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__PlaygamaBridge__IsPaymentsSupported.userFunc0x13bf250 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__PlaygamaBridge__IsPaymentsSupported.userFunc0x142d5a0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 eventsFunctionContext.returnValue = bridge.payments.isSupported;
 
@@ -19,7 +19,7 @@ gdjs.evtsExt__PlaygamaBridge__IsPaymentsSupported.eventsList0 = function(runtime
 {
 
 
-gdjs.evtsExt__PlaygamaBridge__IsPaymentsSupported.userFunc0x13bf250(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__PlaygamaBridge__IsPaymentsSupported.userFunc0x142d5a0(runtimeScene, eventsFunctionContext);
 
 }
 
