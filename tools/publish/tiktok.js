@@ -15,8 +15,6 @@ const want = (s) => !only.length || only.includes(s);
   const clearToasts = () => G(() => { const ui = gdjs.Survive.game.ui; ui.toasts = []; ui.drawToasts(); });
   // ---- 1. the menus at normal speed: a new run, a Hunter on Pine Lake, the crash
   await R.skip(1.0);
-  R.recording = true;
-  R.mark('Survive the wild|Find your way home');
   await R.wait(1.2);
   // Tap a menu button; a button that isn't there is skipped (and logged), not waited for on camera.
   const pick = async (tag, after) => {
@@ -27,14 +25,12 @@ const want = (s) => !only.length || only.includes(s);
   await pick('new', 0.7);
   await pick('difficulty:normal', 0.6);
   await pick('map:pinelake', 0.6);
-  R.mark('Pick a survivor|and what to carry');
   await R.wait(0.4);
   await pick('profession:hunter', 0.8);
   await pick('profession:go', 0.6);
   await pick('extra:matches', 0.35);
   await pick('extra:bottle_empty', 0.6);
   await pick('start', 0.2);
-  R.mark('Your plane went down.|Help is days away.');
   await R.wait(2.0);
   await pick('search', 1.4);
   await pick('headout', 1.0);
@@ -44,7 +40,7 @@ const want = (s) => !only.length || only.includes(s);
   await until(() => gdjs.Survive.game.debugState().scene === 'Area' && gdjs.Survive.game.area, 30);
   await R.wait(0.5);
   // Staging: a clear morning; a little extra in the bag so the fire pit can be built.
-  await G(() => { const SV = gdjs.Survive; const run = SV.run; run.hour = 9; run.weather.kind = 'clear'; run.weather.until = 1e9; SV.Run.add('dry_grass', 1); SV.Run.add('stick', 3); });
+  await G(() => { const SV = gdjs.Survive; const run = SV.run; run.hour = 9; run.weather.kind = 'clear'; run.weather.until = 1e9; SV.Run.add('dry_grass', 1); SV.Run.add('stick', 3); SV.Run.add('fishing_rod', 1); });
   await clearToasts();
   await R.wait(0.3);
   // The roomiest direction from camp, for shots that walk.
@@ -77,7 +73,7 @@ const want = (s) => !only.length || only.includes(s);
   if (want('gather')) {
     R.setSpeed(2);
     R.recording = true;
-    R.mark('Gather|everything you can');
+    R.mark('Gather|to survive');
     await R.tap('camp:forage'); await R.wait(0.3);
     console.log('placed', await stage([['stick', 110], ['stone', 210], ['stick', 300], ['bush', 420, { bk: 'red', berries: 6, max: 6 }]], 70));
     const out = [lane[0], lane[1]];
@@ -99,6 +95,84 @@ const want = (s) => !only.length || only.includes(s);
     R.recording = false;
     R.setSpeed(1);
     console.log('fire', await G(() => JSON.stringify(gdjs.Survive.game.area.fire)), 'spear', await G(() => gdjs.Survive.Run.count('spear')));
+  }
+  // ---- fishing at the creek (normal speed): cast, strike when the float dips, reel without snapping the line
+  if (want('fish')) {
+    if (await G(() => !!gdjs.Survive.game.ui.findHit('camp:forage'))) { await R.tap('camp:forage'); await R.wait(0.3); }
+    const spot = await G(() => {
+      const SV = gdjs.Survive; const g = SV.game; const a = g.area; const c = a.creek; const p = SV.run.player;
+      if (!c || !c.pts || c.salt) return null;
+      // A creek point well inside the area and away from camp; stand on the bank above it.
+      let best = null;
+      for (let i = 1; i < c.pts.length - 1; i++) {
+        const q = c.pts[i]; const qx = q.x !== undefined ? q.x : q[0]; const qy = q.y !== undefined ? q.y : q[1];
+        if (qx < 250 || qy < 400 || qx > a.size - 250 || qy > a.size - 400) continue;
+        const d = Math.hypot(qx - a.cx, qy - a.cy);
+        if (d > 350 && (!best || d < best.d)) best = { x: qx, y: qy, d };
+      }
+      if (!best) return null;
+      for (const [ox, oy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        for (let k = 0; k < 20; k++) {
+          const x = best.x + ox * (c.w / 2 + 25 + k * 8), y = best.y + oy * (c.w / 2 + 25 + k * 8);
+          if (!SV.World.inWater(a, x, y) && SV.World.nearWater(a, x, y)) {
+            p.x = x; p.y = y; p.facing = Math.atan2(-oy, -ox);
+            for (const o of a.objs.slice()) if (o.t !== 'camp' && Math.hypot(o.x - x, o.y - y) < 120) g.removeObj(o);
+            return [Math.round(x), Math.round(y), c.w];
+          }
+        }
+      }
+      return null;
+    });
+    await clearToasts();
+    await R.wait(0.3);
+    console.log('fish spot', spot, await target());
+    R.recording = true;
+    R.mark('Catch|your dinner');
+    await R.wait(0.5);
+    await R.tap('action'); await R.wait(0.6);
+    await R.tap('fish:tap'); // Cast
+    await R.wait(0.3);
+    console.log('cast', await G(() => { const g = gdjs.Survive.game; const f = g.fish; return [g.panel, f && f.state, f && f.t, g.area.fish, g.fishBtnLabel]; }));
+    await G(() => { const f = gdjs.Survive.game.fish; if (f && f.state === 'wait') f.t = 1.2; }); // a fish bites soon (staging)
+    await until(() => (gdjs.Survive.game.fish || {}).state === 'bite', 6).catch(() => {});
+    await R.wait(0.15);
+    console.log('before strike', await G(() => { const f = gdjs.Survive.game.fish; return f && [f.state, f.t]; }));
+    await R.tap('fish:tap', 2); // Strike!
+    console.log('after strike', await G(() => { const f = gdjs.Survive.game.fish; return f && [f.state, f.t, f.tension]; }));
+    for (let k = 0; k < 600; k++) {
+      const f = await G(() => { const f = gdjs.Survive.game.fish; return f && { s: f.state, t: f.tension, p: f.prog }; });
+      if (!f || f.s !== 'reel') break;
+      await G(() => { const f = gdjs.Survive.game.fish; if (f) f.surge = 5; }); // staging: this fish doesn't jerk the line
+      if (f.t < 60) await R.tap('fish:tap', 2); else await R.frame();
+    }
+    console.log('fish', await G(() => [gdjs.Survive.Run.count('raw_fish'), gdjs.Survive.game.fishMsg && gdjs.Survive.game.fishMsg[0]]));
+    await R.wait(1.0);
+    R.recording = false;
+    try { await R.tap('fish:stop'); } catch (e) {}
+    await R.wait(0.3);
+  }
+  // ---- cooking the catch: into the yellow spot, then off the fire
+  if (want('cook')) {
+    await G(() => { const SV = gdjs.Survive; const g = SV.game; const a = g.area; const p = SV.run.player; p.x = a.cx; p.y = a.cy + 40;
+      a.fire.built = true; a.fire.lit = true; a.fire.fuel = Math.max(a.fire.fuel || 0, 6); a.fire.cook = []; if (!SV.Run.count('raw_fish')) SV.Run.add('raw_fish', 1); g.view.drawCamp(); g.openCamp(); });
+    await R.wait(0.2);
+    await R.tap('camp:cook'); await R.wait(0.3);
+    R.recording = true;
+    R.mark('Cook|your catch');
+    await R.wait(0.3);
+    await R.tap('cook:put:raw_fish'); await R.wait(0.4);
+    console.log('cook slots', await G(() => JSON.stringify(gdjs.Survive.game.area.fire.cook)), await G(() => gdjs.Survive.game.ui.hits.filter((h) => !h.hidden).map((h) => h.tag).join(',')));
+    // Plain cooking (the yellow 'perfect' spot is the Cook's skill): wait until it's done, take it off.
+    for (let k = 0; k < 6; k++) {
+      const st = await G(() => { const g = gdjs.Survive.game; const s = g.area.fire.cook.find((q) => q); return s && g.cookInfo(s).state; });
+      console.log('cook state', st);
+      if (!st || /cooked|done|ready/.test(st)) break;
+      await R.tap('cook:wait'); await R.wait(0.5);
+    }
+    await R.tap('cook:take:0'); await R.wait(1.5);
+    R.recording = false;
+    await G(() => gdjs.Survive.game.openCamp());
+    await R.wait(0.2);
   }
   // ---- 3. normal speed: spear a rabbit, then pick it up
   if (want('hunt')) {
@@ -143,6 +217,40 @@ const want = (s) => !only.length || only.includes(s);
     R.recording = false;
     console.log('inv', await G(() => JSON.stringify(gdjs.Survive.run.inv)));
   }
+  // ---- a bear charges: run! (normal speed; it gains slowly, then gives up and backs off)
+  if (want('bear')) {
+    if (await G(() => !!gdjs.Survive.game.ui.findHit('camp:forage'))) { await R.tap('camp:forage'); await R.wait(0.3); }
+    const setup = await G(() => {
+      const SV = gdjs.Survive; const g = SV.game; const a = g.area; const p = SV.run.player;
+      SV.run.hour = 15; p.health = 100; p.energy = 90; SV.run.weapon = null;
+      a.fire.lit = false; g.view.drawCamp();
+      // A clear column away from the camp and the creek: the player runs up it, the bear comes from below.
+      const cols = [a.cx - 520, a.cx + 520, a.cx - 700, a.cx + 700].filter((x) => x > 200 && x < a.size - 200);
+      const clear = (x) => { let m = 1e9; for (let y = 200; y < a.size - 200; y += 40) m = Math.min(m, SV.World.creekDist(a, x, y)); return m; };
+      const x = cols.sort((u, v) => clear(v) - clear(u))[0];
+      for (const o of a.objs.slice()) if (o.t !== 'camp' && Math.abs(o.x - x) < 140) g.removeObj(o);
+      p.x = x; p.y = 300; p.facing = Math.PI / 2; // runs down the screen; the bear comes from above
+      a.beasts = [];
+      const D = SV.Beasts.def('bear');
+      const b = { id: a.nextId++, type: 'bear', x, y: p.y - 230, tx: x, ty: p.y - 230, state: 'alert', wait: 0, angle: Math.PI / 2, hp: D.Hp || 5, t: 0.7, lastTx: x, lastTy: p.y - 230 };
+      a.beasts.push(b);
+      if (g.view.addBeast) g.view.addBeast(b);
+      a.rabbits.forEach((r) => { r.x = 60; r.y = 60; }); a.deer.forEach((d) => { d.x = 60; d.y = 60; });
+      return [Math.round(x), Math.round(clear(x))];
+    });
+    await clearToasts();
+    console.log('bear setup', setup);
+    R.recording = true;
+    R.mark('RUN!|Bears charge fast');
+    await R.wait(0.25);
+    const bearLog = () => G(() => { const g = gdjs.Survive.game; const b = g.area.beasts.find((q) => q.type === 'bear'); const p = gdjs.Survive.run.player; return b && [b.state, Math.round(b.t * 100) / 100, Math.round(Math.hypot(b.x - p.x, b.y - p.y)), g.stick && g.stick.mode, Math.round(p.y)]; });
+    if (process.env.BEARLOG) { for (let k = 0; k < 6; k++) { console.log('bear0', await bearLog()); await R.frame(); } }
+    await R.hold(0, 1, 4.5, 3.2, process.env.BEARLOG ? async () => { console.log('bearh', await bearLog()); return false; } : null); // a full push: running (a walking player doesn't set it off)
+    console.log('bear', await G(() => { const b = gdjs.Survive.game.area.beasts.find((q) => q.type === 'bear'); const p = gdjs.Survive.run.player; return b && [b.state, Math.round(Math.hypot(b.x - p.x, b.y - p.y)), Math.round(p.health)]; }));
+    await R.wait(0.9);
+    R.recording = false;
+    await G(() => { const g = gdjs.Survive.game; g.area.beasts = []; g.area.fire.lit = true; g.view.drawCamp(); });
+  }
   // ---- 6. night: wolves circle outside the firelight (this night's roll is forced: the pack comes)
   if (want('night')) {
     await G(() => {
@@ -153,7 +261,7 @@ const want = (s) => !only.length || only.includes(s);
       window.__mr = Math.random; Math.random = () => 0.01;
     });
     R.recording = true;
-    R.mark('Keep the fire|burning');
+    R.mark('Survive|the night');
     await R.frame(); // the pack arrives (and howls)
     await G(() => {
       const SV = gdjs.Survive; Math.random = window.__mr;
