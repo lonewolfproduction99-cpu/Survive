@@ -13,12 +13,17 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 REC, OUT = sys.argv[1], sys.argv[2]
+FMT = sys.argv[3] if len(sys.argv) > 3 else 'tiktok'  # tiktok (1080x1920 portrait) or reddit (1920x1080, from a landscape take)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SND = os.path.join(ROOT, 'docs')
 PACK = os.path.join(ROOT, 'art/third_party/ninja_adventure/Audio/Sounds')
-W, H = 1080, 1920  # the game fills the whole portrait frame
-CAP_Y = 250  # captions over the game, below TikTok's top bar and the game's HUD
-CAP_LOW = 1130  # for a shot whose action is up top (the bear comes from above): captions below the player
+REDDIT = FMT == 'reddit'
+# The game fills the whole frame. U scales the text. Captions sit over the game below the HUD (and TikTok's top bar);
+# CAP_LOW is for a shot whose action is up top (the bear comes from above): captions below the player.
+if REDDIT:
+    W, H, U, CAP_Y, CAP_LOW = 1920, 1080, 0.78, 165, 760
+else:
+    W, H, U, CAP_Y, CAP_LOW = 1080, 1920, 1.0, 250, 1130
 BG = (24, 36, 22)
 GOLD, WHITE, RED = (240, 180, 76), (255, 255, 255), (235, 80, 60)
 FONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
@@ -56,26 +61,52 @@ reel0 = min(cast + 80, splash - 40)
 reel1 = max(reel0 + 1, splash - 25)
 reel_speed = max(1.0, (reel1 - reel0) / 75.0)  # about 2.5 s of reeling
 
-# (source start, source end, speed, caption 'line 1|line 2' or None to keep, zoom (from, to, cx, cy), cut sound)
-# The bear first: the first two seconds decide whether people keep watching.
-CUTS = [
-    (bear0, nxt(bear0), 1.0, 'RUN!|Bears charge fast', None, False),
-    (gather0, craft0, 1.3, 'Gather|to survive', None, True),
-    (craft0, fish0, 1.6, 'Craft tools|and make fire', None, True),
-    (fish0, reel0, 1.0, 'Catch|your dinner', None, True),
-    (reel0, reel1, reel_speed, None, None, False),
-    (reel1, cook0, 1.0, None, None, False),
-    (cook0, hunt0, 1.0, 'Cook|your catch', None, True),
-    (hunt0, hit - 4, 1.0, 'Hunt|to eat', None, True),
-    (hit - 4, hit + 10, 0.35, None, (1.0, 1.28, 0.52, 0.46), False),
-    (hit + 10, min(after_hunt, hit + 85), 1.4, None, (1.28, 1.0, 0.52, 0.46), False),
-    (night0, end0, 1.0, 'Survive|the night', (1.0, 1.12, 0.5, 0.5), True),
-    (end0, nxt(end0), 1.0, 'END', None, True),
-]
-LOW_CAPS = {0}  # the bear
-SLOW = 8  # the slow-motion cut (the hit shakes and flashes in it)
-END_LINES = ('Play FREE in your browser', 'Link in bio')
+travel0, out0 = mark('Find the road'), mark('Make it out')
+END_LEN = 100  # the end card: the last night frame, frozen, under the name
 
+# (source start, source end, speed, caption 'line 1|line 2' or None to keep, zoom (from, to, cx, cy), cut sound)
+if not REDDIT:
+    # The bear first: the first two seconds decide whether people keep watching.
+    CUTS = [
+        (bear0, nxt(bear0), 1.0, 'RUN!|Bears charge fast', None, False),
+        (gather0, craft0, 1.4, 'Gather|to survive', None, True),
+        (craft0, fish0, 1.7, 'Craft tools|and make fire', None, True),
+        (fish0, reel0, 1.0, 'Catch|your dinner', None, True),
+        (reel0, reel1, reel_speed, None, None, False),
+        (reel1, cook0, 1.0, None, None, False),
+        (cook0, hunt0, 1.1, 'Cook|your catch', None, True),
+        (hunt0, hit - 4, 1.0, 'Hunt|to eat', None, True),
+        (hit - 4, hit + 10, 0.35, None, (1.0, 1.28, 0.52, 0.46), False),
+        (hit + 10, min(after_hunt, hit + 85), 1.4, None, (1.28, 1.0, 0.52, 0.46), False),
+        (night0, nxt(night0), 1.0, 'Survive|the night', (1.0, 1.12, 0.5, 0.5), True),
+        (travel0, out0, 1.3, 'Find the road|back home', None, True),
+        (out0, nxt(out0), 1.0, 'Make it out|alive', None, True),
+        (end0, end0 + END_LEN, 1.0, 'END', None, True),
+    ]
+    END_LINES = ('Play FREE in your browser', 'Link in bio')
+else:
+    # Reddit: the story in order, calmer (no flashes), plain captions; the post's title and link do the selling.
+    CUTS = [
+        (gather0, craft0, 1.15, 'Your plane went down.|Gather what you can', None, True),
+        (craft0, fish0, 1.4, 'Craft a spear,|build a fire', None, True),
+        (fish0, reel0, 1.0, 'Fish the creek', None, True),
+        (reel0, reel1, reel_speed, None, None, False),
+        (reel1, cook0, 1.0, None, None, False),
+        (cook0, hunt0, 1.0, 'Cook it before it burns', None, True),
+        (hunt0, hit - 4, 1.0, 'Hunt rabbits with your spear', None, True),
+        (hit - 4, hit + 10, 0.35, None, (1.0, 1.25, 0.52, 0.5), False),
+        (hit + 10, min(after_hunt, hit + 85), 1.3, None, (1.25, 1.0, 0.52, 0.5), False),
+        (bear0, min(nxt(bear0), bear0 + 100), 1.0, 'Bears charge. Run!', None, True),
+        (night0, nxt(night0), 1.0, 'Wolves circle the fire at night', (1.0, 1.08, 0.5, 0.5), True),
+        (travel0, out0, 1.2, 'Walk toward the road', None, True),
+        (out0, nxt(out0), 1.0, 'Make it out alive', None, True),
+        (end0, end0 + END_LEN, 1.0, 'END', None, True),
+    ]
+    END_LINES = ('Free to play in your browser', 'Phone or desktop')
+CI = lambda pred: [i for i, c in enumerate(CUTS) if pred(c)]
+LOW_CAPS = set(CI(lambda c: c[0] == bear0))
+SLOW = CI(lambda c: c[2] == 0.35)[0]  # the slow-motion cut (the hit shakes and flashes in it)
+FREEZE = nxt(night0) - 1  # the end card's backdrop
 # ---- the frame plan: output frame -> (source frame, cut index, progress in cut)
 plan = []
 cut_start = []
@@ -118,18 +149,18 @@ def draw_caption(img, text, age, cy=CAP_Y):
         return
     d = ImageDraw.Draw(img)
     lines = END_LINES if text == 'END' else tuple(text.split('|'))
-    base = [(96, WHITE), (70, GOLD)]
+    base = [(96 * U, WHITE), (70 * U, GOLD)]
     wi = 0
     for j, line in enumerate(lines):
         size, col = base[min(j, 1)]
         if text == 'END':
-            size = 74 if j == 0 else 84
+            size = (74 if j == 0 else 84) * U
             col = WHITE if j == 0 else GOLD
         words = line.split(' ')
         full = font(size)
         widths = [d.textlength(w + ' ', font=full) for w in words]
         x = (W - (sum(widths) - d.textlength(' ', font=full))) / 2
-        y = cy + j * 108
+        y = cy + j * 108 * U
         for w, ww in zip(words, widths):
             s = pop(age - wi * 3)
             wi += 1
@@ -146,8 +177,9 @@ def shade(cy):
     if cy not in _shades:
         sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(sh)
-        for y in range(cy - 90, cy + 330):
-            t = (y - (cy - 90)) / 420.0
+        y0, y1 = int(cy - 90 * U), int(cy + 330 * U)
+        for y in range(y0, y1):
+            t = (y - y0) / float(y1 - y0)
             d.line([(0, y), (W, y)], fill=(0, 0, 0, int(120 * (1 - abs(2 * t - 1)) ** 0.7)))
         _shades[cy] = sh
     return _shades[cy]
@@ -168,7 +200,7 @@ def game_frame(f, zoom, t):
 def draw_title(img, age):
     d = ImageDraw.Draw(img)
     k = min(1.0, (age + 1) / 8.0)
-    for txt, size, col, y in (('INTO THE', 96, WHITE, 760), ('THICKET', 190, GOLD, 860)):
+    for txt, size, col, y in (('INTO THE', 96 * U, WHITE, H / 2 - 200 * U), ('THICKET', 190 * U, GOLD, H / 2 - 100 * U)):
         f = font(size * (0.85 + 0.15 * k))
         w = d.textlength(txt, font=f)
         d.text(((W - w) / 2, y), txt, font=f, fill=col, stroke_width=8, stroke_fill=(0, 0, 0))
@@ -178,7 +210,7 @@ def frames():
         a, b, sp, cap, zoom, wh = CUTS[ci]
         if cap == 'END':
             # No menus: the last night frame, frozen and darkened, under the game's name.
-            g = Image.blend(game_frame(end0 - 1, (1.12, 1.12, 0.5, 0.5), 1), Image.new('RGB', (W, H), (0, 0, 0)), 0.55)
+            g = Image.blend(game_frame(FREEZE, (1.12, 1.12, 0.5, 0.5), 1), Image.new('RGB', (W, H), (0, 0, 0)), 0.55)
             draw_title(g, i - cut_start[ci])
         else:
             g = game_frame(f, zoom, t)
@@ -193,7 +225,7 @@ def frames():
             img.paste(shade(cap[2]), (0, 0), shade(cap[2]))
         if 0 <= k < 5:  # and a flash
             img = Image.blend(img, Image.new('RGB', (W, H), WHITE), [0.55, 0.4, 0.25, 0.12, 0.05][k])
-        if i - cut_start[ci] < 2 and wh and i > 0:  # a quick white blink on hard cuts
+        if i - cut_start[ci] < 2 and wh and i > 0 and not REDDIT:  # a quick white blink on hard cuts
             img = Image.blend(img, Image.new('RGB', (W, H), WHITE), 0.18 if i - cut_start[ci] == 0 else 0.07)
         draw_caption(img, *cap)
         yield img
@@ -266,7 +298,7 @@ whoosh = clip(os.path.join(PACK, 'Whoosh & Slash/Whoosh.wav'))
 impact = clip(os.path.join(PACK, 'Hit & Impact/Impact.wav'))
 for ci, c in enumerate(CUTS):
     if c[5] and cut_start[ci] > 0:
-        add(whoosh, max(0, cut_start[ci] - 4), 0.45)
+        add(whoosh, max(0, cut_start[ci] - 4), 0.2 if REDDIT else 0.45)
 add(impact, hit_out, 0.9)
 # short crossfades at cut joins so loops don't click
 for ci in range(1, len(CUTS)):

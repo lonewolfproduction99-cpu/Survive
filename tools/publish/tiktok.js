@@ -273,8 +273,46 @@ const want = (s) => !only.length || only.includes(s);
     R.recording = false;
     console.log('wolves', await G(() => gdjs.Survive.game.area.beasts.filter((b) => b.type === 'wolf').length));
   }
-  // ---- 7. the title, for the end card
-  if (want('title')) {
+  // ---- 7. travel on toward the road, then the walk that ends the run: rescued
+  if (want('travel')) {
+    // Staging: the next morning, the wolves gone, the way seen from a lookout (so the road's direction is named).
+    await G(() => { const SV = gdjs.Survive; const g = SV.game; const run = SV.run; run.hour = 7; run.weather.kind = 'clear'; run.weather.until = 1e9;
+      run.player.energy = 85; g.area.beasts = []; g.area.scouted = true; g.area.scoutedFrom = 'rock'; run.remaining = Math.max(3, run.remaining); g.openCamp(); });
+    await clearToasts();
+    await R.wait(0.3);
+    const towardIdx = () => G(() => { const g = gdjs.Survive.game; return (g.travelOptions || []).findIndex((o) => o.kind === 'toward'); });
+    R.recording = true;
+    R.mark('Find the road|back home');
+    await R.wait(0.5);
+    await R.tap('camp:travel'); await R.wait(1.3);
+    let ti = await towardIdx();
+    console.log('travel options', ti, await G(() => JSON.stringify((gdjs.Survive.game.travelOptions || []).map((o) => [o.dir, o.kind]))));
+    await R.tap('travel:' + Math.max(0, ti), 4);
+    await until(() => { const g = gdjs.Survive.game; return g.debugState().scene === 'Area' && g.area && !g.leaving; }, 30);
+    await R.wait(0.5);
+    await G(() => gdjs.Survive.game.closePanel()); // out of camp: a look at the new place
+    await R.hold(0, -1, 3, 1.8);
+    await R.wait(0.8);
+    console.log('arrived', await G(() => [gdjs.Survive.run.areaNo, gdjs.Survive.run.miles, gdjs.Survive.run.remaining]));
+    R.recording = false;
+    // The last walk: the road is one stretch away.
+    await G(() => { const SV = gdjs.Survive; const g = SV.game; SV.run.remaining = 1; SV.run.player.energy = 70; SV.run.player.water = 70; g.area.scouted = true; g.area.scoutedFrom = 'rock'; g.area.beasts = []; g.openCamp(); });
+    await clearToasts();
+    await R.wait(0.3);
+    await R.tap('camp:travel'); await R.wait(0.3);
+    ti = await towardIdx();
+    R.recording = true;
+    R.mark('Make it out|alive');
+    await R.wait(0.9);
+    await R.tap('travel:' + Math.max(0, ti), 4);
+    await until(() => { const g = gdjs.Survive.game; return g.debugState().scene === 'Area' && g.panel === 'end'; }, 30);
+    await R.wait(4.0);
+    console.log('rescued', await G(() => [gdjs.Survive.game.panel, gdjs.Survive.run && gdjs.Survive.run.over]));
+    R.recording = false;
+    R.mark('END');
+  }
+  // ---- 8. the title (not in the default take: the trailer's end card is drawn by the editor)
+  if (only.includes('title')) {
     await G(() => { const g = gdjs.Survive.game; gdjs.Survive.run.hour = 12; g.area.beasts = []; g.openCamp(); });
     await R.wait(0.3);
     await R.tap('camp:menu');

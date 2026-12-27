@@ -8,6 +8,8 @@ const fs = require('fs');
 const path = require('path');
 
 exports.open = async ({ buildDir, outDir, fps = 30, vw = 405, vh = 720, dsf = 2.6667 }) => {
+  // REC_VW / REC_VH / REC_DSF: another frame shape (640 x 360 at 3 makes 1920 x 1080 landscape for Reddit).
+  if (process.env.REC_VW) { vw = +process.env.REC_VW; vh = +process.env.REC_VH; dsf = +(process.env.REC_DSF || 3); }
   fs.mkdirSync(path.join(outDir, 'frames'), { recursive: true });
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
